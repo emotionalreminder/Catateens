@@ -354,11 +354,16 @@ function secundaria(p, base, pf){
   const c = COMPAT[base].filter(id=>voto(p,id) >= (pf==='amaderado' ? 2 : 3)).sort((a,b)=>voto(p,b)-voto(p,a) || ORDEN_MESA.indexOf(a)-ORDEN_MESA.indexOf(b))[0];
   return c ? {id:c, ml:SEC_ML} : null;
 }
-const MAX_NOTAS = 7;
+const MAX_NOTAS = 10;   /* sin límite práctico: profundidad aromática */
+const FUERTES = ['pera','especias'];   /* nunca solas en la salida: necesitan otra nota de salida de al menos 2 ml */
 function armar(p, base){
   const B = X[base], w = id => voto(p,id), tope = id => B.tope[id], pf = perfilNotas(p, base);
-  const sec = secundaria(p, base, pf), NM = EVENTO.ML - B.ml - (sec ? sec.ml : 0);
-  const meta0 = PERF_ML[pf], meta = {sal: Math.round(NM*meta0.sal/(meta0.sal+meta0.cor)), cor: NM - Math.round(NM*meta0.sal/(meta0.sal+meta0.cor))};
+  /* si no le encantó ninguna base: perfume tradicional (fondo con dos bases si se puede, corazón más grande que la salida) */
+  const tradicional = !BASES.some(b=>voto(p,b.id)===3);
+  let sec = secundaria(p, base, pf);
+  if(tradicional && !sec && base!=='musky'){ const c = COMPAT[base].filter(id=>voto(p,id)>=2).sort((a,b)=>voto(p,b)-voto(p,a))[0]; if(c) sec = {id:c, ml:SEC_ML}; }
+  const NM = EVENTO.ML - B.ml - (sec ? sec.ml : 0);
+  const meta0 = tradicional ? {sal:2, cor:3} : PERF_ML[pf], meta = {sal: Math.round(NM*meta0.sal/(meta0.sal+meta0.cor)), cor: NM - Math.round(NM*meta0.sal/(meta0.sal+meta0.cor))};
   const fuerza = id => tope(id) + (pf==='amaderado' && ['higo','aromatico'].includes(id) ? 1 : 0);
   const rank = (a,b) => w(b)-w(a) || fuerza(b)-fuerza(a) || porMesa(a,b);
   const esUniv = id => id===UNIVERSAL.sal || id===UNIVERSAL.cor;
@@ -417,12 +422,31 @@ function armar(p, base){
     llenar();
     if(!cambio) break;
   }
-  /* 5) receta modelo: si coincide, se usa su nombre */
+  /* 5) Pera y Especias nunca solas: otra nota de salida de al menos 2 ml que las sostenga */
+  const salOtras = () => en('sal').filter(id=>!FUERTES.includes(id)).reduce((a,id)=>a+o[id],0);
+  if(en('sal').some(id=>FUERTES.includes(id)) && salOtras() < 2){
+    const sop = ['bergamota','grosella','grass','bruma'].filter(id=>puede(id)).sort((a,b)=>w(b)-w(a) || (a==='bergamota'?-1:1))[0];
+    if(!sop || !asegurar(sop, 2)) en('sal').filter(id=>FUERTES.includes(id)).forEach(id=>limitar(id, 0));
+  }
+  /* 6) una nota principal por etapa: la mejor votada lleva la mayor cantidad de su grupo y las demás la sostienen */
+  ['sal','cor'].forEach(g=>{
+    const ids = en(g); if(ids.length < 2) return;
+    const total = ids.reduce((a,id)=>a+o[id],0), ord = ids.slice().sort(rank), cant = ids.map(id=>o[id]).sort((a,b)=>b-a);
+    const nuevo = {}; let resto = 0;
+    ord.forEach((id,i)=>{ const v = Math.min(cant[i] + resto, maxNota(id)); resto = cant[i] + resto - v; nuevo[id] = v; });
+    for(const id of ord){ if(resto <= 0) break; const extra = Math.min(resto, maxNota(id) - nuevo[id]); nuevo[id] += extra; resto -= extra; }
+    if(resto !== 0 || Object.values(nuevo).reduce((a,b)=>a+b,0) !== total) return;
+    const antes = Object.assign({}, o); ids.forEach(id=>{ o[id] = nuevo[id]; });
+    /* si al reordenar se pierde un soporte (Bruma con Bergamota o Aromático ≥ 2, Pera/Especias con otra salida ≥ 2), se deja como estaba */
+    const brumaOk = !o.bruma || (o.bergamota||0) >= 2 || (o.aromatico||0) >= 2, fuerteOk = !en('sal').some(id=>FUERTES.includes(id)) || salOtras() >= 2;
+    if(!brumaOk || !fuerteOk) Object.assign(o, antes);
+  });
+  /* 7) receta modelo: si coincide, se usa su nombre */
   const modelo = MODELOS.find(m=>m.b===base && Object.keys(m.notas).length===Object.keys(o).length && Object.entries(m.notas).every(([id,ml])=>o[id]===ml));
   const sobra = Math.max(0, NM - suma());
   let baseMl = B.ml + sobra, s2 = sec;
   if(sec && sec.id===base){ baseMl += sec.ml; s2 = null; }
-  return {base, baseMl, sec:s2, notas:o, magia:{}, perfil:pf, receta: modelo ? modelo.n : null, falta:0};
+  return {base, baseMl, sec:s2, tradicional, notas:o, magia:{}, perfil:pf, receta: modelo ? modelo.n : null, falta:0};
 }
 /* micropipetas: la de 10 ml para la base y la de 1 ml para todo lo demás (sin cambiar el volumen) */
 const dosis = ml => ml >= 10 ? `pipeta de 10 ml${ml>10 ? ' + pipeta de ' + (ml-10) + ' ml' : ''}` : ml===1 ? '1 pipeta de 1 ml' : ml + ' pipetas de 1 ml';

@@ -248,15 +248,15 @@ function vFormulas(){
     return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]} · ${esc(p.cod||'')}</span><div class="quien">${esc(p.nom.trim())}</div>
       <input class="pn" value="${esc(p.pn)}" aria-label="Nombre del perfume de ${esc(p.nom)}" oninput="G.ps[${i}].pn=this.value;G.ps[${i}]._pnAuto=false;guardar()">
       <div class="cambia-base">${BASES.map(b=>`<button class="${r.base===b.id?'on':''}" onclick="cambiarBaseT(${i},'${b.id}')">${esc(b.n)}${b.id===p.sug?' ★':''}</button>`).join('')}</div>
-      <div class="paso-h">1 · Base · pipeta de 10 ml</div>${item(B.img, 'Base '+B.n, dosis(r.baseMl), fmt(r.baseMl)+' ml', 'var(--l-base)', 'base', estacion(B.id))}
+      <div class="paso-h">1 · Base · pipetas grandes</div>${item(B.img, 'Base '+B.n, dosis(r.baseMl), fmt(r.baseMl)+' ml', 'var(--l-base)', 'base', estacion(B.id))}${r.sec ? item(X[r.sec.id].img, 'Base '+X[r.sec.id].n, 'segunda pipeta grande', fmt(r.sec.ml)+' ml', 'var(--l-base)', 'base', estacion(r.sec.id)) : ''}
       <div class="paso-h">2 · Corazón · pipeta de 1 ml</div>${notas('cor')}
       <div class="paso-h">3 · Salida · pipeta de 1 ml</div>${notas('sal')}
     </div>`; };
   /* mapa de la mesa visto desde el lado del perfumista: la estación 1 queda a su derecha */
-  const usados = new Set(); activos().forEach(([p])=>{ if(p.r){ usados.add(p.r.base); Object.keys(p.r.notas).forEach(id=>usados.add(id)); } });
+  const usados = new Set(); activos().forEach(([p])=>{ if(p.r){ usados.add(p.r.base); if(p.r.sec) usados.add(p.r.sec.id); Object.keys(p.r.notas).forEach(id=>usados.add(id)); } });
   const mapa = `<div class="mapa" aria-label="Mesa vista desde el perfumista">${ORDEN_MESA.slice().reverse().map(id=>`<div class="est ${usados.has(id)?'usa':''} ${etapa(id)}"><b>${estacion(id)}</b><span>${esc(X[id].n)}</span></div>`).join('')}</div>
     <p class="hint" style="text-align:center;margin:4px 0 12px">Tu mesa vista desde tu lado: empezás por la derecha (1) y vas hacia la izquierda.</p>`;
-  return `<div class="cab"><div><h1>Paso 3 · Fórmulas</h1><p class="sub">Base 12 ml (pipeta de 10 + 2 de 1 ml) + notas 13 ml con la pipeta de 1 ml = 25 ml. Se puede cambiar la base (★ = recomendada). Cargá en el orden de la mesa. El nombre del perfume se puede cambiar.</p></div></div>
+  return `<div class="cab"><div><h1>Paso 3 · Fórmulas</h1><p class="sub">Base 10 ml (pipeta grande) + a veces una segunda base de 3 ml (otra pipeta grande) + notas con la pipeta de 1 ml = 25 ml. Se puede cambiar la base (★ = recomendada). Cargá en el orden de la mesa. El nombre del perfume se puede cambiar.</p></div></div>
     ${mapa}<div class="cuatro">${G.ps.map(ficha).join('')}</div>`;
 }
 function accionesFormulas(){

@@ -307,7 +307,7 @@ function secundaria(p, base, pf){
   const c = COMPAT[base].filter(id=>voto(p,id) >= (pf==='amaderado' ? 2 : 3)).sort((a,b)=>voto(p,b)-voto(p,a) || ORDEN_MESA.indexOf(a)-ORDEN_MESA.indexOf(b))[0];
   return c ? {id:c, ml:SEC_ML} : null;
 }
-const MAX_NOTAS = 10;   /* sin límite práctico: profundidad aromática */
+const MAX_NOTAS = 7;    /* acordes: hasta 3 notas por etapa (+1 si hace falta un soporte) */
 const FUERTES = ['pera','especias'];   /* nunca solas en la salida: necesitan otra nota de salida de al menos 2 ml */
 function armar(p, base){
   const B = X[base], w = id => voto(p,id), tope = id => B.tope[id], pf = perfilNotas(p, base);
@@ -322,22 +322,47 @@ function armar(p, base){
   const esUniv = id => id===UNIVERSAL.sal || id===UNIVERSAL.cor;
   const o = {}, lim = {}, suma = () => Object.values(o).reduce((a,b)=>a+b,0), en = g => Object.keys(o).filter(id=>grupo(id)===g);
   /* máximo de cada nota: su tope; "un poquito" solo 1 ml (salvo Bergamota/Peonía cuando hacen de soporte) */
-  const maxNota = id => Math.min(lim[id]!=null ? lim[id] : 99, (w(id)===1 && !esUniv(id)) ? 1 : tope(id));
+  /* (si en la etapa no hay ninguna "me gusta" ni "me encanta", las de "un poquito" pueden crecer: son lo mejor que hay) */
+  const hayMejor = g => todas().some(id=>grupo(id)===g && w(id)>=2 && tope(id)>=1 && lim[id]!==0);
+  const maxNota = id => Math.min(lim[id]!=null ? lim[id] : 99, (w(id)===1 && !esUniv(id) && hayMejor(grupo(id))) ? 1 : tope(id));
   const puede = id => w(id) >= 1 && maxNota(id) >= 1;
   const todas = () => NOTAS_TODAS().map(n=>n.id);
-  /* 1) notas: las que le encantan y le gustan (4, o 5 si le encantan muchas) */
-  const buenas = todas().filter(id=>w(id)>=2 && puede(id)).sort(rank);
-  const N = Math.min(MAX_NOTAS - 1, Math.max(4, buenas.filter(id=>w(id)===3).length + 1));
-  let ids = buenas.slice(0, N);
-  const redondeo = g => [B.redondeo[g], ALTERNATIVO[g]].concat(todas().filter(id=>grupo(id)===g).sort(rank)).find(id=>!(id in o) && !ids.includes(id) && puede(id));
-  ['sal','cor'].forEach(g=>{ if(!ids.some(id=>grupo(id)===g)){ const r = redondeo(g); if(r){
-    if(ids.length >= 4){ const k = ids.slice().reverse().find(id=>ids.filter(x=>grupo(x)===grupo(id)).length > 1); if(k) ids = ids.filter(id=>id!==k); }
-    ids.push(r); } } });
-  /* 2) protagonista 3 · segunda 2 · soportes 1 */
-  ids.sort(rank).forEach((id,i)=>{ o[id] = Math.min(i===0 ? 3 : i===1 ? 2 : 1, maxNota(id)); });
-  /* 3) completar hasta 8 ml: cada grupo hacia su meta del perfil; el sobrante va primero al soporte universal */
+  /* 1-3) MÉTODO DE PUESTOS (ficha en papel de Emotional Reminder): en cada etapa se arma un acorde.
+     1° puesto = me encanta (50 % de la etapa), 2° = me gusta (30 %), 3° = un poquito (20 %).
+     Dentro de cada puesto: fuerte = menos ml, suave = más ml. Si un puesto queda vacío, su parte pasa a los de arriba. */
+  let ids = [];
+  const redondeo = g => [B.redondeo[g], ALTERNATIVO[g]].concat(todas().filter(id=>grupo(id)===g).sort(rank)).find(id=>!(id in o) && puede(id));
+  const PUESTO = {3:5, 2:3, 1:2};
+  const acorde = (g, T) => {
+    let cands = todas().filter(id=>grupo(id)===g && puede(id) && !CORAZON.find(c=>c.id===id && c.fondo && false));
+    if(!cands.length){ const r = redondeo(g); if(r) cands = [r]; }
+    if(!cands.length || T <= 0) return T;
+    /* un acorde, no una lista: hasta 2 del 1° puesto, 2 del 2° y 1 del 3°, máximo 3 notas por etapa */
+    cands = cands.sort(rank); const maxN = 3, cuenta = {3:0, 2:0, 1:0}, lim3 = {3:2, 2:2, 1:1}, sel = [];
+    cands.forEach(id=>{ const v = w(id)||1; if(sel.length < maxN && cuenta[v] < lim3[v]){ sel.push(id); cuenta[v]++; } });
+    cands = sel.length ? sel : cands.slice(0,1);
+    const pues = [3,2,1].map(v=>cands.filter(id=>(w(id)||1)===v)).map((l,i)=>({v:3-i, l})).filter(x=>x.l.length);
+    const pesoP = pues.reduce((a,x)=>a+PUESTO[x.v],0), real = {};
+    pues.forEach(x=>{ const parte = T*PUESTO[x.v]/pesoP, suave = id => 10 - (X[id].fuerza||5), sw = x.l.reduce((a,id)=>a+suave(id),0);
+      x.l.forEach(id=>{ real[id] = parte*suave(id)/sw; }); });
+    /* topes: lo que no entra pasa a las demás del grupo, primero a las de puesto más alto */
+    for(let it=0; it<8; it++){ let exc = 0; Object.keys(real).forEach(id=>{ const m = maxNota(id); if(real[id] > m){ exc += real[id]-m; real[id] = m; } });
+      if(exc < 0.01) break; const lib = Object.keys(real).filter(id=>real[id] < maxNota(id)).sort(rank); if(!lib.length) break;
+      const lw = lib.reduce((a,id)=>a+w(id),0); lib.forEach(id=>{ real[id] += exc*w(id)/lw; }); }
+    /* a ml enteros: cada nota al menos 1 ml; el resto por mayor resto */
+    const base0 = {}; Object.keys(real).forEach(id=>{ base0[id] = Math.max(1, Math.min(maxNota(id), Math.floor(real[id]))); });
+    let usado = Object.values(base0).reduce((a,b)=>a+b,0);
+    while(usado > T){ const k = Object.keys(base0).filter(id=>base0[id]>1).sort((a,b)=>(base0[b]-real[b])-(base0[a]-real[a]))[0] || Object.keys(base0).sort((a,b)=>-rank(a,b))[0]; base0[k]--; if(!base0[k]) delete base0[k]; usado--; }
+    const resto = Object.keys(base0).filter(id=>base0[id] < maxNota(id)).sort((a,b)=>(real[b]-base0[b])-(real[a]-base0[a]) || rank(a,b));
+    for(const id of resto){ if(usado >= T) break; base0[id]++; usado++; }
+    Object.assign(o, base0);
+    return T - usado;
+  };
+  let sobraS = acorde('sal', meta.sal), sobraC = acorde('cor', meta.cor + sobraS);
+  /* completar hasta los ml de notas: cada grupo hacia su meta; el sobrante va primero al soporte universal */
   const sumar = g => {
-    const cands = [UNIVERSAL[g]].concat(en(g).sort(rank)).filter((id,i,a)=>a.indexOf(id)===i);
+    /* primero se engordan las notas que ya están (la principal antes); una nota nueva solo si ninguna admite más */
+    const cands = en(g).sort(rank).concat(en(g).length ? [] : [UNIVERSAL[g]]).filter((id,i,a)=>a.indexOf(id)===i);
     for(const id of cands){ if(!puede(id)) continue; if(!(id in o) && Object.keys(o).length >= MAX_NOTAS) continue;
       if((o[id]||0) < maxNota(id)){ o[id] = (o[id]||0) + 1; return true; } }
     if(Object.keys(o).length < MAX_NOTAS){ const n = redondeo(g); if(n){ o[n] = 1; return true; } }
@@ -381,19 +406,8 @@ function armar(p, base){
     const sop = ['bergamota','grosella','grass','bruma'].filter(id=>puede(id)).sort((a,b)=>w(b)-w(a) || (a==='bergamota'?-1:1))[0];
     if(!sop || !asegurar(sop, 2)) en('sal').filter(id=>FUERTES.includes(id)).forEach(id=>limitar(id, 0));
   }
-  /* 6) una nota principal por etapa: la mejor votada lleva la mayor cantidad de su grupo y las demás la sostienen */
-  ['sal','cor'].forEach(g=>{
-    const ids = en(g); if(ids.length < 2) return;
-    const total = ids.reduce((a,id)=>a+o[id],0), ord = ids.slice().sort(rank), cant = ids.map(id=>o[id]).sort((a,b)=>b-a);
-    const nuevo = {}; let resto = 0;
-    ord.forEach((id,i)=>{ const v = Math.min(cant[i] + resto, maxNota(id)); resto = cant[i] + resto - v; nuevo[id] = v; });
-    for(const id of ord){ if(resto <= 0) break; const extra = Math.min(resto, maxNota(id) - nuevo[id]); nuevo[id] += extra; resto -= extra; }
-    if(resto !== 0 || Object.values(nuevo).reduce((a,b)=>a+b,0) !== total) return;
-    const antes = Object.assign({}, o); ids.forEach(id=>{ o[id] = nuevo[id]; });
-    /* si al reordenar se pierde un soporte (Bruma con Bergamota o Aromático ≥ 2, Pera/Especias con otra salida ≥ 2), se deja como estaba */
-    const brumaOk = !o.bruma || (o.bergamota||0) >= 2 || (o.aromatico||0) >= 2, fuerteOk = !en('sal').some(id=>FUERTES.includes(id)) || salOtras() >= 2;
-    if(!brumaOk || !fuerteOk) Object.assign(o, antes);
-  });
+  /* 6) control final: Bruma nunca sin su soporte (si quedó suelta, sus ml vuelven a la base) */
+  if(o.bruma && !((o.bergamota||0)>=2 || (o.aromatico||0)>=2)) delete o.bruma;
   /* 7) receta modelo: si coincide, se usa su nombre */
   const modelo = MODELOS.find(m=>m.b===base && Object.keys(m.notas).length===Object.keys(o).length && Object.entries(m.notas).every(([id,ml])=>o[id]===ml));
   const sobra = Math.max(0, NM - suma());

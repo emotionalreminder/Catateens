@@ -8,7 +8,7 @@
 <title>Perfume Bar · Emotional Reminder</title>
 <script>
 /* Si el celular tiene guardada una versión vieja de la app, se recarga sola con la última. */
-const APP_VERSION = '20261129001732';
+const APP_VERSION = '20261129002526';
 (async()=>{ try{
   const r = await fetch(location.pathname + '?nc=' + Date.now(), {cache:'no-store', headers:{Range:'bytes=0-1500'}});
   /* lee solo el principio del archivo y corta la descarga */
@@ -174,6 +174,7 @@ canvas{width:100%;height:auto;border-radius:18px;display:block;box-shadow:0 10px
 .emos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .emos .chip[aria-pressed="true"]{background:var(--terra,#1d3d8f);color:#fff;border-color:transparent}
 #rec{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.2);resize:vertical;box-sizing:border-box}
+.historia canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:block}
 </style>
 </head>
 <body>
@@ -738,7 +739,6 @@ function vReceta(){
   const notas = (g, tit, col) => { const l = Object.entries(r.notas).filter(([id])=>grupo(id)===g).sort((a,b)=>b[1]-a[1] || porMesa(a[0],b[0]));
     return l.length ? `<div class="grp">${tit}</div>` + l.map(([id,ml])=>fila(id, X[id].n, dosis(ml), fmt(ml)+' ml', '', col)).join('') : ''; };
   return `<div class="cab"><div class="eb">Paso 6 · Tu receta</div><h1>${esc(P.pn.trim())}</h1>
-      ${r.lectura ? `<p class="lectura">${esc(r.lectura)}</p>` : ''}
       <p class="sub">Base ${esc(B.n)}${r.base===P.sug?', la que mejor va con vos':''}. Cargá en este orden: base, corazón y al final la salida.</p>
       <div class="tend">${BASES.map(b=>`<button class="chip" aria-pressed="${r.base===b.id}" onclick="cambiarBase('${b.id}')">${esc(b.n)}${b.id===P.sug?' ★':''}</button>`).join('')}</div></div>
     <div class="form" style="max-width:620px"><ol class="pasos">
@@ -780,6 +780,9 @@ function vFinal(){
       <ol class="hint" style="margin:10px 0 0 20px;display:flex;flex-direction:column;gap:4px">
         <li>Se guarda la imagen de tu perfume en el celular. En iPhone, en el menú que aparece tocá <b>Guardar imagen</b>.</li>
         <li>Se abre el chat con Emotional Reminder con tu receta escrita: tocá <b>enviar</b>.</li></ol>
+      <div class="historia"><div class="grp" style="margin:22px 0 8px">Tu historia</div>
+        <canvas id="cv2" width="1080" height="1528" aria-label="La historia de tu perfume"></canvas>
+        <button class="btn ghost" onclick="guardarHistoria()">Guardar mi historia</button></div>
       <button class="btn ghost" onclick="ir('receta')">Ver la receta otra vez</button>
       <button class="btn" onclick="otro()">Hacer otro perfume</button>
     </div></div>${pie()}`;
@@ -991,7 +994,52 @@ function dibujar(p, c){
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
 }
 /*@@FIN2*/
-function dibujarCv(){ const cv = $('#cv'); if(cv && P.r){ dibujar(P, cv.getContext('2d')); clearTimeout(dibujarCv.t); dibujarCv.t = setTimeout(prepararBlob, 300); } }
+function dibujarCv(){ const cv2 = $('#cv2'); if(cv2 && P.r && typeof dibujarHistoria==='function') dibujarHistoria(P, cv2.getContext('2d')); const cv = $('#cv'); if(cv && P.r){ dibujar(P, cv.getContext('2d')); clearTimeout(dibujarCv.t); dibujarCv.t = setTimeout(prepararBlob, 300); } }
+/* SEGUNDA IMAGEN (solo celular): la historia del perfume. Emociones, recuerdo y la lectura del perfumista */
+function partir(c, txt, ancho){ const out = []; let l = '';
+  String(txt).split(' ').forEach(w=>{ const t = l ? l+' '+w : w; if(c.measureText(t).width > ancho && l){ out.push(l); l = w; } else l = t; }); if(l) out.push(l); return out; }
+function dibujarHistoria(p, c){
+  const W = 1080, H = 1528, T = BGS[fondoImg()] || BGS.blanco, SERIF = '"Cormorant Garamond", Georgia, serif', r = p.r;
+  c.fillStyle = T.bg; c.fillRect(0,0,W,H); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  let y = 60;
+  if(EVENTO.LOGO_EVENTO){ const lg = imgEl(['terracota','negro','azul'].includes(fondoImg()) ? EVENTO.LOGO_EVENTO+'_claro' : EVENTO.LOGO_EVENTO);
+    if(lg._ok){ const h = 150, w = lg.width*h/lg.height; c.drawImage(lg, W/2-w/2, 40, w, h); } y = 210; }
+  c.fillStyle = T.acc; c.font = '600 22px Inter, sans-serif'; c.fillText('LA HISTORIA DE'.split('').join(ESP), W/2, y+30);
+  c.fillStyle = T.ink; let fs = 88; c.font = `600 ${fs}px ${SERIF}`; const tit = p.pn.trim() || 'Mi perfume';
+  while(c.measureText(tit).width > W-120 && fs > 54){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
+  c.fillText(tit, W/2, y+120);
+  c.fillStyle = T.dim; c.font = `italic 500 34px ${SERIF}`; c.fillText('Creado por ' + p.nom.trim(), W/2, y+172);
+  c.strokeStyle = T.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2-60,y+202); c.lineTo(W/2+60,y+202); c.stroke();
+  const pie = EVENTO.FIRMA && EVENTO.FIRMA.length ? 130 : 50, Y0 = y+240, Y1 = H-pie-20;
+  const emos = (p.emo||[]).map(e=>(EMOCIONES.find(x=>x.id===e)||{}).n).filter(Boolean), rec = (p.rec||'').trim();
+  const bloques = [];
+  if(emos.length) bloques.push({t:'LO QUE QUERÉS TRANSMITIR', x:emos.join(' · '), f:'600', it:false});
+  if(rec) bloques.push({t:'TU RECUERDO', x:'“'+rec+'”', f:'500', it:true});
+  if(r && r.lectura) bloques.push({t:'LA LECTURA DEL PERFUMISTA', x:r.lectura, f:'500', it:true});
+  /* el tamaño de letra se achica hasta que todo entra */
+  for(let tam = 46; tam >= 24; tam -= 2){
+    const lh = tam*1.32; let alto = 0;
+    const pl = bloques.map(b=>{ c.font = `${b.it?'italic ':''}${b.f} ${tam}px ${SERIF}`; const ls = partir(c, b.x, W-180); alto += 44 + ls.length*lh + 40; return ls; });
+    if(alto <= Y1-Y0 || tam === 24){
+      let yy = Y0 + Math.max(0, (Y1-Y0-alto)/2);
+      bloques.forEach((b,i)=>{ c.fillStyle = T.acc; c.font = '600 20px Inter, sans-serif'; c.fillText(b.t.split('').join(ESP), W/2, yy+20); yy += 44;
+        c.fillStyle = T.ink; c.font = `${b.it?'italic ':''}${b.f} ${tam}px ${SERIF}`; pl[i].forEach(l=>{ yy += lh; c.fillText(l, W/2, yy - lh*.25); }); yy += 40; });
+      break; }
+  }
+  if(EVENTO.FIRMA && EVENTO.FIRMA.length){
+    c.fillStyle = T.acc; c.font = '600 17px Inter, sans-serif'; c.fillText(EVENTO.FIRMA[0].toUpperCase().split('').join(ESP+ESP), W/2, H-74);
+    if(EVENTO.FIRMA[1]){ c.fillStyle = T.dim; c.font = `italic 500 25px ${SERIF}`; c.fillText(EVENTO.FIRMA[1], W/2, H-42); } }
+}
+async function guardarHistoria(){
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1528;
+  try{ await document.fonts.ready; }catch(e){}
+  dibujarHistoria(P, cv.getContext('2d'));
+  const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
+  const nom = 'historia_' + nz(P.pn||P.nom).replace(/ /g,'_') + '.png';
+  const file = new File([blob], nom, {type:'image/png'});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:(P.pn||'Mi perfume')+' · historia'}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
 async function compartir(){
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1528;
   try{ await document.fonts.ready; }catch(e){}

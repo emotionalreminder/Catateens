@@ -39,10 +39,10 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
 
 /* grilla de cata: filas = aromas, columnas = personas */
-.grilla{display:grid;grid-template-columns:minmax(110px,.9fr) repeat(4, minmax(138px,1.15fr));gap:0;background:var(--card);border:1.5px solid var(--line);border-radius:16px;}
+.grilla{display:grid;grid-template-columns:minmax(130px,.9fr) repeat(3, minmax(170px,1.15fr));gap:0;background:var(--card);border:1.5px solid var(--line);border-radius:16px;}
 .grilla > div{border-bottom:1px solid var(--line);padding:8px;display:flex;align-items:center;}
 .grilla .hd{position:sticky;top:var(--alto-top,56px);z-index:5;background:var(--card);border-bottom:2px solid var(--ink);padding:10px 8px;align-self:stretch;}
-.grilla .hd:first-child{border-top-left-radius:15px;} .grilla .hd:nth-child(5){border-top-right-radius:15px;}
+.grilla .hd:first-child{border-top-left-radius:15px;} .grilla .hd:nth-child(4){border-top-right-radius:15px;}
 .grilla .col-a, .grilla .col-c{background:#FCF8F2;}
 .persona{width:100%;display:flex;flex-direction:column;gap:4px;}
 .persona .letra{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--terra);}
@@ -69,7 +69,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px
 .btn:disabled{opacity:.35;}
 
 /* fórmulas: una tarjeta por persona */
-.cuatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.cuatro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
 @media (max-width:900px){.cuatro{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .ficha{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
 .ficha .letra{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--terra);}
@@ -79,14 +79,14 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px
 .paso-h{font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--dim);margin-top:4px;}
 .item{display:flex;align-items:center;gap:8px;border-left:5px solid var(--c);background:#fff;border-radius:10px;padding:6px 8px;}
 .item img{width:44px;height:44px;object-fit:contain;flex:0 0 auto;}
-.item .n{flex:1;min-width:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:600;line-height:1.05;}
-.item .n small{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:400;color:var(--dim);}
-.item .ml{font-size:22px;font-weight:700;white-space:nowrap;}
+.item .n{flex:1;min-width:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600;line-height:1.05;}
+.item .n small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:400;color:var(--dim);}
+.item .ml{font-size:28px;font-weight:700;white-space:nowrap;}
 .item .nro{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;}
-.item img{width:38px !important;height:38px !important;}
+.item img{width:48px !important;height:48px !important;}
 .item.base img{width:48px !important;height:48px !important;}
 .item.base img{width:58px;height:58px;}
-.item.base .ml{font-size:26px;}
+.item.base .ml{font-size:32px;}
 .marca{font-size:12px;color:var(--dim);padding:0 4px;}
 .cambia-base{display:flex;flex-wrap:wrap;gap:4px;}
 .cambia-base button{flex:1 1 auto;padding:6px 6px;border-radius:999px;border:1.5px solid var(--line);font-size:12px;font-weight:600;background:#fff;}
@@ -706,7 +706,7 @@ function dibujar(p, c){
 }
 
 /* ======================= TABLET =======================
-   Una tablet atiende grupos de 4 invitados (A, B, C, D).
+   Una tablet atiende grupos de hasta 3 invitados (A, B, C).
    1) Cata: el asistente anota el nombre y los votos de cada uno en una sola pantalla.
    2) Fórmulas: la receta de los 4, lado a lado.
    3) Imágenes: la imagen final de cada uno y su WhatsApp (opcional).
@@ -716,15 +716,16 @@ const TAB = {
   DRIVE_URL: 'https://script.google.com/macros/s/AKfycbz2fjrctuaE2J69IEKKhgYiZKPjWpXWz-x-bloAuP70xctNpRBYjFntA6Ku62NvBaiMuQ/exec',  /* script de imágenes (Drive). También se puede cambiar desde el panel ⚙ */
   CARPETA: 'SP Store de Perfume Pixie',
   PREFIJO_ARCHIVO: 'SP',
-  LETRAS: ['A','B','C','D']
+  LETRAS: ['A','B','C']
 };
 const KT = 'er_tab_' + nz(EVENTO.nombre).replace(/ /g,'_');
 const tabletN = () => LS.get(KT+'_n', 1);
 const driveUrl = () => LS.get(KT+'_drive', '') || TAB.DRIVE_URL;
 const urlScript = () => LS.get('er_pb_url','') || EVENTO.SCRIPT_URL;
 const vacioP = () => ({nom:'', v:{}, perf:[], wa:'', pn:'', r:null});
-const nuevoGrupo = () => ({paso:'nombres', ps:[vacioP(), vacioP(), vacioP(), vacioP()], t0:Date.now()});
+const nuevoGrupo = () => ({paso:'nombres', ps:[vacioP(), vacioP(), vacioP()], t0:Date.now()});
 let G = LS.get(KT+'_grupo', null) || nuevoGrupo();
+if(G.ps.length > 3 && !G.ps.slice(3).some(p=>p.nom.trim())) G.ps = G.ps.slice(0,3);   /* grupos de hasta 3 */
 const guardar = () => LS.set(KT+'_grupo', G);
 const activos = () => G.ps.map((p,i)=>[p,i]).filter(([p])=>p.nom.trim());
 let P = {paso:''};   /* para el código compartido de la imagen */
@@ -753,7 +754,7 @@ function vNombres(){
     </div>`;
   const elegirTab = `<div class="elegir-tab" role="group" aria-label="¿Qué tablet es esta?"><span>Esta tablet es la</span>
       ${[1,2,3,4].map(n=>`<button class="${tabletN()===n?'on':''}" aria-pressed="${tabletN()===n}" onclick="cambiarTablet(${n})">${n}</button>`).join('')}</div>`;
-  return `${elegirTab}<div class="cab"><div><h1>Paso 1 · ¿Quiénes son?</h1><p class="sub">Anotá nombre y WhatsApp de cada uno. Pueden ser 1, 2, 3 o 4 personas.</p></div><button class="qrmini" onclick="mostrarQR()" aria-label="Mostrar QR para hacerlo desde el celular">${QR_SVG}<span><b>¿Prefieren su celular?</b><small>Tocá para mostrar el QR</small></span></button></div>
+  return `${elegirTab}<div class="cab"><div><h1>Paso 1 · ¿Quiénes son?</h1><p class="sub">Anotá nombre y WhatsApp de cada uno. Pueden ser 1, 2 o 3 personas.</p></div><button class="qrmini" onclick="mostrarQR()" aria-label="Mostrar QR para hacerlo desde el celular">${QR_SVG}<span><b>¿Prefieren su celular?</b><small>Tocá para mostrar el QR</small></span></button></div>
     <div class="aviso-tab">Si lo hacen con la tablet, la foto de su perfume les llega por WhatsApp después de la fiesta. Si la quieren ya, que escaneen el QR con su celular.</div>
     <div class="cuatro">${G.ps.map(card).join('')}</div>
     <datalist id="lista-inv">${INVITADOS.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist>`;
@@ -806,10 +807,10 @@ function cambiarBaseT(i, b){ const p = G.ps[i]; p.baseElegida = b; p.r = armar(p
 function vFormulas(){
   const ficha = (p,i) => { if(!p.nom.trim() || !p.r) return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]}</span><div class="vacia">Sin invitado</div></div>`;
     const r = p.r, B = X[r.base];
-    const item = (img, nom, sub, ml, col, cls, nro) => `<div class="item ${cls||''}" style="--c:${col}">${nro?`<span class="nro">${nro}</span>`:''}<img src="${foto(img)}" alt=""><div class="n">${esc(nom)}${sub?`<small>${esc(sub)}</small>`:''}</div><div class="ml">${ml}</div></div>`;
+    const item = (img, nom, sub, ml, col, cls, nro) => `<div class="item ${cls||''}" style="--c:${col}"><img src="${foto(img)}" alt=""><div class="n">${esc(nom)}${sub?`<small>${esc(sub)}</small>`:''}</div><div class="ml">${ml}</div></div>`;
     const notas = g => Object.entries(r.notas).filter(([id])=>grupo(id)===g).sort((a,b)=>b[1]-a[1] || porMesa(a[0],b[0]))
       .map(([id,ml])=>item(id, X[id].n, dosis(ml), fmt(ml)+' ml', g==='cor'?'var(--l-cor)':'var(--l-sal)', '', estacion(id))).join('');
-    return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]} · ${esc(p.cod||'')}</span><div class="quien">${esc(p.nom.trim())}</div>${r.lectura ? `<p class="lectura">${esc(r.lectura)}</p>` : ''}
+    return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]} · ${esc(p.cod||'')}</span><div class="quien">${esc(p.nom.trim())}</div>
       <input class="pn" value="${esc(p.pn)}" aria-label="Nombre del perfume de ${esc(p.nom)}" oninput="G.ps[${i}].pn=this.value;G.ps[${i}]._pnAuto=false;guardar()">
       <div class="cambia-base">${BASES.map(b=>`<button class="${r.base===b.id?'on':''}" onclick="cambiarBaseT(${i},'${b.id}')">${esc(b.n)}${b.id===p.sug?' ★':''}</button>`).join('')}</div>
       <div class="paso-h">1 · Base · pipetas grandes</div>${item(B.img, 'Base '+B.n, dosis(r.baseMl), fmt(r.baseMl)+' ml', 'var(--l-base)', 'base', estacion(B.id))}${r.sec ? item(X[r.sec.id].img, 'Base '+X[r.sec.id].n, 'segunda pipeta grande', fmt(r.sec.ml)+' ml', 'var(--l-base)', 'base', estacion(r.sec.id)) : ''}
@@ -820,8 +821,8 @@ function vFormulas(){
   const usados = new Set(); activos().forEach(([p])=>{ if(p.r){ usados.add(p.r.base); if(p.r.sec) usados.add(p.r.sec.id); Object.keys(p.r.notas).forEach(id=>usados.add(id)); } });
   const mapa = `<div class="mapa" aria-label="Mesa vista desde el perfumista">${ORDEN_MESA.slice().reverse().map(id=>`<div class="est ${usados.has(id)?'usa':''} ${etapa(id)}"><b>${estacion(id)}</b><span>${esc(X[id].n)}</span></div>`).join('')}</div>
     <p class="hint" style="text-align:center;margin:4px 0 12px">Tu mesa vista desde tu lado: empezás por la derecha (1) y vas hacia la izquierda.</p>`;
-  return `<div class="cab"><div><h1>Paso 3 · Fórmulas</h1><p class="sub">Base 10 ml (pipeta grande) + a veces una segunda base de 3 ml (otra pipeta grande) + notas con la pipeta de 1 ml = 25 ml. Se puede cambiar la base (★ = recomendada). Cargá en el orden de la mesa. El nombre del perfume se puede cambiar.</p></div></div>
-    ${mapa}<div class="cuatro">${G.ps.map(ficha).join('')}</div>`;
+  return `<div class="cab"><div><h1>Paso 3 · Fórmulas</h1><p class="sub">Cargá de arriba hacia abajo: base, corazón y salida. Total 25 ml.</p></div></div>
+    <div class="cuatro">${G.ps.map(ficha).join('')}</div>`;
 }
 function accionesFormulas(){
   $('#acc').innerHTML = `<button class="btn ghost" onclick="G.paso='cata';guardar();pintar();window.scrollTo(0,0)">← Cata</button>

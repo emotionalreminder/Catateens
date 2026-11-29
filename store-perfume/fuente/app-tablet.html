@@ -149,6 +149,35 @@ body.modo-cata .votos{height:100%;gap:4px;}
 body.modo-cata .votos button{min-height:0;height:100%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;padding:0 2px;border-radius:8px;}
 body.modo-cata .votos button small{display:inline;margin:0;font-size:10.5px;}
 @media (max-height:620px){ body.modo-cata .votos button small{display:none;} }
+
+/* CATA POR ETAPAS: pantalla limpia para la chica que hace la cata */
+body.modo-cata{--alto:100dvh;}
+.tira2{display:flex;align-items:center;gap:12px;margin:2px 0 10px;}
+.tira2 .titulo{flex:1;text-align:center;}
+.tira2 h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:1;margin:2px 0;}
+.tira2 small{color:var(--dim);font-size:13px;}
+.tira2 .pts{display:flex;gap:6px;justify-content:center;}
+.tira2 .pts i{width:26px;height:5px;border-radius:3px;background:var(--line);}
+.tira2 .pts i.on{background:var(--terra);} .tira2 .pts i.ok{background:var(--ink);opacity:.5;}
+.btn.chico{min-height:48px;padding:10px 18px;font-size:13px;border-radius:12px;}
+.btn.cuadro{padding:10px 14px;font-size:20px;}
+.grilla2{display:grid;grid-template-columns:minmax(190px,.8fr) repeat(var(--k),minmax(0,1fr));column-gap:14px;row-gap:10px;align-items:stretch;
+  --fila:clamp(62px, calc((var(--alto) - 190px) / var(--n) - 10px), 120px);}
+.quien2{background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;}
+.quien2 b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.quien2 small{font-size:12px;opacity:.8;}
+.aroma2{display:flex;align-items:center;gap:12px;height:var(--fila);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;min-width:0;}
+.aroma2 img{height:min(62px, calc(var(--fila) - 14px));width:min(62px, calc(var(--fila) - 14px));object-fit:contain;flex:0 0 auto;}
+.aroma2 b{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(18px, calc(var(--fila) * .28), 23px);min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;font-weight:600;line-height:1.05;}
+.votos2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:var(--fila);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:5px;}
+.votos2 button{border:1.5px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;}
+.votos2 button span{font-size:clamp(18px, calc(var(--fila) * .3), 28px);line-height:1;}
+.votos2 button small{font-size:11.5px;color:var(--dim);}
+.votos2 button.sel{background:var(--terra);border-color:var(--terra);color:#fff;} .votos2 button.sel small{color:#fff;}
+.votos2 button.sel.v0{background:#6b5d52;border-color:#6b5d52;}
+.votos2 button.sel.v1{background:#8a86b8;border-color:#8a86b8;}
+@media (max-width:900px){ .aroma2{flex-direction:column;justify-content:center;gap:4px;text-align:center;padding:4px 6px;} .aroma2 img{height:min(52px, calc(var(--fila) - 50px));width:auto;max-width:70px;} .aroma2 b{font-size:18px;} .grilla2{grid-template-columns:minmax(120px,.55fr) repeat(var(--k),minmax(0,1fr));} }
+@media (max-width:760px){ .grilla2{grid-template-columns:minmax(110px,.6fr) repeat(var(--k),minmax(0,1fr));column-gap:8px;} .votos2 button small{display:none;} .tira2 h1{font-size:26px;} }
 </style>
 </head>
 <body>
@@ -229,24 +258,28 @@ function accionesNombres(){
   $('#acc').innerHTML = `<button class="btn ghost" onclick="limpiar()">Empezar grupo nuevo</button>
     <button class="btn terra" ${n?'':'disabled'} onclick="irCata()">Siguiente · cata${n?` (${n})`:''} →</button>`;
 }
-function irCata(){ activos().forEach(([p])=>{ if(!p.cod) p.cod = proximoCodigo(); }); G.paso = 'cata'; guardar(); pintar(); window.scrollTo(0,0); }
+function irCata(){ activos().forEach(([p])=>{ if(!p.cod) p.cod = proximoCodigo(); }); G.paso = 'cata'; G.sub = 0; guardar(); pintar(); window.scrollTo(0,0); }
+/* CATA en 3 pantallas (fondo → corazón → salida): solo lo que hay que mirar, todo grande */
+const ETAPAS_CATA = () => [
+  {t:'Notas de fondo', sub:'Las bases', l:BASES.concat(CORAZON.filter(c=>c.fondo))},
+  {t:'Notas de corazón', sub:'La personalidad', l:CORAZON.filter(c=>!c.fondo)},
+  {t:'Notas de salida', sub:'Lo primero que se siente', l:SALIDA}];
 function vCata(){
-  const fila = a => `<div class="aroma"><img src="${foto(a.img||a.id)}" alt=""><b>${esc((etapa(a.id)==='base'?'Base ':'')+a.n)}</b></div>` +
-    G.ps.map((p,i)=>`<div class="${i%2?'':'col-'+(i?'c':'a')}"><div class="votos ${p.nom.trim()?'':'vacia'}" role="group" aria-label="${esc(a.n)} para ${esc(p.nom||TAB.LETRAS[i])}">
-      ${VOT.map(([v,s,t])=>`<button class="${p.v[a.id]===v?'sel v'+v:''}" aria-pressed="${p.v[a.id]===v}" onclick="votarT(${i},'${a.id}',${v})">${s}<small>${t}</small></button>`).join('')}</div></div>`).join('');
-  const grupoH = t => `<div class="grupo-h">${t}</div>`;
-  const hechos = p => BASES.concat(CORAZON,SALIDA).filter(a=>p.v[a.id]!=null).length;
-  return `<div class="tira"><button class="btn ghost chico" onclick="G.paso='nombres';guardar();pintar();window.scrollTo(0,0)">← Nombres</button>
-      <b>Cata</b><span class="hint">Sin marcar = "un poquito"</span>
-      <button class="btn ghost chico" onclick="pantallaCompleta()">⛶ Pantalla completa</button>
-      <button class="btn terra chico" onclick="calcular()">Fórmulas →</button></div>
-    <div class="grilla">
-      <div class="hd"><span class="sub">Aroma</span></div>
-      ${G.ps.map((p,i)=>`<div class="hd"><div class="persona"><span class="letra">${TAB.LETRAS[i]}</span>
-        <b style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;line-height:1.05">${esc(p.nom.trim()||'—')}</b><small id="cnt${i}">${p.nom.trim()?esc(p.cod||'')+' · '+hechos(p)+' de '+BASES.concat(CORAZON,SALIDA).length:'sin invitado'}</small></div></div>`).join('')}
-      ${grupoH('Bases y vainilla')}${BASES.concat(CORAZON.filter(c=>c.fondo)).map(fila).join('')}
-      ${grupoH('Notas de corazón')}${CORAZON.filter(c=>!c.fondo).map(fila).join('')}
-      ${grupoH('Notas de salida')}${SALIDA.map(fila).join('')}
+  const E = ETAPAS_CATA(), k = Math.min(Math.max(G.sub||0,0), E.length-1), et = E[k], act = activos();
+  const fila = a => `<div class="aroma2"><img src="${foto(a.img||a.id)}" alt=""><b>${esc(a.n)}</b></div>` +
+    act.map(([p,i])=>`<div class="votos2" role="group" aria-label="${esc(a.n)} para ${esc(p.nom)}">
+      ${VOT.map(([v,s,t])=>`<button class="${p.v[a.id]===v?'sel v'+v:''}" aria-pressed="${p.v[a.id]===v}" onclick="votarT(${i},'${a.id}',${v})"><span>${s}</span><small>${t}</small></button>`).join('')}</div>`).join('');
+  const hechos = p => et.l.filter(a=>p.v[a.id]!=null).length;
+  const atrasBtn = k ? `<button class="btn ghost chico" onclick="G.sub=${k-1};guardar();pintar()">← ${E[k-1].t.replace('Notas de ','')}</button>`
+                     : `<button class="btn ghost chico" onclick="G.paso='nombres';guardar();pintar();window.scrollTo(0,0)">← Nombres</button>`;
+  const sigBtn = k < E.length-1 ? `<button class="btn terra chico" onclick="G.sub=${k+1};guardar();pintar();window.scrollTo(0,0)">${E[k+1].t.replace('Notas de ','')} →</button>`
+                                : `<button class="btn terra chico" onclick="calcular()">Fórmulas →</button>`;
+  return `<div class="tira2">${atrasBtn}
+      <div class="titulo"><div class="pts">${E.map((_,j)=>`<i class="${j<k?'ok':j===k?'on':''}"></i>`).join('')}</div><h1>${et.t}</h1><small>${et.sub} · sin marcar = "un poquito"</small></div>
+      <button class="btn ghost chico cuadro" onclick="pantallaCompleta()" aria-label="Pantalla completa">⛶</button>${sigBtn}</div>
+    <div class="grilla2" style="--k:${act.length};--n:${et.l.length}">
+      <div></div>${act.map(([p])=>`<div class="quien2"><b>${esc(p.nom.trim())}</b><small>${hechos(p)} de ${et.l.length}</small></div>`).join('')}
+      ${et.l.map(fila).join('')}
     </div>`;
 }
 function votarT(i, id, v){ const p = G.ps[i]; if(p.v[id]===v) delete p.v[id]; else p.v[id] = v; guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
@@ -295,7 +328,7 @@ function vFormulas(){
     <div class="cuatro">${G.ps.map(ficha).join('')}</div>`;
 }
 function accionesFormulas(){
-  $('#acc').innerHTML = `<button class="btn ghost" onclick="G.paso='cata';guardar();pintar();window.scrollTo(0,0)">← Cata</button>
+  $('#acc').innerHTML = `<button class="btn ghost" onclick="G.paso='cata';G.sub=2;guardar();pintar();window.scrollTo(0,0)">← Cata</button>
     <button class="btn terra" onclick="G.paso='imagenes';guardar();pintar();window.scrollTo(0,0)">Siguiente · imágenes →</button>`;
 }
 function vImagenes(){

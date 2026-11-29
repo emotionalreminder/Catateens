@@ -1,5 +1,5 @@
-/* Guarda la app en la tablet para que abra sin internet. Versión 20261129000034 */
-const PREFIJO = 'store-tablet-', CACHE = PREFIJO + '20261129000034';
+/* Guarda la app en la tablet para que abra sin internet. Versión 20261129001732 */
+const PREFIJO = 'store-tablet-', CACHE = PREFIJO + '20261129001732';
 const ARCHIVOS = ['./', './index.html', './qr.html', './manifest.json', './icono.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIJO) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

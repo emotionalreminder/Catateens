@@ -455,6 +455,14 @@ function armar(p, base){
       if(afinidad(id)===1 && w(id) < 3){ if(extra) continue; extra++; giro[g] = id; }   /* un solo giro extravagante */
       acc.push(id); }
     acentos[g] = acc;
+    /* Bruma de protagonista: pesada, sola colapsa la salida. Se la levanta con Bergamota + Grass (sensación verde ozónica) */
+    if(g==='sal' && pr==='bruma'){
+      const lev = ['bergamota','grass'].filter(id=>w(id)>=1 && lim[id]!==0);
+      lev.forEach(id=>soporteOK.add(id));
+      const resto = acc.filter(id=>!lev.includes(id));
+      acc.length = 0; lev.concat(resto).slice(0, Math.max(lev.length, nAcc)).forEach(id=>acc.push(id));
+      if(lev[0]==='bergamota' || lev[0]==='grass') giro.sal = null;
+    }
     /* Pera o Especias de protagonista: necesitan una compañera suave de al menos 2 ml */
     if(g==='sal' && FUERTES.includes(pr) && !acc.some(id=>!FUERTES.includes(id))){
       const c = ['bergamota','grosella','grass','bruma'].filter(id=>id!==pr && elegible(id)).sort((a,b)=>puntaje(b)-puntaje(a))[0];

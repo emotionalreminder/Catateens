@@ -126,6 +126,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px
 .qrgrande .cuadro{background:#fff;padding:28px;border-radius:24px;border:3px solid var(--gold);width:min(62vh,80vw);aspect-ratio:1/1;}
 .qrgrande svg{width:100%;height:100%;display:block;}
 .qrgrande h1{font-size:44px;}
+.lectura{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;line-height:1.35;margin:4px 0 8px;opacity:.9}
 </style>
 </head>
 <body>
@@ -230,7 +231,7 @@ function accionesCata(){
 function calcular(){
   activos().forEach(([p])=>{
     const nuevaBase = p.baseElegida || baseSugerida(p); p.sug = baseSugerida(p);
-    const igual = p.r && p.r.base===nuevaBase && JSON.stringify(p.r._v)===JSON.stringify(p.v);
+    const igual = p.r && p.r.lectura!=null && p.r.base===nuevaBase && JSON.stringify(p.r._v)===JSON.stringify(p.v);
     if(!igual){ p.r = armar(p, nuevaBase); p.r._v = JSON.parse(JSON.stringify(p.v)); }
     if(!p.pn.trim() || p._pnAuto){ p.pn = nombreSugerido(p.r, p.nom.trim()); p._pnAuto = true; }
     if(!p.cod) p.cod = proximoCodigo();
@@ -245,7 +246,7 @@ function vFormulas(){
     const item = (img, nom, sub, ml, col, cls, nro) => `<div class="item ${cls||''}" style="--c:${col}">${nro?`<span class="nro">${nro}</span>`:''}<img src="${foto(img)}" alt=""><div class="n">${esc(nom)}${sub?`<small>${esc(sub)}</small>`:''}</div><div class="ml">${ml}</div></div>`;
     const notas = g => Object.entries(r.notas).filter(([id])=>grupo(id)===g).sort((a,b)=>b[1]-a[1] || porMesa(a[0],b[0]))
       .map(([id,ml])=>item(id, X[id].n, dosis(ml), fmt(ml)+' ml', g==='cor'?'var(--l-cor)':'var(--l-sal)', '', estacion(id))).join('');
-    return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]} · ${esc(p.cod||'')}</span><div class="quien">${esc(p.nom.trim())}</div>
+    return `<div class="ficha"><span class="letra">${TAB.LETRAS[i]} · ${esc(p.cod||'')}</span><div class="quien">${esc(p.nom.trim())}</div>${r.lectura ? `<p class="lectura">${esc(r.lectura)}</p>` : ''}
       <input class="pn" value="${esc(p.pn)}" aria-label="Nombre del perfume de ${esc(p.nom)}" oninput="G.ps[${i}].pn=this.value;G.ps[${i}]._pnAuto=false;guardar()">
       <div class="cambia-base">${BASES.map(b=>`<button class="${r.base===b.id?'on':''}" onclick="cambiarBaseT(${i},'${b.id}')">${esc(b.n)}${b.id===p.sug?' ★':''}</button>`).join('')}</div>
       <div class="paso-h">1 · Base · pipetas grandes</div>${item(B.img, 'Base '+B.n, dosis(r.baseMl), fmt(r.baseMl)+' ml', 'var(--l-base)', 'base', estacion(B.id))}${r.sec ? item(X[r.sec.id].img, 'Base '+X[r.sec.id].n, 'segunda pipeta grande', fmt(r.sec.ml)+' ml', 'var(--l-base)', 'base', estacion(r.sec.id)) : ''}
@@ -294,7 +295,7 @@ function filaTablet(p, archivo){
   cols.push(['Base sugerida',X[p.sug||p.r.base].n],['Base',X[p.r.base].n],
     ['Corazón',Object.keys(p.r.notas).filter(id=>grupo(id)==='cor').map(id=>X[id].n).join(' · ')],
     ['Salida',Object.keys(p.r.notas).filter(id=>grupo(id)==='sal').map(id=>X[id].n).join(' · ')],
-    ['Receta (ml)',recetaTxt(p.r)],['Receta usada',p.r.receta||'libre'],['Base (producto real)',X[p.r.base].real],
+    ['Receta (ml)',recetaTxt(p.r)],['Lectura del perfumista',p.r.lectura||''],['Receta usada',p.r.receta||'libre'],['Base (producto real)',X[p.r.base].real],
     ['Perfil',p.r.perfil],['Nombre del perfume',p.pn.trim()],['Archivo imagen',archivo]);
   return {clave:EVENTO.CLAVE, hoja:EVENTO.HOJA, id:p.cod, columnas:cols, t:Date.now()};
 }

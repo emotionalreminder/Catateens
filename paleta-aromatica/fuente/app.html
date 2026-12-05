@@ -607,8 +607,6 @@ async function registro(){
   for(const e of ENVASES){
     const v = S.env[e.id], N = 'Envase ' + e.id;
     cols.push([N + ' · nombre', await conTraduccion(v.name)]);
-    cols.push([N + ' · emoción', (v.emo||[]).map(id => nombreEmo(id).es).join(', ')]);
-    const prc = await conTraduccion(v.mem); cols.push([N + ' · recuerdo', (v.memc||[]).map(id => nombreRec(id).es).concat(prc ? [prc] : []).join(' · ')]);
     cols.push([N + ' · estilo', v.st ? ES[v.st].nm.es : '']);
     cols.push([N + ' · fórmula', textoFormula(v.g)]);
     cols.push([N + ' · sugerida', v.sug ? textoFormula(v.sug.g) : '']);
@@ -707,7 +705,7 @@ P.res = () => {
 };
 /* ---------- mis tres envases ---------- */
 const envC = id => ENVASES.find(x => x.id === id).c;
-const subEnv = v => [v.st ? tl(ES[v.st].nm) : ''].concat((v.emo||[]).map(id => tl(nombreEmo(id)))).filter(Boolean).join(' · ');
+const subEnv = v => v.st ? tl(ES[v.st].nm) : '';
 P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase')}</h1><p class="sm">${t('hubD')}</p>
   ${ENVASES.map(x => { const v = S.env[x.id], tot = suma(v.g);
     return `<button class="hub" data-a="abrirenv" data-v="${x.id}"><span class="bot" style="background:${x.c}"></span>
@@ -721,11 +719,6 @@ P.conf = () => { const E = S.env[S.ce], rk = estilosRank(E.emo), rec = rk.slice(
   return `${barra(t('envase') + ' ' + t(S.ce).toLowerCase(), 'envases')}<div class="pad">
   <div class="envhead"><span class="bot big" style="background:${envC(S.ce)}"></span><div><div class="eb">${t('envase')} ${t(S.ce).toLowerCase()}</div><h1 style="margin:0">${t('crearUno')}</h1></div></div>
   <div class="fld"><label>${t('comoLlama')}</label><input id="pn" value="${esc(E.name)}" placeholder="✎" autocomplete="off"></div>
-  <div class="q">${t('pEmo')} <span style="text-transform:none;letter-spacing:0;font-weight:400">(${t('hasta3')})</span></div>
-  <div class="chips">${EMOCIONES.filter(e => e[0] !== 'incomodidad').map(([id,o]) => `<button class="chip ${(E.emo||[]).includes(id)?'on':''}" data-a="pemo" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
-  <div class="q">${t('pRec')}</div>
-  <div class="chips">${RECUERDOS.filter(e => e[0] !== 'nada').map(([id,o]) => `<button class="chip ${(E.memc||[]).includes(id)?'on':''}" data-a="pmemc" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
-  <div class="fld"><textarea id="pmem" placeholder="${t('recuerdoph')}">${esc(E.mem||'')}</textarea></div>
   <div class="q">${t('estiloSug')}</div>
   <div class="card" style="padding:2px 14px">${rk.map(r => `<button class="est estb ${E.st===r.E.id?'on':''}" data-a="st" data-v="${r.E.id}">
     <div><b>${esc(tl(r.E.nm))}</b>${rec.includes(r.E.id) ? `<span class="tag">★ ${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
@@ -836,7 +829,7 @@ async function dibujar(envId){
   c.fillStyle = T.ink; let fs = 92; c.font = `600 ${fs}px ${SERIF}`; const tit = E.name || t('miPerf');
   while(c.measureText(tit).width > W-120 && fs > 50){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
   c.fillText(tit, W/2, 138);
-  const sub = [E.st ? tl(ES[E.st].nm) : familiaTop(g)].concat((E.emo||[]).map(id => tl(nombreEmo(id)))).filter(Boolean).join(' · ').toUpperCase();
+  const sub = (E.st ? tl(ES[E.st].nm) : familiaTop(g)).toUpperCase();
   c.fillStyle = T.acc; let fsub = 23; c.font = `600 ${fsub}px ${SANS}`; let subT = sub.split('').join(ESP);
   while(c.measureText(subT).width > W-100 && fsub > 15){ fsub--; c.font = `600 ${fsub}px ${SANS}`; }
   c.fillText(subT, W/2, 186);

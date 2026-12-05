@@ -404,7 +404,7 @@ const NOTAS = [
     {es:['Bergamota de Calabria','Durazno','Cedro, almizcle blanco'],
      ru:['Калабрийский бергамот','Персик','Кедр, белый мускус'],
      kk:['Калабрия бергамоты','Шабдалы','Балқарағай, ақ мускус']}),
-  A(19,'tonka','fon',7,{gourmand:.7,ambar:.3},'Dulce','Сладкий (тонка)','Тәтті (тонка)',
+  A(19,'tonka','fon',7,{gourmand:.7,ambar:.3},'Tonka','Тонка','Тонка',
     {es:'Semilla dulce y tostada: heno, almendra, caramelo y un toque de cacao. Dulzor más seco que la vainilla.',
      ru:'Сладкие обжаренные бобы: сено, миндаль, карамель и капля какао. Сладость суше, чем у ванили.',
      kk:'Тәтті, қуырылған дән: шөп, бадам, карамель және аздап какао. Ванильге қарағанда құрғақтау тәттілік.'}),
@@ -431,7 +431,6 @@ const EXTRAS = !CONFIG.EXTRAS ? [] : [
     {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'}), {mol:'Hedione', tx:{es:'Jazmín luminoso', ru:'Сияющий жасмин', kk:'Жарқын жасмин'}})
 ];
 Object.assign(NOTAS.find(a => a.id === 'musky'), {mol:'Light Blue Summer Vibes'});
-Object.assign(NOTAS.find(a => a.id === 'tonka'), {mol:'haba tonka'});
 const TODAS = NOTAS.concat(EXTRAS);
 const X = {}; TODAS.forEach(a => X[a.id] = a);
 const COL = {sal:'var(--sal)', cor:'var(--cor)', fon:'var(--fon)'};

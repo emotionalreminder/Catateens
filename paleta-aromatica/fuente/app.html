@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F4A40">
-<title>Paleta aromática · Emotional Reminder</title>
+<title>Paleta aromática</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -122,6 +122,22 @@ textarea{min-height:76px;resize:vertical}
 .pie{text-align:center;font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--dim);margin:34px 0 0;line-height:1.8}
 .mini{font-size:12px;color:var(--dim);text-decoration:underline;display:block;margin:22px auto 0}
 .cola{font-size:12px;color:#9a4d12;text-align:center;margin-top:6px}
+.hub{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;text-align:left}
+.bot{width:30px;height:46px;border-radius:9px;position:relative;flex:0 0 auto;margin-top:9px;border:1px solid rgba(0,0,0,.12)}
+.bot::before{content:'';position:absolute;left:8px;right:8px;top:-10px;height:10px;border-radius:3px 3px 0 0;background:#C9A227}
+.bot.big{width:44px;height:64px;margin-top:13px}.bot.big::before{left:12px;right:12px;top:-13px;height:13px}
+.hub .tx{flex:1;min-width:0}.hub small{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+.hub b{display:block;font-size:18px;font-weight:500;margin:2px 0}.hub em{font-style:normal;font-size:13px;color:var(--dim)}
+.hub .st{font-size:14px;font-weight:600;color:var(--green)}
+.envhead{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.estb{width:100%;text-align:left}.estb .rad{font-size:20px;color:var(--green)}.estb.on b{color:var(--green)}
+.fila.prin{background:#f3ede1;border-radius:12px;padding:8px;margin:4px -8px;border-bottom:0}
+.sg{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--green);background:#eef3ef;border-radius:99px;padding:4px 9px}
+.fila.prin .sg{background:var(--green);color:#fff}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qq{font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.imgbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px}
+.imgbox img{width:100%;display:block;border-radius:10px;aspect-ratio:4/5;background:#f1ece2}
 </style></head>
 <body>
 <div id="app"></div>
@@ -146,9 +162,9 @@ const L = {
   elegi:     {es:'Elegí tu idioma', ru:'Выберите язык', kk:'Тілді таңдаңыз'},
   paleta:    {es:'Paleta aromática', ru:'Ароматическая палитра', kk:'Хош иістер палитрасы'},
   crea:      {es:'Creá tus propios perfumes', ru:'Создайте свои собственные духи', kk:'Өз әтіріңізді жасаңыз'},
-  intro:     {es:'Este es un regalo de Agustín, perfumista de Emotional Reminder (Buenos Aires). Vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Al final te sugerimos fórmulas para tus tres envases.',
-              ru:'Это подарок от Агустина, парфюмера Emotional Reminder (Буэнос-Айрес). Вы понюхаете 21 аромат, по одному. Отметьте, насколько он вам нравится, какую эмоцию вызывает и какое воспоминание пробуждает. В конце мы предложим формулы для ваших трёх флаконов.',
-              kk:'Бұл — Emotional Reminder парфюмері Агустиннің (Буэнос-Айрес) сыйлығы. Сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы сізге қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Соңында үш құтыңызға арналған формулаларды ұсынамыз.'},
+  intro:     {es:'Un regalo para vos: vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Después vas a crear tres perfumes, uno para cada ocasión.',
+              ru:'Подарок для вас: вы понюхаете 21 аромат, по одному. Отметьте, насколько каждый вам нравится, какую эмоцию он вызывает и какое воспоминание пробуждает. Затем вы создадите три аромата — по одному для каждого случая.',
+              kk:'Сізге сыйлық: сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Содан кейін үш әтір жасайсыз — әр жағдайға біреуден.'},
   nombre:    {es:'¿Cómo te llamás?', ru:'Как вас зовут?', kk:'Атыңыз кім?'},
   nombreph:  {es:'Tu nombre', ru:'Ваше имя', kk:'Атыңыз'},
   contacto:  {es:'Instagram o Telegram (opcional)', ru:'Instagram или Telegram (необязательно)', kk:'Instagram немесе Telegram (міндетті емес)'},
@@ -207,7 +223,7 @@ const L = {
   nomPerf:   {es:'Nombre de tu perfume', ru:'Название вашего аромата', kk:'Әтіріңіздің атауы'},
   estilo:    {es:'Estilo', ru:'Стиль', kk:'Стиль'},
   sugerir:   {es:'Sugerir fórmula', ru:'Предложить формулу', kk:'Формула ұсыну'},
-  reemplazar:{es:'¿Reemplazar las gotas de esta prueba por la fórmula sugerida?', ru:'Заменить капли этой пробы предложенной формулой?', kk:'Осы сынамадағы тамшыларды ұсынылған формулаға ауыстыру керек пе?'},
+  reemplazar:{es:'¿Reemplazar tus gotas por las sugeridas?', ru:'Заменить ваши капли рекомендуемыми?', kk:'Тамшыларыңызды ұсынылғандарға ауыстыру керек пе?'},
   prueba:    {es:'Prueba', ru:'Проба', kk:'Сынама'},
   mejor:     {es:'La que más me gustó', ru:'Понравилась больше всего', kk:'Маған ең ұнағаны'},
   marcarMejor:{es:'Marcar como la que más me gustó', ru:'Отметить как лучшую', kk:'Ең ұнағаны деп белгілеу'},
@@ -233,13 +249,44 @@ const L = {
   verReceta: {es:'Ver mi receta', ru:'Мой рецепт', kk:'Менің рецептім'},
   gracias:   {es:'¡Gracias, {n}!', ru:'Спасибо, {n}!', kk:'Рахмет, {n}!'},
   receta:    {es:'Tu receta', ru:'Ваш рецепт', kk:'Сіздің рецептіңіз'},
-  mostrale:  {es:'Mostrale esta pantalla a Agustín: con estos números arma tu perfume.', ru:'Покажите этот экран Агустину: по этим цифрам он соберёт ваш аромат.', kk:'Бұл экранды Агустинге көрсетіңіз: осы сандар бойынша ол әтіріңізді жасайды.'},
+  mostrale:  {es:'Con estos números se arma cada perfume.', ru:'По этим цифрам собирается каждый аромат.', kk:'Әр әтір осы сандар бойынша жасалады.'},
   sinFormula:{es:'Todavía sin fórmula', ru:'Формулы пока нет', kk:'Әзірге формула жоқ'},
   compartir: {es:'Compartir mi receta', ru:'Поделиться рецептом', kk:'Рецептпен бөлісу'},
   editar:    {es:'Volver a mis envases', ru:'Вернуться к флаконам', kk:'Құтыларға оралу'},
   nueva:     {es:'Nueva persona en este celular', ru:'Новый человек на этом телефоне', kk:'Осы телефонда жаңа адам'},
   nuevaQ:    {es:'¿Borrar todo y empezar con otra persona?', ru:'Удалить всё и начать с другим человеком?', kk:'Бәрін өшіріп, басқа адаммен бастау керек пе?'},
   copiada:   {es:'Copiada', ru:'Скопировано', kk:'Көшірілді'},
+  crearUno:  {es:'Crear mi perfume', ru:'Создать мой аромат', kk:'Әтірімді жасау'},
+  queEnvase: {es:'¿En qué envase lo vas a hacer?', ru:'В каком флаконе вы будете его делать?', kk:'Оны қай құтыда жасайсыз?'},
+  hubD:      {es:'Tenés tres envases: un perfume para cada ocasión. Tocá el envase que vas a usar.', ru:'У вас три флакона — по аромату для каждого случая. Нажмите на флакон, который будете использовать.', kk:'Сізде үш құты бар — әр жағдайға бір әтір. Қолданатын құтыны басыңыз.'},
+  ocasion:   {es:'¿Para qué ocasión?', ru:'Для какого случая?', kk:'Қандай жағдайға арналған?'},
+  comoLlama: {es:'¿Cómo querés que se llame tu perfume?', ru:'Как вы назовёте свой аромат?', kk:'Әтіріңізді қалай атайсыз?'},
+  estiloSug: {es:'Estilo', ru:'Стиль', kk:'Стиль'},
+  armar:     {es:'Armar la fórmula', ru:'Составить формулу', kk:'Формуланы құрастыру'},
+  armarD:    {es:'Empezá por el fondo, seguí con el corazón y terminá con la salida. En cada etapa hay un aroma principal: poné las gotas sugeridas y completá con los acompañantes. Podés escribir el número o usar − y +.',
+              ru:'Начните с базы, продолжите сердцем и закончите верхними нотами. На каждом уровне есть главный аромат: капните рекомендуемое количество и дополните остальными. Можно ввести число или нажимать − и +.',
+              kk:'Базадан бастаңыз, жүрекпен жалғастырып, жоғарғы ноталармен аяқтаңыз. Әр деңгейде басты хош иіс бар: ұсынылған тамшыны тамызып, қалғанын серіктерімен толтырыңыз. Санды жазуға немесе − және + батырмаларын басуға болады.'},
+  principal: {es:'Principal', ru:'Главный', kk:'Басты'},
+  acomp:     {es:'Acompañante', ru:'Дополнение', kk:'Серік'},
+  sugerido:  {es:'sugerido', ru:'совет', kk:'ұсыныс'},
+  etapaMeta: {es:'≈ {n} gotas en esta etapa', ru:'≈ {n} капель на этом уровне', kk:'Бұл деңгейде ≈ {n} тамшы'},
+  quedan:    {es:'Te quedan {n}', ru:'Осталось {n}', kk:'Тағы {n}'},
+  pasaste:   {es:'+{n} de más', ru:'+{n} лишних', kk:'+{n} артық'},
+  etapaOk:   {es:'Completa ✓', ru:'Готово ✓', kk:'Толық ✓'},
+  otros:     {es:'Agregar otro aroma de esta etapa', ru:'Добавить другой аромат этого уровня', kk:'Осы деңгейдің басқа хош иісін қосу'},
+  ocultar:   {es:'Ocultar', ru:'Скрыть', kk:'Жасыру'},
+  ponerSug:  {es:'Poner todas las gotas sugeridas', ru:'Поставить все рекомендуемые капли', kk:'Барлық ұсынылған тамшыларды қою'},
+  borrar:    {es:'Empezar de cero', ru:'Начать заново', kk:'Басынан бастау'},
+  verPerf:   {es:'Ver mi perfume', ru:'Мой аромат', kk:'Менің әтірім'},
+  miPerf:    {es:'Mi perfume', ru:'Мой аромат', kk:'Менің әтірім'},
+  creadoPor: {es:'Creado por {n}', ru:'Создано: {n}', kk:'Жасаған: {n}'},
+  guardarImg:{es:'Guardar la imagen', ru:'Сохранить картинку', kk:'Суретті сақтау'},
+  mantenerImg:{es:'También podés mantener apretada la imagen para guardarla.', ru:'Можно также нажать на картинку и удерживать, чтобы сохранить её.', kk:'Суретті сақтау үшін оны басып тұруға да болады.'},
+  siguientePerf:{es:'Crear el siguiente perfume', ru:'Создать следующий аромат', kk:'Келесі әтірді жасау'},
+  editarForm:{es:'Cambiar la fórmula', ru:'Изменить формулу', kk:'Формуланы өзгерту'},
+  misPerf:   {es:'Mis perfumes', ru:'Мои ароматы', kk:'Менің әтірлерім'},
+  faltaNombre:{es:'Ponele un nombre a tu perfume', ru:'Дайте название своему аромату', kk:'Әтіріңізге атау беріңіз'},
+  sinNombre: {es:'Sin nombre', ru:'Без названия', kk:'Атаусыз'},
   aromas:    {es:'aromas', ru:'ароматов', kk:'хош иіс'}
 };
 const EMOCIONES = [
@@ -371,14 +418,15 @@ const NOTAS = [
      ru:'Ладан, бензоин и смолы: дым храма — тёплый, обволакивающий, загадочный.',
      kk:'Ладан, бензоин және шайырлар: ғибадатхана түтіні — жылы, орап алатын, құпия.'})
 ];
-/* Potenciadores: no se votan, aparecen solo en la fórmula. st = etapa en la que cuentan para la pirámide */
+/* Bases (potenciadores): no se votan, aparecen solo en la fórmula. st = etapa en la que cuentan para la pirámide.
+   Nombres provisorios del gotero: cambiarlos acá (es · ru · kk). mol = molécula real, solo va a la planilla. */
 const EXTRAS = !CONFIG.EXTRAS ? [] : [
-  A(22,'galaxolide','fon',3,{almizclada:1},'Galaxolide','Галаксолид','Галаксолид',
-    {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}),
-  A(23,'isoe','fon',3,{amaderada:1},'Iso E Super','Изо Е Супер','Изо Е Супер',
-    {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}),
-  A(24,'hedione','cor',3,{floral:1},'Hedione','Гедион','Гедион',
-    {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'})
+  Object.assign(A(22,'galaxolide','fon',3,{almizclada:1},'Base Clean','База Clean','Clean базасы',
+    {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}), {mol:'Galaxolide'}),
+  Object.assign(A(23,'isoe','fon',3,{amaderada:1},'Base Woody','База Woody','Woody базасы',
+    {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}), {mol:'Iso E Super'}),
+  Object.assign(A(24,'hedione','cor',3,{floral:1},'Base Floral','База Floral','Floral базасы',
+    {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'}), {mol:'Hedione'})
 ];
 const TODAS = NOTAS.concat(EXTRAS);
 const X = {}; TODAS.forEach(a => X[a.id] = a);
@@ -422,10 +470,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nz = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9а-яёәғқңөұүһі]+/g,' ').trim();
-const KEY = 'er_paleta_v1', COLA = 'er_paleta_cola';
+const KEY = 'er_paleta_v2', COLA = 'er_paleta_cola';
+const envNuevo = () => ({occ:'', st:'', stMan:false, name:'', g:{}, sugSt:'', sug:null, listo:false});
 const nuevo = () => ({lang:'', scr:'lang', id:'', t0:0, name:'', contact:'', perfs:[], i:0, v:{}, emo:{}, memc:{}, mem:{},
-  env:{rosa:{st:'',name:'',p:[{},{},{}],cur:0,best:0}, naranja:{st:'',name:'',p:[{},{},{}],cur:0,best:0}, negro:{st:'',name:'',p:[{},{},{}],cur:0,best:0}},
-  ce:'rosa', solo:false, tr:{}});
+  env:{rosa:envNuevo(), naranja:envNuevo(), negro:envNuevo()}, ce:'rosa', abierto:{}, tr:{}});
 let S = Object.assign(nuevo(), LS.get(KEY, {}));
 const save = () => LS.set(KEY, S);
 const t = (k, rep) => { const o = L[k]; let s = o ? (o[S.lang||'es'] || o.es) : k; if(rep) Object.keys(rep).forEach(r => s = s.replace('{'+r+'}', rep[r])); return s; };
@@ -460,51 +508,72 @@ function parecidos(P, cant, excluir){
     .sort((a,b) => b.s-a.s).slice(0, cant).map(x => x.f);
 }
 
-/* ======================= MOTOR DE FÓRMULAS =======================
-   Para cada etapa: frasquitos del estilo + los que le encantan, sin los que no le gustan. Entre 2 y 4 por etapa.
-   Gotas según el voto y la fuerza del aroma (los potentes llevan menos, con tope de 35 gotas). Total 350. */
-const vt = id => S.v[id] == null ? 1.5 : S.v[id];
+/* ======================= OCASIONES ======================= */
+const OCASIONES = [
+  ['trabajo', {es:'Trabajo y reuniones', ru:'Работа и встречи', kk:'Жұмыс және кездесулер'}, {equilibrado:.4, citrico:.3, floral:.1}],
+  ['amigas',  {es:'Salir con amigas', ru:'Встречи с подругами', kk:'Құрбылармен кездесу'}, {frutal:.4, floral:.25, gourmand:.1}],
+  ['hogar',   {es:'Recordar mi hogar', ru:'Напоминание о доме', kk:'Үйімді еске алу'}, {gourmand:.3, equilibrado:.25, amaderado:.2}],
+  ['cita',    {es:'Una cita', ru:'Свидание', kk:'Махаббат кездесуі'}, {floral:.35, gourmand:.2, amaderado:.2}],
+  ['noche',   {es:'Noche especial', ru:'Особый вечер', kk:'Ерекше кеш'}, {amaderado:.4, gourmand:.2}],
+  ['diario',  {es:'Todos los días', ru:'На каждый день', kk:'Күнделікті'}, {equilibrado:.35, citrico:.25}],
+  ['viaje',   {es:'De viaje', ru:'В путешествии', kk:'Саяхатта'}, {citrico:.4, frutal:.2, equilibrado:.1}]
+];
+const OC = {}; OCASIONES.forEach(o => OC[o[0]] = o);
+
+/* ======================= MOTOR · perfumería libre =======================
+   Cada estilo reparte las 350 gotas entre salida, corazón y fondo (%). En cada etapa hay un aroma PRINCIPAL
+   (lo que más le gustó dentro de lo que pide el estilo) y 1 a 3 ACOMPAÑANTES. El principal lleva una parte
+   según su fuerza: suave 50 %, media 40 %, fuerte 36 %, muy potente 30 % de la etapa. Ningún acompañante pasa
+   al principal y los muy potentes no pasan del 22 % de la etapa. Es una sugerencia: ellas ponen las gotas. */
+const SHARE = f => f <= 4 ? .5 : f <= 6 ? .4 : f === 7 ? .36 : .3;
+const COMODIN = {sal:['bergamota','pera'], cor:['peonia','muguet'], fon:['musky','cedro']};
+const SV = id => S.v[id] == null ? 1 : ({3:3, 2:2, 1:.6, 0:0})[S.v[id]];
 function sugerir(estId){
-  const E = ES[estId], tot = CONFIG.TOTAL, g = {};
-  const enEst = a => E.s.includes(a.n);
-  let metas = E.p.map(p => Math.round(tot*p/100)); metas[2] = tot - metas[0] - metas[1];
-  /* potenciador del estilo: sale del fondo (musk/madera) o del corazón (hedione) */
-  const ex = CONFIG.EXTRAS && X[E.x] ? X[E.x] : null; const exG = ex ? 14 : 0;
+  const E = ES[estId], tot = CONFIG.TOTAL, g = {}, prin = {};
+  const metas = E.p.map(p => Math.round(tot*p/100)); metas[2] = tot - metas[0] - metas[1];
+  const ex = CONFIG.EXTRAS && X[E.x] ? X[E.x] : null;
+  const enEst = a => E.s.includes(a.n), ok = a => a && S.v[a.id] !== 0;
   ['sal','cor','fon'].forEach((st, k) => {
-    let meta = metas[k]; if(ex && ex.st === st){ meta -= exG; g[ex.id] = exG; }
-    const cand = NOTAS.filter(a => a.st === st && S.v[a.id] !== 0).map(a => ({a, sc: vt(a.id)*1.2 + (enEst(a) ? 1.6 : 0)}))
-      .filter(c => enEst(c.a) || vt(c.a.id) >= 3).sort((x,y) => y.sc-x.sc);
-    const max = E.p[k] >= 45 ? 4 : 3;
-    let el = cand.slice(0, max).map(c => c.a);
-    if(el.length < 2){ const com = {sal:['bergamota','pera'], cor:['peonia','muguet'], fon:['musky','cedro']}[st];
-      com.forEach(id => { if(el.length < 2 && !el.includes(X[id]) && S.v[id] !== 0) el.push(X[id]); }); }
-    if(!el.length) el = NOTAS.filter(a => a.st === st && S.v[a.id] !== 0).slice(0, 2);
-    const w = el.map(a => ({3:3, 2:2, 1:1, 1.5:1.6}[vt(a.id)] || 1) * (enEst(a) ? 1.25 : 1) / (1 + Math.max(0, a.f-5)*.35));
-    let rep = reparto(meta, w);
-    /* tope para los potentes: 35 gotas; el sobrante va a los demás */
-    for(let it=0; it<3; it++){ let sobra = 0; rep = rep.map((n,i) => { if(el[i].f >= 8 && n > 35){ sobra += n-35; return 35; } return n; });
-      if(!sobra) break; const libres = rep.map((n,i) => el[i].f >= 8 ? 0 : w[i]); if(!libres.some(x=>x)) break;
-      const add = reparto(sobra, libres); rep = rep.map((n,i) => n + add[i]); }
-    el.forEach((a,i) => { if(rep[i] > 0) g[a.id] = (g[a.id]||0) + rep[i]; });
+    const meta = metas[k];
+    let el = NOTAS.filter(a => a.st === st && ok(a) && (enEst(a) || S.v[a.id] >= 2))
+      .map(a => ({a, sc: SV(a.id) + (enEst(a) ? 1.6 : 0) - (a.f >= 8 ? .5 : 0)})).sort((x,y) => y.sc-x.sc).map(c => c.a);
+    COMODIN[st].forEach(id => { if(el.length < 2 && ok(X[id]) && !el.includes(X[id])) el.push(X[id]); });
+    if(!el.length) el = NOTAS.filter(a => a.st === st && ok(a)).slice(0, 2);
+    if(!el.length) return;
+    const p = el[0]; prin[st] = p.id;
+    const pg = Math.round(meta * SHARE(p.f)); g[p.id] = pg; let resto = meta - pg;
+    if(ex && ex.st === st){ const eg = Math.round(meta*.1); g[ex.id] = eg; resto -= eg; }
+    const sec = el.slice(1, 1 + (E.p[k] >= 45 ? 3 : 2));
+    if(!sec.length){ g[p.id] += resto; return; }
+    const w = sec.map(a => (({3:3, 2:2, 1:1})[S.v[a.id]] || 1.5) / (1 + Math.max(0, a.f-5)*.35));
+    let rep = reparto(resto, w), sobra = 0;
+    rep = rep.map((n,i) => { const tp = Math.min(pg, sec[i].f >= 8 ? Math.round(meta*.22) : pg); if(n > tp){ sobra += n - tp; return tp; } return n; });
+    sec.forEach((a,i) => { if(rep[i] > 0) g[a.id] = rep[i]; });
+    if(sobra){ const otro = COMODIN[st].map(id => X[id]).concat(NOTAS.filter(a => a.st === st)).find(a => ok(a) && !g[a.id] && a.f < 8 && S.v[a.id] !== 1);
+      const blando = sec.find(a => a.f < 8);
+      if(otro && sobra >= 12) g[otro.id] = sobra; else if(blando) g[blando.id] += sobra; else g[p.id] += sobra; }
   });
-  /* ajuste final para que sume exactamente 350 */
-  const s = Object.values(g).reduce((a,b) => a+b, 0); if(s !== tot){ const top = Object.keys(g).filter(id => X[id].f < 8).sort((a,b) => g[b]-g[a])[0]; if(top) g[top] += tot - s; }
-  return g;
+  return {g, prin, metas};
 }
 function reparto(total, w){ const sw = w.reduce((a,b) => a+b, 0) || 1; const raw = w.map(x => total*x/sw); const r = raw.map(Math.floor);
   let falta = total - r.reduce((a,b) => a+b, 0); raw.map((x,i) => [x - r[i], i]).sort((a,b) => b[0]-a[0]).forEach(([,i]) => { if(falta > 0){ r[i]++; falta--; } }); return r; }
-function estilosRank(){
+function estilosRank(occ){
+  const bon = occ && OC[occ] ? OC[occ][2] : {};
   return ESTILOS.map(E => { const ns = NOTAS.filter(a => E.s.includes(a.n)); const vs = ns.map(a => S.v[a.id]).filter(v => v != null);
-    const m = vs.length ? vs.reduce((s,v) => s + ({3:1, 2:.7, 1:.35, 0:0}[v]), 0)/vs.length : 0; return {E, m}; }).sort((a,b) => b.m-a.m);
+    const m = vs.length ? vs.reduce((s,v) => s + ({3:1, 2:.7, 1:.35, 0:0}[v]), 0)/vs.length : 0; return {E, m: m + (bon[E.id]||0)}; }).sort((a,b) => b.m-a.m);
 }
 const suma = g => Object.values(g||{}).reduce((a,b) => a + (+b||0), 0);
 const etapas = g => { const r = {sal:0, cor:0, fon:0}; Object.entries(g||{}).forEach(([id,n]) => { if(X[id]) r[X[id].st] += +n||0; }); return r; };
+function estiloDefecto(envId){ const E = S.env[envId], usados = ENVASES.filter(x => x.id !== envId).map(x => S.env[x.id].st).filter(Boolean);
+  return estilosRank(E.occ).map(r => ({id:r.E.id, m:r.m - (usados.includes(r.E.id) ? .3 : 0)})).sort((a,b) => b.m-a.m)[0].id; }
+function asegurarSug(E){ if(E.st && (E.sugSt !== E.st || !E.sug)){ E.sug = sugerir(E.st); E.sugSt = E.st; save(); } return E.sug; }
 function textoFormula(g){
-  const items = TODAS.filter(a => g && g[a.id] > 0).map(a => `${a.n} ${a.nm.es} ${g[a.id]}`);
+  const items = TODAS.filter(a => g && g[a.id] > 0).map(a => `${a.n} ${a.nm.es}${a.mol ? ' (' + a.mol + ')' : ''} ${g[a.id]}`);
   if(!items.length) return '';
   const e = etapas(g), s = suma(g) || 1;
   return items.join(' · ') + ` = ${suma(g)} gotas (S ${Math.round(e.sal*100/s)}% · C ${Math.round(e.cor*100/s)}% · F ${Math.round(e.fon*100/s)}%)`;
 }
+
 
 /* ======================= TRADUCCIÓN AL ESPAÑOL (para la planilla) ======================= */
 async function traducir(txt){
@@ -541,13 +610,15 @@ async function registro(){
   for(const e of ENVASES){
     const v = S.env[e.id], N = 'Envase ' + e.id;
     cols.push([N + ' · nombre', await conTraduccion(v.name)]);
+    cols.push([N + ' · ocasión', v.occ ? OC[v.occ][1].es : '']);
     cols.push([N + ' · estilo', v.st ? ES[v.st].nm.es : '']);
-    cols.push([N + ' · elegida', suma(v.p[v.best]) ? 'Prueba ' + (v.best+1) : '']);
-    v.p.forEach((g,i) => cols.push([N + ' · prueba ' + (i+1), textoFormula(g)]));
-    const gb = v.p[v.best]; cols.push([N + ' · se parece a', suma(gb) ? parecidos(perfilFormula(gb), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
+    cols.push([N + ' · fórmula', textoFormula(v.g)]);
+    cols.push([N + ' · sugerida', v.sug ? textoFormula(v.sug.g) : '']);
+    cols.push([N + ' · se parece a', suma(v.g) ? parecidos(perfilFormula(v.g), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
   }
   return {clave:CONFIG.CLAVE, hoja:CONFIG.HOJA, id:S.id, t:Date.now(), columnas:cols};
 }
+
 let enviando = false, otraVez = false;
 async function enviar(silencioso){
   if(!S.id) return;
@@ -579,16 +650,15 @@ function barra(titulo, atras){
   return `<div class="top">${atras ? `<button class="bk" data-a="${atras}" aria-label="←">←</button>` : ''}<div class="tt">${esc(titulo)}</div>${lg}</div>`;
 }
 function render(){
-  const a = $('#app'); const f = P[S.scr] || P.lang; a.innerHTML = f(); window.scrollTo(0, 0);
+  const a = $('#app'); const f = P[S.scr] || P.lang; a.innerHTML = f(); window.scrollTo(0, 0); if(S.scr === 'armar') actualizar(); if(S.scr === 'perf') pintar();
   document.documentElement.lang = S.lang || 'es';
 }
 const P = {};
-P.lang = () => `<div class="hero"><div class="mk">Emotional Reminder</div><h1>Paleta aromática</h1><p>Ароматическая палитра · Хош иістер палитрасы</p></div>
+P.lang = () => `<div class="hero"><h1>Paleta aromática</h1><p>Ароматическая палитра · Хош иістер палитрасы</p></div>
   <div class="pad"><p class="dim" style="text-align:center;margin-top:6px">Выберите язык · Тілді таңдаңыз · Elegí tu idioma</p>
   <div class="langs">${LANGS.map(([k,n,es]) => `<button class="lang" data-a="setlang" data-v="${k}">${FLAG[k]}<div><b>${n}</b><span>${k==='es' ? '' : es}</span></div></button>`).join('')}</div>
-  ${S.id ? `<button class="btn ghost" data-a="seguir">${esc(S.name)} →</button>` : ''}
-  <div class="pie">Método Emotional Reminder<br>Lic. Agustín Melazo Díaz · Perfumista</div></div>`;
-P.hola = () => `${barra('Emotional Reminder', 'alang')}<div class="hero" style="padding-top:26px"><h1>${t('paleta')}</h1><p>${t('crea')}</p></div>
+  ${S.id ? `<button class="btn ghost" data-a="seguir">${esc(S.name)} →</button>` : ''}</div>`;
+P.hola = () => `${barra(t('paleta'), 'alang')}<div class="hero" style="padding-top:26px"><h1>${t('paleta')}</h1><p>${t('crea')}</p></div>
   <div class="pad"><p>${t('intro')}</p>
   <div class="fld"><label>${t('nombre')}</label><input id="nm" value="${esc(S.name)}" placeholder="${t('nombreph')}" autocomplete="given-name"></div>
   <div class="fld"><label>${t('contacto')}</label><input id="ct" value="${esc(S.contact)}" placeholder="@" autocomplete="off"><small>${t('contactoh')}</small></div>
@@ -637,44 +707,165 @@ P.res = () => {
   <h2>${t('todos')}</h2><div class="grid21">${NOTAS.map((a,i) => { const v = S.v[a.id]; return `<button data-a="ir" data-v="${i}" style="border-color:${v===3?'var(--green)':'var(--line)'}">${a.n}<small>${v==null?'·':VOTOS.find(x=>x[0]===v)[1]}</small></button>`; }).join('')}</div>
   </div><div class="nav"><div class="in"><button class="btn gold" data-a="envases">${t('crear')} →</button></div></div>`;
 };
-P.env = () => {
-  const E = S.env[S.ce], g = E.p[E.cur], tot = suma(g), e = etapas(g), rec = estilosRank().slice(0,3).map(r => r.E.id);
-  const est = E.st ? ES[E.st] : null, falta = CONFIG.TOTAL - tot;
-  const totTxt = falta === 0 ? t('perfecto') : falta > 0 ? t('faltan', {n:falta}) : t('sobran', {n:-falta});
-  const lista = (arr) => arr.filter(a => !S.solo || g[a.id] > 0).map(a => `<div class="fila"><div class="n" style="background:${COL[a.st]}">${a.n}</div>
-      <div class="nm"><b>${esc(a.nm.es)}</b>${S.lang!=='es' ? `<small>${esc(tl(a.nm))}</small>` : ''}${S.v[a.id]!=null ? `<span class="v" title="">${VOTOS.find(x=>x[0]===S.v[a.id])[1]}</span>` : ''}</div>
-      <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="−">−</button><input inputmode="numeric" data-g="${a.id}" value="${g[a.id]||''}" placeholder="0" class="${g[a.id]>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="+">+</button></div></div>`).join('');
+/* ---------- mis tres envases ---------- */
+const envC = id => ENVASES.find(x => x.id === id).c;
+const subEnv = v => [v.occ ? tl(OC[v.occ][1]) : '', v.st ? tl(ES[v.st].nm) : ''].filter(Boolean).join(' · ');
+P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase')}</h1><p class="sm">${t('hubD')}</p>
+  ${ENVASES.map(x => { const v = S.env[x.id], tot = suma(v.g);
+    return `<button class="hub" data-a="abrirenv" data-v="${x.id}"><span class="bot" style="background:${x.c}"></span>
+      <span class="tx"><small>${t('envase')} ${t(x.id).toLowerCase()}</small><b>${v.name ? esc(v.name) : t('crearUno')}</b><em>${esc(subEnv(v))}</em></span>
+      <span class="st">${v.listo ? '✓' : tot ? tot + '/' + CONFIG.TOTAL : '→'}</span></button>`; }).join('')}
+  ${ENVASES.some(x => suma(S.env[x.id].g)) ? `<button class="btn ghost" data-a="receta" style="margin-top:18px">${t('verReceta')}</button>` : ''}
+  </div>`;
+
+/* ---------- nombre, ocasión y estilo ---------- */
+P.conf = () => { const E = S.env[S.ce], rk = estilosRank(E.occ), rec = rk.slice(0,2).map(r => r.E.id);
+  return `${barra(t('envase') + ' ' + t(S.ce).toLowerCase(), 'envases')}<div class="pad">
+  <div class="envhead"><span class="bot big" style="background:${envC(S.ce)}"></span><div><div class="eb">${t('envase')} ${t(S.ce).toLowerCase()}</div><h1 style="margin:0">${t('crearUno')}</h1></div></div>
+  <div class="fld"><label>${t('comoLlama')}</label><input id="pn" value="${esc(E.name)}" placeholder="✎" autocomplete="off"></div>
+  <div class="q">${t('ocasion')}</div>
+  <div class="chips">${OCASIONES.map(([id,o]) => `<button class="chip ${E.occ===id?'on':''}" data-a="occ" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+  <div class="q">${t('estiloSug')}</div>
+  <div class="card" style="padding:2px 14px">${rk.map(r => `<button class="est estb ${E.st===r.E.id?'on':''}" data-a="st" data-v="${r.E.id}">
+    <div><b>${esc(tl(r.E.nm))}</b>${rec.includes(r.E.id) ? `<span class="tag">★ ${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
+    <span class="rad">${E.st===r.E.id ? '●' : '○'}</span></button>`).join('')}</div>
+  </div><div class="nav"><div class="in"><button class="btn" data-a="armar">${t('armar')} →</button></div></div>`; };
+
+/* ---------- la fórmula: por etapas, principal + acompañantes ---------- */
+const qTxt = q => q === 0 ? t('etapaOk') : q > 0 ? t('quedan', {n:q}) : t('pasaste', {n:-q});
+const enEtapa = (g, st) => Object.entries(g||{}).reduce((s,[id,n]) => s + (X[id] && X[id].st === st ? +n||0 : 0), 0);
+const KST = {sal:0, cor:1, fon:2};
+P.armar = () => { const E = S.env[S.ce], sg = asegurarSug(E), g = E.g, tot = suma(g), est = ES[E.st];
+  const fila = (a, kind) => { const s = sg.g[a.id] || 0, n = g[a.id] || 0, vv = S.v[a.id];
+    return `<div class="fila ${kind==='p'?'prin':''}"><div class="n" style="background:${COL[a.st]}">${a.n}</div>
+      <div class="nm"><b>${esc(a.nm.es)}${vv != null ? ` <span class="v">${VOTOS.find(x => x[0]===vv)[1]}</span>` : ''}</b>${S.lang!=='es' ? `<small>${esc(tl(a.nm))}</small>` : ''}
+      ${s ? `<button class="sg" data-a="usasug" data-v="${a.id}">${kind==='p' ? '★ ' + t('principal') : t('acomp')} · ${t('sugerido')} ${s}</button>` : ''}</div>
+      <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="−">−</button><input inputmode="numeric" data-g="${a.id}" value="${n||''}" placeholder="0" class="${n>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="+">+</button></div></div>`; };
+  const etapa = st => { const pool = TODAS.filter(a => a.st === st), pr = sg.prin[st];
+    const vis = pool.filter(a => sg.g[a.id] || g[a.id]).sort((a,b) => ((b.id===pr) - (a.id===pr)) || ((sg.g[b.id]||0) - (sg.g[a.id]||0)) || a.n - b.n);
+    const resto = pool.filter(a => !vis.includes(a)), meta = sg.metas[KST[st]];
+    return `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}"><span>${t(st)}</span><span class="qq" id="q_${st}">${qTxt(meta - enEtapa(g, st))}</span></div>
+      <div class="dim sm" style="margin:6px 0 2px">${t('etapaMeta', {n:meta})}</div>
+      ${vis.map(a => fila(a, a.id === pr ? 'p' : 's')).join('')}
+      ${resto.length ? (S.abierto[st] ? resto.map(a => fila(a, 'o')).join('') + `<button class="mini" data-a="abrir" data-v="${st}">${t('ocultar')}</button>`
+        : `<button class="mini" data-a="abrir" data-v="${st}">+ ${t('otros')}</button>`) : ''}`; };
   const pars = tot ? parecidos(perfilFormula(g), 3) : [];
-  return `${barra(t('tusEnv'), 'res')}<div class="pad">
-  <h1>${t('tusEnv')}</h1><p class="sm">${t('envD')}</p>
-  <div class="envs">${ENVASES.map(x => { const v = S.env[x.id]; return `<button class="env ${S.ce===x.id?'on':''}" data-a="ce" data-v="${x.id}"><div class="dot" style="background:${x.c}"></div>${t(x.id)}<small>${v.st ? esc(tl(ES[v.st].nm)) : '—'}</small></button>`; }).join('')}</div>
-  <div class="fld"><label>${t('nomPerf')} · ${t('envase')} ${t(S.ce).toLowerCase()}</label><input id="pn" value="${esc(E.name)}" placeholder="✎"></div>
-  <div class="q" style="margin-top:6px">${t('estilo')}</div>
-  <div class="estilos">${ESTILOS.map(x => `<button class="chip ${E.st===x.id?'on':''}" data-a="st" data-v="${x.id}">${esc(tl(x.nm))}${rec.includes(x.id) ? ' ★' : ''}</button>`).join('')}</div>
-  ${est ? `<p class="dim sm" style="margin-top:6px">${esc(tl(est.d))}</p>` : ''}
-  <button class="btn gold" data-a="sugerir" ${E.st ? '' : 'disabled'} style="margin-top:10px">✦ ${t('sugerir')}</button>
-  <div class="prs">${[0,1,2].map(i => `<button class="${E.cur===i?'on':''}" data-a="pr" data-v="${i}">${t('prueba')} ${i+1}${E.best===i && suma(E.p[i]) ? ' ★' : ''}</button>`).join('')}</div>
-  ${tot ? `<button class="mini" style="margin:2px auto 8px" data-a="mejor">${E.best===E.cur ? '★ ' + t('mejor') : '☆ ' + t('marcarMejor')}</button>` : ''}
-  <div class="pir">${[['sal',t('salC')],['cor',t('corC')],['fon',t('fonC')]].map(([k,n]) => `<div style="flex:${e[k]||0.001};background:${COL[k]}">${e[k] ? n + ' ' + Math.round(e[k]*100/(tot||1)) + '%' : ''}</div>`).join('')}</div>
-  ${est ? `<div class="pirl"><span>${t('objetivo')}:</span><span>${t('salC')} ${est.p[0]}% · ${t('corC')} ${est.p[1]}% · ${t('fonC')} ${est.p[2]}%</span></div>` : ''}
-  <button class="mini" data-a="solo">${S.solo ? t('verTodos') : t('soloUso')}</button>
-  ${['sal','cor','fon'].map(st => { const h = lista(NOTAS.filter(a => a.st === st)); return h ? `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}">${t(st)}</div>${h}` : ''; }).join('')}
-  ${EXTRAS.length && lista(EXTRAS) ? `<div class="grp" style="color:var(--green);border-color:var(--green)">${t('extras')}</div><p class="dim sm" style="margin:6px 0 0">${t('extrasD')}</p>${lista(EXTRAS)}` : ''}
+  return `${barra(E.name || t(S.ce), 'conf')}<div class="pad">
+  <div class="eb">${t('envase')} ${t(S.ce).toLowerCase()} · ${esc(tl(est.nm))}${E.occ ? ' · ' + esc(tl(OC[E.occ][1])) : ''}</div><h1>${esc(E.name)}</h1>
+  <p class="sm">${t('armarD')}</p>
+  <button class="btn gold" data-a="todasug">✦ ${t('ponerSug')}</button>
+  ${tot ? `<button class="mini" data-a="cero">${t('borrar')}</button>` : ''}
+  <div class="pir" style="margin-top:16px">${['sal','cor','fon'].map(k => `<div id="pir_${k}" style="background:${COL[k]}"></div>`).join('')}</div>
+  <div class="pirl"><span>${t('objetivo')}:</span><span>${t('salC')} ${est.p[0]}% · ${t('corC')} ${est.p[1]}% · ${t('fonC')} ${est.p[2]}%</span></div>
+  ${['fon','cor','sal'].map(etapa).join('')}
   ${pars.length ? `<div class="card"><div class="q" style="margin-top:0">${t('pareceA')}</div>${pars.map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>` : ''}
   <div class="card"><div class="q" style="margin-top:0">${t('consejos')}</div><ul class="tips" style="margin:0;padding-left:18px">${['c1','c2','c3','c4','c5'].map(k => `<li>${t(k)}</li>`).join('')}</ul></div>
-  <button class="btn" data-a="receta" style="margin-top:16px">${t('verReceta')} →</button>
   </div>
-  <div class="nav"><div class="in"><div style="flex:1"><div class="tot ${falta===0?'ok':tot?'bad':''}" id="tot">${tot} / ${CONFIG.TOTAL} · ${totTxt}</div><div class="dim sm">≈ ${(tot*CONFIG.ML/CONFIG.TOTAL).toFixed(1)} ml</div></div>
-    <button class="btn" style="flex:0 0 auto;width:auto;padding:14px 20px" data-a="guardar">${t('guardar')}</button></div></div>`;
-};
-P.receta = () => `${barra(t('receta'), 'envases')}<div class="pad"><div class="eb">Emotional Reminder</div><h1>${t('gracias', {n:esc(S.name)})}</h1><p>${t('mostrale')}</p>
-  ${ENVASES.map(x => { const v = S.env[x.id], g = v.p[v.best], tot = suma(g);
-    return `<div class="rec" style="border-color:${x.c}"><div class="eb" style="color:var(--dim)">${t('envase')} ${t(x.id).toLowerCase()} · ${t('envase')} ${x.id}</div>
-    <h3>${esc(v.name || '—')}</h3><div class="dim sm">${v.st ? esc(tl(ES[v.st].nm)) + (S.lang!=='es' ? ' · ' + ES[v.st].nm.es : '') : ''}${tot ? ' · ' + t('prueba') + ' ' + (v.best+1) : ''}</div>
-    ${tot ? TODAS.filter(a => g[a.id] > 0).map(a => `<div class="ln"><span><b>${a.n}</b> · ${esc(a.nm.es)}${S.lang!=='es' ? ` <small>(${esc(tl(a.nm))})</small>` : ''}</span><b>${g[a.id]} ${t('gotas')}</b></div>`).join('') + `<div class="ln"><span>Total</span><b>${tot} ${t('gotas')}</b></div>` : `<p class="dim">${t('sinFormula')}</p>`}</div>`; }).join('')}
-  <button class="btn" data-a="compartir">${t('compartir')}</button><button class="btn ghost" data-a="envases">${t('editar')}</button>
-  <button class="mini" data-a="nueva">${t('nueva')}</button>
-  <div class="pie">Método Emotional Reminder<br>Lic. Agustín Melazo Díaz · MP 240.297 · @er.argentina</div></div>`;
+  <div class="nav"><div class="in"><div style="flex:1;min-width:0"><div class="tot" id="tot"></div><div class="dim sm" id="ml"></div></div>
+    <button class="btn" id="verbtn" style="flex:0 0 auto;width:auto;padding:14px 18px" data-a="verperf">${t('verPerf')} →</button></div></div>`; };
+function actualizar(){
+  const E = S.env[S.ce]; if(!E || S.scr !== 'armar') return;
+  const g = E.g, tot = suma(g), falta = CONFIG.TOTAL - tot, sg = E.sug, e = etapas(g);
+  const o = $('#tot'); if(o){ o.textContent = `${tot}/${CONFIG.TOTAL} · ` + (falta === 0 ? t('perfecto') : falta > 0 ? t('faltan', {n:falta}) : t('sobran', {n:-falta}));
+    o.className = 'tot ' + (falta === 0 ? 'ok' : tot ? 'bad' : ''); }
+  const ml = $('#ml'); if(ml) ml.textContent = `≈ ${(tot*CONFIG.ML/CONFIG.TOTAL).toFixed(1)} ml`;
+  const vb = $('#verbtn'); if(vb) vb.disabled = !tot;
+  ['sal','cor','fon'].forEach(st => { const q = $('#q_' + st); if(q && sg) q.textContent = qTxt(sg.metas[KST[st]] - enEtapa(g, st));
+    const d = $('#pir_' + st); if(d){ d.style.flex = String(e[st] || .001); d.textContent = e[st] ? (st==='sal'?t('salC'):st==='cor'?t('corC'):t('fonC')) + ' ' + Math.round(e[st]*100/(tot||1)) + '%' : ''; } });
+}
+
+/* ---------- la imagen de su perfume ---------- */
+P.perf = () => { const E = S.env[S.ce], sig = ENVASES.find(x => x.id !== S.ce && !S.env[x.id].listo);
+  return `${barra(E.name || t(S.ce), 'armarir')}<div class="pad">
+  <div class="imgbox"><img id="pimg" alt="${esc(E.name)}"></div>
+  <button class="btn" data-a="guardarimg">⬇ ${t('guardarImg')}</button>
+  <p class="dim sm" style="text-align:center;margin:8px 0 18px">${t('mantenerImg')}</p>
+  ${sig ? `<button class="btn gold" data-a="abrirenv" data-v="${sig.id}">${t('siguientePerf')} →</button>` : `<button class="btn gold" data-a="receta">${t('verReceta')} →</button>`}
+  <button class="btn ghost" data-a="armarir">${t('editarForm')}</button>
+  <button class="btn ghost" data-a="envases">${t('misPerf')}</button></div>`; };
+
+const PAL = {rosa:{b1:'#FCEFF3', b2:'#F1C3D1', ink:'#3B2A31', acc:'#B4506F', bot:'#E7A1B5', cap:'#C9A227', lab:'rgba(255,255,255,.92)', labInk:'#3B2A31'},
+  naranja:{b1:'#FEF4EA', b2:'#F5C595', ink:'#3A2718', acc:'#B9561A', bot:'#E8833A', cap:'#C9A227', lab:'rgba(255,255,255,.92)', labInk:'#3A2718'},
+  negro:{b1:'#33302D', b2:'#0F0E0D', ink:'#F4EEE4', acc:'#D9C29A', bot:'#050505', cap:'#D9C29A', lab:'rgba(244,238,228,.94)', labInk:'#1c1a18'}};
+const HEX = {sal:'#C9A227', cor:'#B3577A', fon:'#8A5D3B'};
+const imgCache = {};
+const cargarImg = id => imgCache[id] || (imgCache[id] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = IMG(id); }));
+function lineas(x, txt, max){ const ws = String(txt).split(/\s+/).filter(Boolean), out = []; let l = '';
+  ws.forEach(w => { const p = l ? l + ' ' + w : w; if(x.measureText(p).width > max && l){ out.push(l); l = w; } else l = p; }); if(l) out.push(l); return out; }
+function rr(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r, b); x.arcTo(a+w, b, a+w, b+h, r); x.arcTo(a+w, b+h, a, b+h, r); x.arcTo(a, b+h, a, b, r); x.arcTo(a, b, a+w, b, r); x.closePath(); }
+const esp = (x, n) => { try{ x.letterSpacing = n + 'px'; }catch(e){} };
+function botella(x, bx, by, bw, bh, pal, nombre, negro){
+  const capH = bh*.19, neckH = bh*.05, bodyY = by + capH + neckH, bodyH = bh - capH - neckH;
+  x.fillStyle = pal.cap; rr(x, bx + bw*.3, by, bw*.4, capH, 12); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(bx + bw*.3, by + capH - 10, bw*.4, 10);
+  x.fillStyle = negro ? '#222' : 'rgba(255,255,255,.55)'; rr(x, bx + bw*.37, by + capH - 2, bw*.26, neckH + 8, 4); x.fill();
+  x.fillStyle = pal.bot; rr(x, bx, bodyY, bw, bodyH, 44); x.fill();
+  if(negro){ x.strokeStyle = 'rgba(217,194,154,.55)'; x.lineWidth = 2; rr(x, bx, bodyY, bw, bodyH, 44); x.stroke(); }
+  x.fillStyle = 'rgba(255,255,255,.22)'; rr(x, bx + 22, bodyY + 30, 24, bodyH - 60, 12); x.fill();
+  const lx = bx + bw*.16, ly = bodyY + bodyH*.3, lw = bw*.68, lh = bodyH*.4;
+  x.fillStyle = pal.lab; rr(x, lx, ly, lw, lh, 10); x.fill();
+  x.fillStyle = pal.labInk; x.textAlign = 'center'; let fs = 34, ls;
+  do{ x.font = `600 ${fs}px Montserrat, sans-serif`; ls = lineas(x, nombre, lw - 28); fs -= 2; } while((ls.length > 3 || ls.some(l => x.measureText(l).width > lw - 20)) && fs > 14);
+  const lhh = fs * 1.25, y0 = ly + lh/2 - (ls.length - 1) * lhh / 2 + fs*.35;
+  ls.slice(0,3).forEach((l,i) => x.fillText(l, lx + lw/2, y0 + i*lhh));
+}
+async function dibujar(envId){
+  const E = S.env[envId], g = E.g || {}, pal = PAL[envId], negro = envId === 'negro', F = 'Montserrat, sans-serif';
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
+  try{ await Promise.all(['300','400','500','600'].map(w => document.fonts.load(`${w} 40px Montserrat`, 'АаӘәҚқӨөҰұ Aa'))); }catch(e){}
+  const gr = x.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, pal.b1); gr.addColorStop(1, pal.b2); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = pal.acc; x.globalAlpha = .4; x.lineWidth = 2; x.strokeRect(36, 36, 1008, 1278); x.globalAlpha = 1;
+  /* cabecera */
+  x.textAlign = 'center'; x.fillStyle = pal.acc; x.font = `600 26px ${F}`; esp(x, 7); x.fillText(t('miPerf').toUpperCase(), 540, 118); esp(x, 0);
+  const nombre = E.name || t('sinNombre'); let fs = 96, ls;
+  do{ x.font = `300 ${fs}px ${F}`; ls = lineas(x, nombre, 920); fs -= 4; } while((ls.length > 2 || ls.some(l => x.measureText(l).width > 960)) && fs > 44);
+  fs += 4; x.fillStyle = pal.ink; let y = 140 + fs; ls.slice(0,2).forEach(l => { x.fillText(l, 540, y); y += fs*1.1; });
+  x.font = `500 30px ${F}`; x.fillStyle = pal.acc; x.fillText(subEnv(E), 540, y + 4);
+  const top0 = Math.max(y + 56, 400), bot0 = 1105;
+  /* frasco */
+  const bh = Math.min(bot0 - top0, 640), bw = Math.round(bh * .48);
+  botella(x, 70 + (340 - bw)/2, top0 + (bot0 - top0 - bh)/2, bw, bh, pal, nombre, negro);
+  /* pirámide */
+  const px = 440, pw = 590, sh = (bot0 - top0) / 3;
+  ['sal','cor','fon'].forEach((st, k) => {
+    const y0 = top0 + k*sh, notas = TODAS.filter(a => g[a.id] > 0 && a.st === st).sort((a,b) => g[b.id] - g[a.id]);
+    /* escalón de la pirámide */
+    const w0 = 10 + k*15, w1 = 10 + (k+1)*15, cx = px + 36, ty = y0 + 14, th = 56;
+    x.fillStyle = HEX[st]; x.beginPath(); x.moveTo(cx - w0, ty); x.lineTo(cx + w0, ty); x.lineTo(cx + w1, ty + th); x.lineTo(cx - w1, ty + th); x.closePath();
+    if(k === 0){ x.beginPath(); x.moveTo(cx, ty); x.lineTo(cx + w1, ty + th); x.lineTo(cx - w1, ty + th); x.closePath(); }
+    x.fill();
+    x.textAlign = 'left'; x.fillStyle = HEX[st]; if(negro) x.fillStyle = pal.acc;
+    x.font = `600 24px ${F}`; esp(x, 4); x.fillText(t(st).toUpperCase(), px + 96, y0 + 34); esp(x, 0);
+    let yy = y0 + 80;
+    if(!notas.length){ x.fillStyle = pal.ink; x.globalAlpha = .5; x.font = `400 30px ${F}`; x.fillText('—', px + 96, yy); x.globalAlpha = 1; return; }
+    notas.slice(0, 4).forEach((a, i) => { x.fillStyle = pal.ink; x.font = `${i === 0 ? 600 : 400} ${i === 0 ? 34 : 30}px ${F}`;
+      let tx = tl(a.nm); while(x.measureText(tx).width > pw - 110 && tx.length > 4) tx = tx.slice(0, -2) + '…';
+      x.fillText(tx, px + 96, yy); yy += i === 0 ? 44 : 39; });
+    if(notas.length > 4){ x.font = `400 26px ${F}`; x.globalAlpha = .6; x.fillText('+' + (notas.length - 4), px + 96, yy - 4); x.globalAlpha = 1; }
+  });
+  /* fotos de los aromas principales */
+  const top = ['sal','cor','fon'].map(st => TODAS.filter(a => g[a.id] > 0 && a.st === st).sort((a,b) => g[b.id] - g[a.id])[0]).filter(Boolean);
+  const ims = await Promise.all(top.map(a => cargarImg(a.id))), r = 64, gap = 190, x0 = 540 - (top.length - 1)*gap/2;
+  top.forEach((a, i) => { const cx = x0 + i*gap, cy = 1192;
+    x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); x.clip();
+    const im = ims[i]; if(im){ const s = Math.min((r*1.75)/im.width, (r*1.75)/im.height); const w = im.width*s, h = im.height*s; x.drawImage(im, cx - w/2, cy - h/2, w, h); }
+    x.restore(); x.strokeStyle = HEX[a.st]; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.stroke(); });
+  /* pie */
+  x.textAlign = 'center'; x.fillStyle = pal.ink; x.globalAlpha = .75; x.font = `400 24px ${F}`;
+  x.fillText(t('creadoPor', {n:S.name}) + '  ·  ' + new Date().toLocaleDateString('es-AR'), 540, 1290); x.globalAlpha = 1;
+  return c;
+}
+async function pintar(){ const c = await dibujar(S.ce); const im = $('#pimg'); if(im && S.scr === 'perf') im.src = c.toDataURL('image/png'); }
+
+/* ---------- receta (para armar los tres perfumes) ---------- */
+P.receta = () => `${barra(t('receta'), 'envases')}<div class="pad"><h1>${t('gracias', {n:esc(S.name)})}</h1><p>${t('mostrale')}</p>
+  ${ENVASES.map(x => { const v = S.env[x.id], g = v.g, tot = suma(g);
+    return `<div class="rec" style="border-color:${x.c}"><div class="eb" style="color:var(--dim)">${t('envase')} ${t(x.id).toLowerCase()}${S.lang!=='es' ? ' · envase ' + x.id : ''}</div>
+    <h3>${esc(v.name || '—')}</h3><div class="dim sm">${esc(subEnv(v))}</div>
+    ${tot ? TODAS.filter(a => g[a.id] > 0).map(a => `<div class="ln"><span><b>${a.n}</b> · ${esc(a.nm.es)}${S.lang!=='es' ? ` <small>(${esc(tl(a.nm))})</small>` : ''}</span><b>${g[a.id]} ${t('gotas')}</b></div>`).join('')
+      + `<div class="ln"><span>Total</span><b>${tot} ${t('gotas')}</b></div><button class="mini" data-a="verimg" data-v="${x.id}">🖼 ${t('miPerf')}</button>` : `<p class="dim">${t('sinFormula')}</p>`}</div>`; }).join('')}
+  <button class="btn" data-a="compartir">${t('compartir')}</button><button class="btn ghost" data-a="envases">${t('misPerf')}</button>
+  <button class="mini" data-a="nueva">${t('nueva')}</button></div>`;
 
 /* ======================= ACCIONES ======================= */
 const ir = scr => { S.scr = scr; save(); render(); };
@@ -685,9 +876,11 @@ function guardarCampos(){
   if(pn) S.env[S.ce].name = pn.value.trim();
   save();
 }
-function setG(id, n){ const E = S.env[S.ce], g = E.p[E.cur]; n = Math.max(0, Math.min(CONFIG.TOTAL, Math.round(+n||0))); if(n) g[id] = n; else delete g[id]; save(); }
+function setG(id, n){ const g = S.env[S.ce].g; n = Math.max(0, Math.min(CONFIG.TOTAL, Math.round(+n||0))); if(n) g[id] = n; else delete g[id]; save();
+  const el = document.querySelector(`[data-g="${id}"]`); if(el && document.activeElement !== el){ el.value = n || ''; } if(el) el.classList.toggle('has', n > 0); actualizar(); }
+const refrescar = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
 const ACC = {
-  setlang: v => { S.lang = v; if(!S.id){ ir('hola'); } else ir(S.scr === 'lang' ? (S.i || Object.keys(S.v).length ? 'aroma' : 'hola') : S.scr); },
+  setlang: v => { S.lang = v; if(!S.id){ ir('hola'); } else ir(S.scr === 'lang' ? (Object.keys(S.v).length ? 'aroma' : 'hola') : S.scr); },
   seguir: () => { ir(Object.keys(S.v).length ? 'aroma' : 'hola'); },
   alang: () => { guardarCampos(); S.scr = 'lang'; render(); },
   idioma: () => { guardarCampos(); const prev = S.scr; S.scr = 'lang'; S._vuelta = prev; render(); },
@@ -699,39 +892,47 @@ const ACC = {
   addperf: v => { if(!S.perfs.includes(v)) S.perfs.push(v); save(); $('#pf').value = ''; $('#sug').innerHTML = ''; $('#perfs').innerHTML = chipsPerfs(); },
   como: () => { guardarCampos(); ir('como'); },
   ir: v => { guardarCampos(); S.i = +v; ir('aroma'); },
-  votar: v => { const a = NOTAS[S.i]; guardarCampos(); S.v[a.id] = +v; save(); render(); window.scrollTo(0, 0);
+  votar: v => { const a = NOTAS[S.i]; guardarCampos(); S.v[a.id] = +v; ENVASES.forEach(x => S.env[x.id].sug = null); save(); render();
     setTimeout(() => { const q = document.querySelectorAll('.q')[1]; if(q) q.scrollIntoView({behavior:'smooth', block:'start'}); }, 60); },
   emo: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.emo[a.id] = S.emo[a.id] || []; const i = l.indexOf(v);
-    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } save(); refrescarChips(); },
+    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } save(); refrescar(); },
   memc: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.memc[a.id] = S.memc[a.id] || []; const i = l.indexOf(v);
-    if(i >= 0) l.splice(i, 1); else { if(v === 'nada') l.length = 0; else { const j = l.indexOf('nada'); if(j >= 0) l.splice(j, 1); } if(l.length >= 3) l.shift(); l.push(v); } save(); refrescarChips(); },
+    if(i >= 0) l.splice(i, 1); else { if(v === 'nada') l.length = 0; else { const j = l.indexOf('nada'); if(j >= 0) l.splice(j, 1); } if(l.length >= 3) l.shift(); l.push(v); } save(); refrescar(); },
   next: () => { guardarCampos(); if(S.v[NOTAS[S.i].id] == null) return; if(S.i < NOTAS.length-1){ S.i++; if((S.i % 4) === 0) enviar(true); ir('aroma'); } else { enviar(true); ir('res'); } },
   prev: () => { guardarCampos(); if(S.i > 0){ S.i--; ir('aroma'); } else ir('como'); },
   ultimo: () => { S.i = NOTAS.length-1; ir('aroma'); },
   res: () => { guardarCampos(); ir('res'); },
-  envases: () => { guardarCampos(); const rec = estilosRank().slice(0,3).map(r => r.E.id);
-    ENVASES.forEach((x,i) => { const E = S.env[x.id]; if(!E.st){ E.st = rec[i]; if(!suma(E.p[0])) E.p[0] = sugerir(E.st); } }); ir('env'); },
-  ce: v => { guardarCampos(); S.ce = v; save(); render(); },
-  st: v => { guardarCampos(); const E = S.env[S.ce]; E.st = v; if(!suma(E.p[E.cur])) E.p[E.cur] = sugerir(v); save(); render(); },
-  sugerir: () => { guardarCampos(); const E = S.env[S.ce]; if(!E.st) return; if(suma(E.p[E.cur]) && !confirm(t('reemplazar'))) return; E.p[E.cur] = sugerir(E.st); save(); render(); },
-  pr: v => { guardarCampos(); const E = S.env[S.ce]; v = +v; if(!suma(E.p[v]) && suma(E.p[E.cur])) E.p[v] = Object.assign({}, E.p[E.cur]); E.cur = v; save(); render(); },
-  mejor: () => { const E = S.env[S.ce]; E.best = E.cur; save(); render(); },
-  solo: () => { guardarCampos(); S.solo = !S.solo; save(); render(); },
-  menos: v => { const E = S.env[S.ce]; setG(v, (E.p[E.cur][v]||0) - 1); refrescarEnv(v); },
-  mas: v => { const E = S.env[S.ce]; setG(v, (E.p[E.cur][v]||0) + 1); refrescarEnv(v); },
-  guardar: () => { guardarCampos(); enviar(false); },
+  envases: () => { guardarCampos(); ir('env'); },
+  abrirenv: v => { guardarCampos(); S.ce = v; const E = S.env[v]; if(!E.st) E.st = estiloDefecto(v); ir('conf'); },
+  conf: () => { guardarCampos(); ir('conf'); },
+  occ: v => { guardarCampos(); const E = S.env[S.ce]; E.occ = E.occ === v ? '' : v; if(!E.stMan) E.st = estiloDefecto(S.ce); save(); refrescar(); },
+  st: v => { guardarCampos(); const E = S.env[S.ce]; E.st = v; E.stMan = true; save(); refrescar(); },
+  armar: () => { guardarCampos(); const E = S.env[S.ce]; if(!E.name){ aviso(t('faltaNombre')); const pn = $('#pn'); if(pn){ pn.focus(); pn.style.borderColor = 'var(--bad)'; } return; }
+    asegurarSug(E); ir('armar'); },
+  armarir: () => { asegurarSug(S.env[S.ce]); ir('armar'); },
+  usasug: v => { const E = S.env[S.ce]; setG(v, E.sug.g[v]); },
+  todasug: () => { const E = S.env[S.ce]; if(suma(E.g) && !confirm(t('reemplazar'))) return; E.g = Object.assign({}, E.sug.g); save(); refrescar(); },
+  cero: () => { const E = S.env[S.ce]; if(!confirm(t('borrar') + '?')) return; E.g = {}; E.listo = false; save(); refrescar(); },
+  abrir: v => { S.abierto[v] = !S.abierto[v]; save(); refrescar(); },
+  menos: v => setG(v, (S.env[S.ce].g[v]||0) - 1),
+  mas: v => setG(v, (S.env[S.ce].g[v]||0) + 1),
+  verperf: () => { guardarCampos(); const E = S.env[S.ce]; if(!suma(E.g)) return; E.listo = true; save(); enviar(true); ir('perf'); },
+  verimg: v => { S.ce = v; ir('perf'); },
+  guardarimg: async () => { const E = S.env[S.ce], c = await dibujar(S.ce);
+    const nombre = (E.name || 'perfume').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '_') + '.png';
+    c.toBlob(async b => { if(!b) return; const f = new File([b], nombre, {type:'image/png'});
+      try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:E.name}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png'); },
   receta: () => { guardarCampos(); enviar(true); ir('receta'); },
-  compartir: async () => { const txt = textoReceta(); try{ if(navigator.share){ await navigator.share({title:'Emotional Reminder', text:txt}); return; } }catch(e){ return; }
+  compartir: async () => { const txt = textoReceta(); try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ return; }
     try{ await navigator.clipboard.writeText(txt); aviso(t('copiada')); }catch(e){} },
-  nueva: () => { const pin = prompt(t('nuevaQ') + '  (PIN)'); if(pin !== CONFIG.PIN) return; enviar(true).finally(() => { const lang = S.lang; S = nuevo(); save(); render(); }); }
+  nueva: () => { const pin = prompt(t('nuevaQ') + '  (PIN)'); if(pin !== CONFIG.PIN) return; enviar(true).finally(() => { S = nuevo(); save(); render(); }); }
 };
 function textoReceta(){
-  return `Emotional Reminder · ${S.name}\n\n` + ENVASES.map(x => { const v = S.env[x.id], g = v.p[v.best];
-    return `● ${t('envase')} ${t(x.id).toLowerCase()} (${x.id}) — ${v.name || ''} ${v.st ? '· ' + tl(ES[v.st].nm) : ''}\n` +
-      TODAS.filter(a => g[a.id] > 0).map(a => `  ${a.n} ${a.nm.es} (${tl(a.nm)}): ${g[a.id]} ${t('gotas')}`).join('\n'); }).join('\n\n');
+  return `${S.name}\n\n` + ENVASES.filter(x => suma(S.env[x.id].g)).map(x => { const v = S.env[x.id], g = v.g;
+    return `● ${t('envase')} ${t(x.id).toLowerCase()} — ${v.name || ''}${subEnv(v) ? ' · ' + subEnv(v) : ''}\n` +
+      TODAS.filter(a => g[a.id] > 0).map(a => `  ${a.n} ${a.nm.es}${S.lang!=='es' ? ' (' + tl(a.nm) + ')' : ''}: ${g[a.id]} ${t('gotas')}`).join('\n'); }).join('\n\n');
 }
-function refrescarChips(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
-function refrescarEnv(id){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 
 /* clicks */
 document.addEventListener('click', ev => {
@@ -744,12 +945,12 @@ document.addEventListener('click', ev => {
 document.addEventListener('input', ev => {
   const el = ev.target;
   if(el.id === 'pf'){ const r = buscar(el.value); $('#sug').innerHTML = r.length ? `<div class="sug">${r.map(f => `<button data-a="addperf" data-v="${esc(f.n + ' (' + f.b + ')')}">${esc(f.n)} <small>${esc(f.b)}</small></button>`).join('')}</div>` : ''; }
-  if(el.dataset && el.dataset.g){ setG(el.dataset.g, el.value); const E = S.env[S.ce], tot = suma(E.p[E.cur]), falta = CONFIG.TOTAL - tot, o = $('#tot');
-    el.classList.toggle('has', +el.value > 0);
-    if(o){ o.textContent = `${tot} / ${CONFIG.TOTAL} · ` + (falta === 0 ? t('perfecto') : falta > 0 ? t('faltan', {n:falta}) : t('sobran', {n:-falta})); o.className = 'tot ' + (falta === 0 ? 'ok' : 'bad'); } }
+  if(el.dataset && el.dataset.g) setG(el.dataset.g, el.value);
 });
-document.addEventListener('change', ev => { const el = ev.target; if(el.dataset && el.dataset.g) refrescarEnv(); else guardarCampos(); });
-document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.id === 'pf'){ const v = ev.target.value.trim(); if(v){ const f = buscar(v)[0]; ACC.addperf(f ? f.n + ' (' + f.b + ')' : v); } } });
+document.addEventListener('change', ev => { const el = ev.target; if(!(el.dataset && el.dataset.g)) guardarCampos(); });
+document.addEventListener('focusin', ev => { const el = ev.target; if(el.dataset && el.dataset.g) setTimeout(() => el.select && el.select(), 0); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.id === 'pf'){ const v = ev.target.value.trim(); if(v){ const f = buscar(v)[0]; ACC.addperf(f ? f.n + ' (' + f.b + ')' : v); } }
+  if(ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.g) ev.target.blur(); });
 window.addEventListener('pagehide', guardarCampos);
 
 render();

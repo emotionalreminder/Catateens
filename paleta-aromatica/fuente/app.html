@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4A40">
+<title>Paleta aromática · Emotional Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF8F3;--card:#fff;--ink:#23302B;--dim:#7d7a70;--line:#E3DCCD;--gold:#A8874F;--green:#2F4A40;
+  --sal:#C9A227;--cor:#B3577A;--fon:#6E4A30;--rosa:#E7A1B5;--naranja:#E8833A;--negro:#1f1f1f;--ok:#2E8B57;--bad:#C0392B;}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:10;background:var(--green);color:#F2EEE6;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:54px}
+.top .bk{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);font-size:17px;flex:0 0 auto}
+.top .tt{flex:1;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D9C29A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .lg{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 10px 4px 4px;font-size:12px}
+.top .lg svg{width:26px;height:18px;border-radius:3px;display:block}
+.prog{height:4px;background:#e9e3d6}.prog i{display:block;height:100%;transition:width .3s}
+.pad{padding:20px 18px 120px;flex:1}
+.eb{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-weight:600}
+h1{font-weight:400;font-size:28px;line-height:1.15;margin:0 0 10px}
+h2{font-weight:500;font-size:20px;line-height:1.25;margin:22px 0 8px}
+p{line-height:1.55;margin:0 0 12px;font-size:15px;color:#46504b}
+.dim{color:var(--dim)}.sm{font-size:13px}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;background:var(--green);color:#fff;text-align:center;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;font-size:14px}
+.btn.gold{background:var(--gold)}.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.4}
+.btn+.btn{margin-top:10px}
+.fld{margin:14px 0}
+.fld label{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px;font-weight:600}
+.fld input,.fld textarea{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--gold)}
+.fld small{display:block;color:var(--dim);font-size:12px;margin-top:5px}
+/* idioma */
+.langs{display:grid;gap:12px;margin:26px 0}
+.lang{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.lang svg{width:64px;height:42px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:0 0 auto}
+.lang b{font-size:20px;font-weight:500;display:block}.lang span{font-size:13px;color:var(--dim)}
+.hero{background:var(--green);color:#F2EEE6;padding:34px 22px 28px;text-align:center}
+.hero .mk{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#D9C29A}
+.hero h1{color:#fff;font-size:30px;margin:14px 0 6px}
+.hero p{color:#cfd8d2;margin:0}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:14px;line-height:1.1}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.x{padding:7px 8px 7px 12px;display:inline-flex;gap:6px;align-items:center}
+.sug{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden}
+.sug button{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.sug button:last-child{border-bottom:0}.sug small{color:var(--dim)}
+/* aroma */
+.ar .foto{background:#fff;border-radius:20px;border:1px solid var(--line);padding:12px;position:relative;text-align:center}
+.ar .foto img{width:100%;max-height:220px;object-fit:contain;display:block}
+.num{position:absolute;left:12px;top:12px;width:48px;height:48px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:600}
+.pot{position:absolute;right:12px;top:12px;background:#fff3e6;color:#9a4d12;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:600}
+.etq{display:flex;align-items:center;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+.etq .lb{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+.etq .es{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--gold);border-radius:8px;padding:6px 12px;font-weight:600;font-size:17px;background:#fffdf8}
+.etq .es i{font-style:normal;color:var(--gold)}
+.ar h1{margin:8px 0 6px}
+.pyr{background:#f4efe5;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px}
+.pyr div{display:flex;gap:8px;padding:3px 0}.pyr b{min-width:74px;font-weight:600}
+.q{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);font-weight:600;margin:22px 0 10px}
+.votos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.voto{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 10px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;text-align:left}
+.voto .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f4efe5;font-size:16px;flex:0 0 auto}
+.voto.on{border-color:var(--green);background:var(--green);color:#fff}.voto.on .ic{background:rgba(255,255,255,.18)}
+textarea{min-height:76px;resize:vertical}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(251,248,243,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.nav .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.nav .btn{flex:1}.nav .btn.ghost{flex:0 0 auto;width:auto;padding:16px 18px}
+/* resultados */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.fav{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.fav div{flex:0 0 92px;text-align:center;font-size:12px}
+.fav img{width:92px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.bar span{flex:0 0 120px}.bar i{flex:1;height:10px;border-radius:5px;background:#eee6d8;overflow:hidden;position:relative}
+.bar i b{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:5px}
+.est{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.est:last-child{border-bottom:0}.est b{font-weight:600}.est small{display:block;color:var(--dim);font-size:12.5px}
+.pct{font-size:12px;color:var(--dim);white-space:nowrap;text-align:right}
+.tag{display:inline-block;background:#eef3ef;color:var(--green);border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;margin-left:6px;vertical-align:middle}
+.perf{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.perf:last-child{border-bottom:0}
+.perf small{color:var(--dim)}
+.grid21{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.grid21 button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.grid21 button small{font-size:11px;font-weight:400;margin-top:2px}
+/* envases */
+.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.env{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:500}
+.env .dot{width:22px;height:22px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
+.env.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
+.env small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.estilos{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.estilos .chip{flex:0 0 auto}
+.prs{display:flex;gap:8px;margin:14px 0 8px}
+.prs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:500}
+.prs button.on{border-color:var(--green);background:var(--green);color:#fff}
+.pir{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0 4px;background:#eee6d8}
+.pir div{display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:600;transition:flex .2s;min-width:0;overflow:hidden;white-space:nowrap}
+.pirl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim)}
+.grp{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;font-weight:600;margin:18px 0 4px;padding-bottom:6px;border-bottom:2px solid}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fila .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600;flex:0 0 auto}
+.fila .nm{flex:1;min-width:0}.fila .nm b{display:block;font-weight:600;font-size:15px}.fila .nm small{color:var(--dim);font-size:12px}
+.fila .v{font-size:13px;margin-left:4px}
+.ctr{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.ctr button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:18px;line-height:1}
+.ctr input{width:52px;text-align:center;padding:7px 2px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-weight:600;background:#fff}
+.ctr input.has{border-color:var(--green);background:#eef3ef}
+.tot{font-weight:600;font-size:15px}.tot.ok{color:var(--ok)}.tot.bad{color:var(--bad)}
+.tips li{margin:6px 0;font-size:14px;line-height:1.5;color:#46504b}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;z-index:50;max-width:90%;text-align:center}
+.rec{border-left:5px solid;padding:4px 0 4px 14px;margin:18px 0}
+.rec h3{margin:0 0 4px;font-weight:600;font-size:18px}
+.rec .ln{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--line);font-size:14.5px}
+.rec .ln small{color:var(--dim)}
+.pie{text-align:center;font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--dim);margin:34px 0 0;line-height:1.8}
+.mini{font-size:12px;color:var(--dim);text-decoration:underline;display:block;margin:22px auto 0}
+.cola{font-size:12px;color:#9a4d12;text-align:center;margin-top:6px}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+const IMGS = __IMGS__;
+/* Base de perfumes conocidos: [nombre, marca, perfil 0-9 en 12 familias (FK)]; los primeros son los más conocidos */
+const FRA = __FRA__;
+</script>
+<script>
+/* ======================= CONFIGURACIÓN ======================= */
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwkMzVVILGvF1Ctx53JR3hvndsLlbkjoLsSwF9MDSjhcGSp2gZfTo6hd_Cx3UoI_aV3AA/exec',  // mismo script de las catas
+  CLAVE: 'ER-ninas-2026',
+  HOJA: 'Paleta aromática 06-12-2026',   // pestaña de la planilla
+  TOTAL: 350, ML: 18,                    // cada envase: 18 ml = 350 gotas
+  EXTRAS: true,                          // frasquitos 22-24 (Galaxolide, Iso E Super, Hedione)
+  PIN: '2730'
+};
+
+/* ======================= TEXTOS (es · ru · kk) ======================= */
+const L = {
+  elegi:     {es:'Elegí tu idioma', ru:'Выберите язык', kk:'Тілді таңдаңыз'},
+  paleta:    {es:'Paleta aromática', ru:'Ароматическая палитра', kk:'Хош иістер палитрасы'},
+  crea:      {es:'Creá tus propios perfumes', ru:'Создайте свои собственные духи', kk:'Өз әтіріңізді жасаңыз'},
+  intro:     {es:'Este es un regalo de Agustín, perfumista de Emotional Reminder (Buenos Aires). Vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Al final te sugerimos fórmulas para tus tres envases.',
+              ru:'Это подарок от Агустина, парфюмера Emotional Reminder (Буэнос-Айрес). Вы понюхаете 21 аромат, по одному. Отметьте, насколько он вам нравится, какую эмоцию вызывает и какое воспоминание пробуждает. В конце мы предложим формулы для ваших трёх флаконов.',
+              kk:'Бұл — Emotional Reminder парфюмері Агустиннің (Буэнос-Айрес) сыйлығы. Сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы сізге қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Соңында үш құтыңызға арналған формулаларды ұсынамыз.'},
+  nombre:    {es:'¿Cómo te llamás?', ru:'Как вас зовут?', kk:'Атыңыз кім?'},
+  nombreph:  {es:'Tu nombre', ru:'Ваше имя', kk:'Атыңыз'},
+  contacto:  {es:'Instagram o Telegram (opcional)', ru:'Instagram или Telegram (необязательно)', kk:'Instagram немесе Telegram (міндетті емес)'},
+  contactoh: {es:'Para mandarte tu receta.', ru:'Чтобы отправить вам ваш рецепт.', kk:'Рецептіңізді жіберу үшін.'},
+  usas:      {es:'¿Qué perfumes usás? (opcional)', ru:'Какие духи вы носите? (необязательно)', kk:'Қандай әтір қолданасыз? (міндетті емес)'},
+  usasph:    {es:'Escribí y elegí de la lista', ru:'Начните писать и выберите из списка', kk:'Жазып, тізімнен таңдаңыз'},
+  agregar:   {es:'Agregar', ru:'Добавить', kk:'Қосу'},
+  empezar:   {es:'Empezar', ru:'Начать', kk:'Бастау'},
+  comoOler:  {es:'Cómo oler', ru:'Как нюхать', kk:'Қалай иіскеу керек'},
+  oler1:     {es:'Poné una gota en la tira de papel y olé la tira, no el gotero.', ru:'Капните одну каплю на бумажную полоску и нюхайте полоску, а не флакончик.', kk:'Қағаз жолаққа бір тамшы тамызып, құтышаны емес, жолақты иіскеңіз.'},
+  oler2:     {es:'Cada frasquito tiene un número y su nombre en español. Acá vas a ver el mismo número.', ru:'На каждом флакончике есть номер и название на испанском. Здесь вы увидите тот же номер.', kk:'Әр құтышада нөмір мен испанша атауы бар. Мұнда сол нөмірді көресіз.'},
+  oler3:     {es:'Entre aroma y aroma, olé la piel de tu brazo: la nariz descansa.', ru:'Между ароматами понюхайте кожу на своей руке — так нос отдыхает.', kk:'Хош иістердің арасында қолыңыздың терісін иіскеңіз — мұрныңыз демалады.'},
+  oler4:     {es:'No hay respuestas correctas: lo que sentís es lo que vale.', ru:'Правильных ответов нет: важно только то, что чувствуете вы.', kk:'Дұрыс жауап жоқ: сіздің сезіміңіз ғана маңызды.'},
+  sal:       {es:'Notas de salida', ru:'Верхние ноты', kk:'Жоғарғы ноталар'},
+  cor:       {es:'Notas de corazón', ru:'Ноты сердца', kk:'Жүрек ноталары'},
+  fon:       {es:'Notas de fondo', ru:'Базовые ноты', kk:'Базалық ноталар'},
+  salC:      {es:'Salida', ru:'Верх', kk:'Жоғары'},
+  corC:      {es:'Corazón', ru:'Сердце', kk:'Жүрек'},
+  fonC:      {es:'Fondo', ru:'База', kk:'База'},
+  salD:      {es:'La primera impresión: se siente primero y dura minutos.', ru:'Первое впечатление: чувствуются сразу и держатся несколько минут.', kk:'Алғашқы әсер: бірден сезіледі және бірнеше минут сақталады.'},
+  corD:      {es:'El alma del perfume: aparece cuando se calma la salida y dura horas.', ru:'Душа аромата: раскрываются, когда верхние ноты стихают, и держатся часами.', kk:'Әтірдің жаны: жоғарғы ноталар басылғанда ашылып, сағаттап сақталады.'},
+  fonD:      {es:'La estela: lo que queda en la piel todo el día.', ru:'Шлейф: то, что остаётся на коже весь день.', kk:'Із: теріде күні бойы қалатын иіс.'},
+  frasquito: {es:'Frasquito', ru:'Флакончик', kk:'Құтыша'},
+  dice:      {es:'En tu frasquito dice', ru:'На флакончике написано', kk:'Құтышада жазылған'},
+  potente:   {es:'Muy potente', ru:'Очень сильный', kk:'Өте күшті'},
+  cuanto:    {es:'¿Cuánto te gusta?', ru:'Насколько он вам нравится?', kk:'Қаншалықты ұнайды?'},
+  v3:        {es:'Me encanta', ru:'Обожаю', kk:'Өте ұнайды'},
+  v2:        {es:'Me gusta', ru:'Нравится', kk:'Ұнайды'},
+  v1:        {es:'Un poquito', ru:'Немного', kk:'Аздап'},
+  v0:        {es:'No me gusta', ru:'Не нравится', kk:'Ұнамайды'},
+  emocion:   {es:'¿Qué emoción te transmite?', ru:'Какую эмоцию он вызывает?', kk:'Қандай эмоция сыйлайды?'},
+  hasta3:    {es:'hasta 3', ru:'до 3', kk:'3-ке дейін'},
+  recuerdo:  {es:'¿A qué te hace acordar?', ru:'Что он вам напоминает?', kk:'Ол сізге нені еске салады?'},
+  recuerdoph:{es:'Escribí tu recuerdo, en tu idioma (opcional)', ru:'Напишите своё воспоминание на своём языке (необязательно)', kk:'Естелігіңізді өз тіліңізде жазыңыз (міндетті емес)'},
+  siguiente: {es:'Siguiente', ru:'Далее', kk:'Келесі'},
+  elegiVoto: {es:'Elegí cuánto te gusta', ru:'Выберите, насколько нравится', kk:'Қаншалықты ұнайтынын таңдаңыз'},
+  verRes:    {es:'Ver mis resultados', ru:'Мои результаты', kk:'Нәтижелерім'},
+  perfil:    {es:'Tu perfil olfativo', ru:'Ваш ароматический профиль', kk:'Сіздің иіс профиліңіз'},
+  favoritos: {es:'Tus favoritos', ru:'Ваши любимые', kk:'Сүйіктілеріңіз'},
+  sinFav:    {es:'Todavía no marcaste ninguno con «Me encanta».', ru:'Вы пока не отметили ни одного аромата «Обожаю».', kk:'Сіз әлі ешбірін «Өте ұнайды» деп белгілемедіңіз.'},
+  familias:  {es:'Tus familias', ru:'Ваши семейства ароматов', kk:'Сіздің хош иіс топтарыңыз'},
+  estilosS:  {es:'Estilos para vos', ru:'Стили для вас', kk:'Сізге арналған стильдер'},
+  parecidos: {es:'Perfumes que te pueden gustar', ru:'Духи, которые могут вам понравиться', kk:'Сізге ұнауы мүмкін әтірлер'},
+  parecidosD:{es:'Según lo que te gustó hoy y los perfumes que usás.', ru:'По тому, что вам понравилось сегодня, и по духам, которые вы носите.', kk:'Бүгін ұнағандарыңыз бен қолданатын әтірлеріңіз бойынша.'},
+  todos:     {es:'Todos los aromas · tocá para cambiar', ru:'Все ароматы · нажмите, чтобы изменить', kk:'Барлық хош иіс · өзгерту үшін басыңыз'},
+  crear:     {es:'Crear mis perfumes', ru:'Создать мои духи', kk:'Әтірлерімді жасау'},
+  recom:     {es:'para vos', ru:'для вас', kk:'сізге'},
+  tusEnv:    {es:'Tus tres envases', ru:'Ваши три флакона', kk:'Сіздің үш құтыңыз'},
+  envD:      {es:'Cada envase lleva 18 ml: 350 gotas en total. Elegí un estilo, tocá «Sugerir fórmula» y ajustá las gotas con − y +.',
+              ru:'В каждом флаконе 18 мл — всего 350 капель. Выберите стиль, нажмите «Предложить формулу» и настройте капли кнопками − и +.',
+              kk:'Әр құтыда 18 мл — барлығы 350 тамшы. Стильді таңдап, «Формула ұсыну» батырмасын басыңыз да, тамшыларды − және + арқылы реттеңіз.'},
+  rosa:      {es:'Rosa', ru:'Розовый', kk:'Қызғылт'},
+  naranja:   {es:'Naranja', ru:'Оранжевый', kk:'Қызғылт сары'},
+  negro:     {es:'Negro', ru:'Чёрный', kk:'Қара'},
+  envase:    {es:'Envase', ru:'Флакон', kk:'Құты'},
+  nomPerf:   {es:'Nombre de tu perfume', ru:'Название вашего аромата', kk:'Әтіріңіздің атауы'},
+  estilo:    {es:'Estilo', ru:'Стиль', kk:'Стиль'},
+  sugerir:   {es:'Sugerir fórmula', ru:'Предложить формулу', kk:'Формула ұсыну'},
+  reemplazar:{es:'¿Reemplazar las gotas de esta prueba por la fórmula sugerida?', ru:'Заменить капли этой пробы предложенной формулой?', kk:'Осы сынамадағы тамшыларды ұсынылған формулаға ауыстыру керек пе?'},
+  prueba:    {es:'Prueba', ru:'Проба', kk:'Сынама'},
+  mejor:     {es:'La que más me gustó', ru:'Понравилась больше всего', kk:'Маған ең ұнағаны'},
+  marcarMejor:{es:'Marcar como la que más me gustó', ru:'Отметить как лучшую', kk:'Ең ұнағаны деп белгілеу'},
+  soloUso:   {es:'Ver solo los que uso', ru:'Показать только выбранные', kk:'Тек таңдалғандарды көрсету'},
+  verTodos:  {es:'Ver todos los frasquitos', ru:'Показать все флакончики', kk:'Барлық құтышаларды көрсету'},
+  gotas:     {es:'gotas', ru:'капель', kk:'тамшы'},
+  faltan:    {es:'Faltan {n} gotas', ru:'Осталось {n} капель', kk:'Тағы {n} тамшы қалды'},
+  sobran:    {es:'Te pasaste {n} gotas', ru:'Лишние {n} капель', kk:'{n} тамшы артық'},
+  perfecto:  {es:'¡Perfecto!', ru:'Идеально!', kk:'Тамаша!'},
+  objetivo:  {es:'Objetivo del estilo', ru:'Цель стиля', kk:'Стильдің мақсаты'},
+  pareceA:   {es:'Se parece a', ru:'Похоже на', kk:'Ұқсайды'},
+  extras:    {es:'Potenciadores (opcional)', ru:'Усилители (по желанию)', kk:'Күшейткіштер (қалауыңызша)'},
+  extrasD:   {es:'Moléculas que dan volumen y duración. Pocas gotas alcanzan.', ru:'Молекулы, которые дают объём и стойкость. Хватит нескольких капель.', kk:'Көлем мен тұрақтылық беретін молекулалар. Бірнеше тамшы жеткілікті.'},
+  consejos:  {es:'Consejos', ru:'Советы', kk:'Кеңестер'},
+  c1:        {es:'Empezá por el fondo, después el corazón y al final la salida.', ru:'Начинайте с базы, затем сердце и в конце верхние ноты.', kk:'Алдымен базаны, содан кейін жүректі, ең соңында жоғарғы ноталарды тамызыңыз.'},
+  c2:        {es:'Usá entre 2 y 4 frasquitos por etapa: con pocos, el perfume se entiende mejor.', ru:'Используйте от 2 до 4 флакончиков на каждый уровень: чем меньше, тем понятнее аромат.', kk:'Әр деңгейге 2–4 құтыша қолданыңыз: аз болса, әтір түсініктірек болады.'},
+  c3:        {es:'El fondo va siempre entre el 30 y el 40 %: le da cuerpo y duración.', ru:'База всегда 30–40 %: она даёт аромату тело и стойкость.', kk:'База әрқашан 30–40 %: ол әтірге тығыздық пен тұрақтылық береді.'},
+  c4:        {es:'Nardo, bruma de mar, especias, cereza y oriental son muy potentes: pocas gotas alcanzan.', ru:'Тубероза, морской бриз, специи, вишня и восточный аккорд очень сильные: хватит нескольких капель.', kk:'Тубероза, теңіз самалы, дәмдеуіштер, шие және шығыс аккорды өте күшті: бірнеше тамшы жеткілікті.'},
+  c5:        {es:'Dejá reposar el perfume uno o dos días: se asienta y se redondea.', ru:'Дайте духам настояться день-два: аромат станет мягче и цельнее.', kk:'Әтірге бір-екі күн тұруға мүмкіндік беріңіз: иіс жұмсарып, біртұтас болады.'},
+  guardar:   {es:'Guardar', ru:'Сохранить', kk:'Сақтау'},
+  guardado:  {es:'Guardado ✓', ru:'Сохранено ✓', kk:'Сақталды ✓'},
+  pendiente: {es:'Sin internet: se guarda en el celular y se envía después.', ru:'Нет интернета: сохраним в телефоне и отправим позже.', kk:'Интернет жоқ: телефонда сақтап, кейін жібереміз.'},
+  verReceta: {es:'Ver mi receta', ru:'Мой рецепт', kk:'Менің рецептім'},
+  gracias:   {es:'¡Gracias, {n}!', ru:'Спасибо, {n}!', kk:'Рахмет, {n}!'},
+  receta:    {es:'Tu receta', ru:'Ваш рецепт', kk:'Сіздің рецептіңіз'},
+  mostrale:  {es:'Mostrale esta pantalla a Agustín: con estos números arma tu perfume.', ru:'Покажите этот экран Агустину: по этим цифрам он соберёт ваш аромат.', kk:'Бұл экранды Агустинге көрсетіңіз: осы сандар бойынша ол әтіріңізді жасайды.'},
+  sinFormula:{es:'Todavía sin fórmula', ru:'Формулы пока нет', kk:'Әзірге формула жоқ'},
+  compartir: {es:'Compartir mi receta', ru:'Поделиться рецептом', kk:'Рецептпен бөлісу'},
+  editar:    {es:'Volver a mis envases', ru:'Вернуться к флаконам', kk:'Құтыларға оралу'},
+  nueva:     {es:'Nueva persona en este celular', ru:'Новый человек на этом телефоне', kk:'Осы телефонда жаңа адам'},
+  nuevaQ:    {es:'¿Borrar todo y empezar con otra persona?', ru:'Удалить всё и начать с другим человеком?', kk:'Бәрін өшіріп, басқа адаммен бастау керек пе?'},
+  copiada:   {es:'Copiada', ru:'Скопировано', kk:'Көшірілді'},
+  aromas:    {es:'aromas', ru:'ароматов', kk:'хош иіс'}
+};
+const EMOCIONES = [
+  ['alegria',{es:'Alegría',ru:'Радость',kk:'Қуаныш'}], ['energia',{es:'Energía',ru:'Энергия',kk:'Қуат'}],
+  ['frescura',{es:'Frescura',ru:'Свежесть',kk:'Балғындық'}], ['libertad',{es:'Libertad',ru:'Свобода',kk:'Еркіндік'}],
+  ['calma',{es:'Calma',ru:'Спокойствие',kk:'Тыныштық'}], ['ternura',{es:'Ternura',ru:'Нежность',kk:'Нәзіктік'}],
+  ['romance',{es:'Romance',ru:'Романтика',kk:'Романтика'}], ['sensualidad',{es:'Sensualidad',ru:'Чувственность',kk:'Тартымдылық'}],
+  ['elegancia',{es:'Elegancia',ru:'Элегантность',kk:'Талғампаздық'}], ['confianza',{es:'Confianza',ru:'Уверенность',kk:'Сенімділік'}],
+  ['poder',{es:'Poder',ru:'Сила',kk:'Күш'}], ['misterio',{es:'Misterio',ru:'Тайна',kk:'Құпия'}],
+  ['confort',{es:'Confort',ru:'Уют',kk:'Жайлылық'}], ['nostalgia',{es:'Nostalgia',ru:'Ностальгия',kk:'Сағыныш'}],
+  ['dulzura',{es:'Dulzura',ru:'Сладость',kk:'Тәттілік'}], ['pureza',{es:'Pureza',ru:'Чистота',kk:'Тазалық'}],
+  ['sorpresa',{es:'Sorpresa',ru:'Удивление',kk:'Таңданыс'}], ['diversion',{es:'Diversión',ru:'Веселье',kk:'Көңілділік'}],
+  ['incomodidad',{es:'Incomodidad',ru:'Дискомфорт',kk:'Жайсыздық'}]
+];
+const RECUERDOS = [
+  ['infancia',{es:'Infancia',ru:'Детство',kk:'Балалық шақ'}], ['familia',{es:'Familia',ru:'Семья',kk:'Отбасы'}],
+  ['casa',{es:'Casa',ru:'Дом',kk:'Үй'}], ['mar',{es:'Mar y vacaciones',ru:'Море и отпуск',kk:'Теңіз және демалыс'}],
+  ['naturaleza',{es:'Naturaleza o jardín',ru:'Природа, сад',kk:'Табиғат, бақ'}], ['comida',{es:'Comida o postre',ru:'Еда, десерт',kk:'Тағам, десерт'}],
+  ['amor',{es:'Amor',ru:'Любовь',kk:'Махаббат'}], ['fiesta',{es:'Fiesta o noche',ru:'Праздник, вечер',kk:'Мереке, кеш'}],
+  ['spa',{es:'Limpieza o spa',ru:'Чистота, спа',kk:'Тазалық, спа'}], ['viaje',{es:'Un viaje',ru:'Путешествие',kk:'Саяхат'}],
+  ['alguien',{es:'Alguien especial',ru:'Особенный человек',kk:'Ерекше адам'}], ['perfume',{es:'Otro perfume',ru:'Другие духи',kk:'Басқа әтір'}],
+  ['nada',{es:'Nada en especial',ru:'Ничего особенного',kk:'Ерекше ештеңе жоқ'}]
+];
+/* Familias olfativas (mismo orden que el perfil de FRA) */
+const FK = ['citrica','frutal','verde','floral','aromatica','ambar','gourmand','amaderada','oriental','cuero','especiada','almizclada'];
+const FAMN = {citrica:{es:'Cítrica',ru:'Цитрусовые',kk:'Цитрусты'}, frutal:{es:'Frutal',ru:'Фруктовые',kk:'Жемісті'}, verde:{es:'Verde',ru:'Зелёные',kk:'Жасыл'},
+  floral:{es:'Floral',ru:'Цветочные',kk:'Гүлді'}, aromatica:{es:'Aromática',ru:'Ароматические',kk:'Ароматты'}, ambar:{es:'Ambarada',ru:'Амбровые',kk:'Амбралы'},
+  gourmand:{es:'Gourmand',ru:'Гурманские',kk:'Гурман'}, amaderada:{es:'Amaderada',ru:'Древесные',kk:'Ағашты'}, oriental:{es:'Oriental',ru:'Восточные',kk:'Шығыстық'},
+  cuero:{es:'Cuero',ru:'Кожаные',kk:'Былғары'}, especiada:{es:'Especiada',ru:'Пряные',kk:'Дәмдеуішті'}, almizclada:{es:'Almizclada',ru:'Мускусные',kk:'Мускусты'}};
+
+/* ======================= LOS 21 FRASQUITOS (+3 potenciadores) =======================
+   n = número del frasquito · es = como dice el gotero · f = fuerza 1-9 · fm = familias para comparar con perfumes conocidos */
+const A = (n,id,st,f,fm,es,ru,kk,des,pyr) => ({n,id,st,f,fm,nm:{es,ru,kk},d:des,pyr});
+const NOTAS = [
+  A(1,'bergamota','sal',5,{citrica:1},'Bergamota','Бергамот','Бергамот',
+    {es:'Cítrico luminoso y apenas amargo, con un fondo verde y floral. Abre con limpieza y elegancia.',
+     ru:'Светлый, чуть горьковатый цитрус с зелёным цветочным оттенком. Открывается чисто и элегантно.',
+     kk:'Жарқын, сәл ащылау цитрус, жасыл әрі гүлді реңкі бар. Таза әрі талғампаз ашылады.'}),
+  A(2,'pera','sal',7,{frutal:.7,verde:.3},'Pera','Груша','Алмұрт',
+    {es:'Pera jugosa, acuosa y dulce, con un matiz verde de cáscara.',
+     ru:'Сочная, водянистая и сладкая груша с зелёным оттенком кожуры.',
+     kk:'Шырынды, сулы әрі тәтті алмұрт, қабығының жасыл реңкімен.'}),
+  A(3,'cereza','sal',9,{frutal:.7,gourmand:.3},'Cereza','Вишня','Шие',
+    {es:'Cereza roja madura, dulce y algo almendrada, entre golosa y licorosa.',
+     ru:'Спелая красная вишня, сладкая, с миндальным оттенком — между лакомством и ликёром.',
+     kk:'Піскен қызыл шие: тәтті, сәл бадам иісті, тәттіге де, ликерге де ұқсас.'}),
+  A(4,'grosellas','sal',8,{frutal:.8,verde:.2},'Grosellas','Смородина','Қарақат',
+    {es:'Frutos rojos ácidos con la hoja de la casis: vibrante, chispeante y apenas verde.',
+     ru:'Кислые красные ягоды и лист чёрной смородины: яркие, искристые, чуть зелёные.',
+     kk:'Қышқыл қызыл жидектер мен қарақат жапырағы: жарқын, ұшқынды, сәл жасыл.'}),
+  A(5,'especias','sal',8,{especiada:.6,cuero:.2,amaderada:.2},'Especias','Специи','Дәмдеуіштер',
+    {es:'Explosión especiada, cálida y seca, que se vuelve tabaco y cuero.',
+     ru:'Взрыв специй — тёплый и сухой, который переходит в табак и кожу.',
+     kk:'Жылы әрі құрғақ дәмдеуіштер жарылысы, кейін темекі мен былғарыға айналады.'},
+    {es:['Pimienta rosa, elemí, bergamota, pomelo','Canela, azafrán, pimentón','Tabaco, cuero, vetiver'],
+     ru:['Розовый перец, элеми, бергамот, грейпфрут','Корица, шафран, паприка','Табак, кожа, ветивер'],
+     kk:['Қызғылт бұрыш, элеми, бергамот, грейпфрут','Даршын, запыран, паприка','Темекі, былғары, ветивер']}),
+  A(6,'bruma','sal',8,{aromatica:.5,citrica:.3,verde:.2},'Bruma de mar','Морской бриз','Теңіз самалы',
+    {es:'Brisa marina y aire salino: fresco, transparente y mineral, como piel después del mar.',
+     ru:'Морской бриз и солёный воздух: свежий, прозрачный, минеральный — как кожа после моря.',
+     kk:'Теңіз самалы мен тұзды ауа: салқын, мөлдір, минералды — теңізден кейінгі тері сияқты.'}),
+  A(7,'grass','sal',7,{verde:1},'Grass','Свежая трава','Жас шөп',
+    {es:'Pasto recién cortado, tallos y hojas húmedas: verde crujiente y natural.',
+     ru:'Свежескошенная трава, влажные стебли и листья: хрустящая, натуральная зелень.',
+     kk:'Жаңа шабылған шөп, дымқыл сабақтар мен жапырақтар: сықырлаған табиғи жасыл.'}),
+  A(8,'nardo','cor',9,{floral:1},'Nardo','Тубероза','Тубероза',
+    {es:'Tuberosa: flor blanca cremosa, carnosa y embriagante, con un matiz mantecoso.',
+     ru:'Тубероза: кремовый, плотный, пьянящий белый цветок со сливочным оттенком.',
+     kk:'Тубероза: кілегейлі, етжеңді, басты айналдыратын ақ гүл, майлы реңкі бар.'}),
+  A(9,'aromatico','cor',6,{aromatica:.7,amaderada:.15,ambar:.15},'Aromático','Ароматический аккорд','Ароматты аккорд',
+    {es:'Brisa marina y lavanda con pimienta rosa, sobre un corazón jabonoso y suave y un fondo de maderas cálidas.',
+     ru:'Морской бриз и лаванда с розовым перцем на мягком «мыльном» сердце и тёплой древесной базе.',
+     kk:'Теңіз самалы мен лаванда, қызғылт бұрышпен; жұмсақ «сабынды» жүрек және жылы ағаш базасы.'},
+    {es:['Notas marinas, lavanda, pimienta rosa','Jabón, cachemira, canela','Ámbar, sándalo, haba tonka, cedro'],
+     ru:['Морские ноты, лаванда, розовый перец','Мыло, кашемир, корица','Амбра, сандал, бобы тонка, кедр'],
+     kk:['Теңіз ноталары, лаванда, қызғылт бұрыш','Сабын, кашемир, даршын','Амбра, сандал, тонка бұршағы, балқарағай']}),
+  A(10,'muguet','cor',6,{floral:.7,verde:.3},'Muguet','Ландыш','Інжугүл',
+    {es:'Lirio de los valles: flor blanca y verde, fresca, limpia y primaveral.',
+     ru:'Ландыш: белый и зелёный цветок — свежий, чистый, весенний.',
+     kk:'Інжугүл: ақ әрі жасыл гүл — балғын, таза, көктемгі.'}),
+  A(11,'peonia','cor',3,{floral:.85,frutal:.15},'Peonía','Пион','Пион',
+    {es:'Floral rosado, fresco y luminoso, con un toque frutal y acuoso.',
+     ru:'Розовый цветочный аромат — свежий и светлый, с фруктовой, водянистой ноткой.',
+     kk:'Қызғылт гүл иісі — балғын әрі жарқын, жемісті, сулы реңкімен.'}),
+  A(12,'rosas','cor',7,{floral:.9,especiada:.1},'Pétalos de rosa','Лепестки розы','Раушан жапырақшалары',
+    {es:'Pétalos de rosa secos y prensados, como los de un rosario antiguo: romántico, suave y nostálgico.',
+     ru:'Сухие прессованные лепестки роз, как в старинных чётках: романтичный, мягкий, ностальгический.',
+     kk:'Кептірілген, сығылған раушан жапырақшалары, ескі тәспідегідей: романтикалық, жұмсақ, сағынышты.'}),
+  A(13,'higo','cor',5,{verde:.6,frutal:.4},'Flor de higo','Цветок инжира','Інжір гүлі',
+    {es:'Hoja e higo: verde lechoso, frutal y cremoso, de tarde mediterránea.',
+     ru:'Лист и плод инжира: молочная зелень, фруктовая и кремовая, как средиземноморский вечер.',
+     kk:'Інжір жапырағы мен жемісі: сүтті жасыл, жемісті әрі кілегейлі, Жерорта теңізіндегі кеш сияқты.'}),
+  A(14,'jazmin','cor',7,{floral:1},'Jazmín','Жасмин','Жасмин',
+    {es:'Flor blanca intensa, solar y sensual; muy femenina.',
+     ru:'Насыщенный белый цветок — солнечный и чувственный, очень женственный.',
+     kk:'Қанық ақ гүл — күнді әрі тартымды, өте әйелдік.'}),
+  A(15,'azahar','cor',5,{floral:.7,citrica:.3},'Azahar','Флёрдоранж','Апельсин гүлі',
+    {es:'Flor de naranjo: blanca, luminosa, apenas cítrica y melosa.',
+     ru:'Цветок апельсина: белый, светлый, чуть цитрусовый и медовый.',
+     kk:'Апельсин гүлі: ақ, жарқын, сәл цитрусты әрі балды.'}),
+  A(16,'sandalo','fon',6,{amaderada:.8,almizclada:.2},'Sándalo','Сандал','Сандал ағашы',
+    {es:'Sándalo cremoso y lácteo, con un velo de orquídea y especias suaves.',
+     ru:'Кремовый, молочный сандал с вуалью орхидеи и мягких специй.',
+     kk:'Кілегейлі, сүтті сандал, орхидея мен жұмсақ дәмдеуіштер пердесімен.'}),
+  A(17,'cedro','fon',3,{amaderada:.9,ambar:.1},'Cedro','Кедр','Балқарағай',
+    {es:'Madera de cedro seca, limpia y resinosa, con un matiz ambarado: estructura y elegancia.',
+     ru:'Сухая, чистая, смолистая древесина кедра с янтарным оттенком: структура и элегантность.',
+     kk:'Құрғақ, таза, шайырлы балқарағай ағашы, кәріптас реңкімен: құрылым мен талғампаздық.'}),
+  A(18,'musky','fon',4,{almizclada:.6,citrica:.2,frutal:.2},'Base musky','Мускусная база','Мускус базасы',
+    {es:'Limpio y luminoso: lluvia, piel recién bañada, spa.',
+     ru:'Чистый и светлый: дождь, кожа после душа, спа.',
+     kk:'Таза әрі жарқын: жаңбыр, жаңа жуынған тері, спа.'},
+    {es:['Bergamota de Calabria','Durazno','Cedro, almizcle blanco'],
+     ru:['Калабрийский бергамот','Персик','Кедр, белый мускус'],
+     kk:['Калабрия бергамоты','Шабдалы','Балқарағай, ақ мускус']}),
+  A(19,'tonka','fon',7,{gourmand:.7,ambar:.3},'Haba tonka','Бобы тонка','Тонка бұршағы',
+    {es:'Semilla dulce y tostada: heno, almendra, caramelo y un toque de cacao. Dulzor más seco que la vainilla.',
+     ru:'Сладкие обжаренные бобы: сено, миндаль, карамель и капля какао. Сладость суше, чем у ванили.',
+     kk:'Тәтті, қуырылған дән: шөп, бадам, карамель және аздап какао. Ванильге қарағанда құрғақтау тәттілік.'}),
+  A(20,'vainilla','fon',7,{gourmand:.8,especiada:.1,ambar:.1},'Vainilla y praliné','Ваниль и пралине','Ваниль мен пралине',
+    {es:'Vainilla tostada y praliné con canela y azahar: dulce, cálido y elegante.',
+     ru:'Обжаренная ваниль и пралине с корицей и флёрдоранжем: сладкий, тёплый, элегантный.',
+     kk:'Қуырылған ваниль мен пралине, даршын және апельсин гүлімен: тәтті, жылы, талғампаз.'},
+    {es:['Canela, cardamomo, azahar, bergamota','Vainilla bourbon, elemí','Praliné, almizcle, ambroxan, guayaco, haba tonka'],
+     ru:['Корица, кардамон, флёрдоранж, бергамот','Ваниль бурбон, элеми','Пралине, мускус, амброксан, гваяк, бобы тонка'],
+     kk:['Даршын, кардамон, апельсин гүлі, бергамот','Бурбон ванилі, элеми','Пралине, мускус, амброксан, гваяк, тонка бұршағы']}),
+  A(21,'oriental','fon',8,{oriental:.6,ambar:.4},'Oriental','Восточный аккорд','Шығыс аккорды',
+    {es:'Incienso, benjuí y resinas: humo de templo, cálido, envolvente y misterioso.',
+     ru:'Ладан, бензоин и смолы: дым храма — тёплый, обволакивающий, загадочный.',
+     kk:'Ладан, бензоин және шайырлар: ғибадатхана түтіні — жылы, орап алатын, құпия.'})
+];
+/* Potenciadores: no se votan, aparecen solo en la fórmula. st = etapa en la que cuentan para la pirámide */
+const EXTRAS = !CONFIG.EXTRAS ? [] : [
+  A(22,'galaxolide','fon',3,{almizclada:1},'Galaxolide','Галаксолид','Галаксолид',
+    {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}),
+  A(23,'isoe','fon',3,{amaderada:1},'Iso E Super','Изо Е Супер','Изо Е Супер',
+    {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}),
+  A(24,'hedione','cor',3,{floral:1},'Hedione','Гедион','Гедион',
+    {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'})
+];
+const TODAS = NOTAS.concat(EXTRAS);
+const X = {}; TODAS.forEach(a => X[a.id] = a);
+const COL = {sal:'var(--sal)', cor:'var(--cor)', fon:'var(--fon)'};
+
+/* Estilos: % de salida, corazón y fondo · frasquitos sugeridos (Paleta aromática) */
+const ESTILOS = [
+  {id:'equilibrado', p:[25,40,35], s:[1,2,11,12,16,18], x:'galaxolide',
+   nm:{es:'Equilibrado',ru:'Сбалансированный',kk:'Теңгерімді'}, d:{es:'Redondo, para todos los días.',ru:'Гармоничный, на каждый день.',kk:'Үйлесімді, күнделікті.'}},
+  {id:'floral', p:[20,50,30], s:[1,4,10,11,12,14,15,18], x:'hedione',
+   nm:{es:'Floral',ru:'Цветочный',kk:'Гүлді'}, d:{es:'Romántico y femenino: manda el corazón.',ru:'Романтичный и женственный: главное — сердце.',kk:'Романтикалық әрі әйелдік: жүрек басты.'}},
+  {id:'citrico', p:[40,30,30], s:[1,6,7,10,13,15,18,17], x:'hedione',
+   nm:{es:'Cítrico y fresco',ru:'Цитрусовый и свежий',kk:'Цитрусты әрі балғын'}, d:{es:'Luminoso y limpio, para el día y el verano.',ru:'Светлый и чистый, для дня и лета.',kk:'Жарқын әрі таза, күндізге және жазға.'}},
+  {id:'frutal', p:[35,35,30], s:[1,2,3,4,11,13,18,19], x:'galaxolide',
+   nm:{es:'Frutal',ru:'Фруктовый',kk:'Жемісті'}, d:{es:'Jugoso y alegre, con frutas maduras.',ru:'Сочный и весёлый, со спелыми фруктами.',kk:'Шырынды әрі көңілді, піскен жемістермен.'}},
+  {id:'gourmand', p:[25,35,40], s:[3,1,14,15,19,20,16], x:'galaxolide',
+   nm:{es:'Gourmand',ru:'Гурманский',kk:'Гурман'}, d:{es:'Dulce y envolvente, como un postre.',ru:'Сладкий и обволакивающий, как десерт.',kk:'Десерт сияқты тәтті әрі орап алатын.'}},
+  {id:'amaderado', p:[20,40,40], s:[5,1,8,12,16,17,21], x:'isoe',
+   nm:{es:'Amaderado u oriental',ru:'Древесный или восточный',kk:'Ағашты немесе шығыстық'}, d:{es:'Intenso y profundo, para la noche.',ru:'Насыщенный и глубокий, для вечера.',kk:'Қанық әрі терең, кешке арналған.'}}
+];
+const ES = {}; ESTILOS.forEach(e => ES[e.id] = e);
+const ENVASES = [{id:'rosa', c:'var(--rosa)'}, {id:'naranja', c:'var(--naranja)'}, {id:'negro', c:'var(--negro)'}];
+const VOTOS = [[3,'♥','v3'],[2,'✦','v2'],[1,'◦','v1'],[0,'✕','v0']];
+const VOTO_ES = {3:'Me encanta', 2:'Me gusta', 1:'Un poquito', 0:'No me gusta'};
+const IDIOMA_ES = {es:'Español', ru:'Ruso', kk:'Kazajo'};
+
+/* ======================= BANDERAS ======================= */
+const FLAG = {
+  ru:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg>',
+  kk:(()=>{ let r=''; for(let i=0;i<32;i++){ const a=i*Math.PI/16; const x1=45+Math.cos(a)*9.5, y1=24+Math.sin(a)*9.5, x2=45+Math.cos(a+.06)*14, y2=24+Math.sin(a+.06)*14, x3=45+Math.cos(a-.06)*14, y3=24+Math.sin(a-.06)*14;
+      r+=`<polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)}"/>`; }
+    return `<svg viewBox="0 0 90 60"><rect width="90" height="60" fill="#00AFCA"/><g fill="#FEC50C">${r}<circle cx="45" cy="24" r="8.5"/>
+      <path d="M22 40 C 32 33 40 37 45 41 C 50 37 58 33 68 40 C 60 39 54 42 45 46 C 36 42 30 39 22 40 Z"/>
+      <path d="M7 4 h4 v4 h-2 v4 h2 v4 h-2 v4 h2 v4 h-2 v4 h2 v4 h-2 v4 h2 v4 h-2 v4 h2 v4 h-4 z"/></g></svg>`; })(),
+  es:'<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#74ACDF"/><rect y="2" width="9" height="2" fill="#fff"/><circle cx="4.5" cy="3" r=".55" fill="#F6B40E"/></svg>'
+};
+const LANGS = [['ru','Русский','Ruso'],['kk','Қазақша','Kazajo'],['es','Español','Español']];
+
+/* ======================= ESTADO ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const nz = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9а-яёәғқңөұүһі]+/g,' ').trim();
+const KEY = 'er_paleta_v1', COLA = 'er_paleta_cola';
+const nuevo = () => ({lang:'', scr:'lang', id:'', t0:0, name:'', contact:'', perfs:[], i:0, v:{}, emo:{}, memc:{}, mem:{},
+  env:{rosa:{st:'',name:'',p:[{},{},{}],cur:0,best:0}, naranja:{st:'',name:'',p:[{},{},{}],cur:0,best:0}, negro:{st:'',name:'',p:[{},{},{}],cur:0,best:0}},
+  ce:'rosa', solo:false, tr:{}});
+let S = Object.assign(nuevo(), LS.get(KEY, {}));
+const save = () => LS.set(KEY, S);
+const t = (k, rep) => { const o = L[k]; let s = o ? (o[S.lang||'es'] || o.es) : k; if(rep) Object.keys(rep).forEach(r => s = s.replace('{'+r+'}', rep[r])); return s; };
+const tl = o => o ? (o[S.lang||'es'] || o.es) : '';
+function aviso(txt){ const d = document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+/* ======================= PERFUMES CONOCIDOS ======================= */
+const FRAX = FRA.map(([n,b,v], i) => ({n, b, v, i, k:nz(n+' '+b), kn:nz(n)}));
+function buscar(q){ q = nz(q); if(q.length < 2) return []; const ws = q.split(' ');
+  return FRAX.filter(f => ws.every(w => f.k.includes(w))).sort((a,b) => (b.kn.startsWith(q)-a.kn.startsWith(q)) || a.i-b.i).slice(0,6); }
+function encontrar(txt){ const q = nz(txt); return FRAX.find(f => f.k === q) || FRAX.find(f => f.kn === q) || null; }
+const vecFRA = f => FK.map((k,i) => (+f.v[i])/9);
+const coseno = (a,b) => { let s=0,na=0,nb=0; for(let i=0;i<a.length;i++){ s+=a[i]*b[i]; na+=a[i]*a[i]; nb+=b[i]*b[i]; } return na&&nb ? s/Math.sqrt(na*nb) : 0; };
+const VAL = {3:1, 2:.6, 1:.2, 0:-.4};
+/* perfil de la persona: lo que votó (más peso a lo que le encanta) + los perfumes que usa */
+function perfilVotos(){
+  const P = FK.map(() => 0);
+  NOTAS.forEach(a => { const v = S.v[a.id]; if(v == null) return; FK.forEach((k,i) => P[i] += VAL[v] * (a.fm[k]||0)); });
+  const mx = Math.max(...P, .0001); const V = P.map(x => Math.max(0, x)/mx);
+  const us = S.perfs.map(encontrar).filter(Boolean);
+  if(us.length){ const U = FK.map((k,i) => us.reduce((s,f) => s + (+f.v[i])/9, 0)/us.length); const mu = Math.max(...U,.0001);
+    return V.map((x,i) => .7*x + .3*U[i]/mu); }
+  return V;
+}
+function perfilFormula(g){
+  const P = FK.map(() => 0); Object.entries(g).forEach(([id,n]) => { const a = X[id]; if(!a || !n) return; FK.forEach((k,i) => P[i] += n*(a.fm[k]||0)); });
+  return P;
+}
+function parecidos(P, cant, excluir){
+  const ya = new Set((excluir||[]).map(nz));
+  return FRAX.slice(0, 1500).filter(f => !ya.has(f.kn) && !ya.has(f.k)).map(f => ({f, s:coseno(P, vecFRA(f)) - f.i/60000}))
+    .sort((a,b) => b.s-a.s).slice(0, cant).map(x => x.f);
+}
+
+/* ======================= MOTOR DE FÓRMULAS =======================
+   Para cada etapa: frasquitos del estilo + los que le encantan, sin los que no le gustan. Entre 2 y 4 por etapa.
+   Gotas según el voto y la fuerza del aroma (los potentes llevan menos, con tope de 35 gotas). Total 350. */
+const vt = id => S.v[id] == null ? 1.5 : S.v[id];
+function sugerir(estId){
+  const E = ES[estId], tot = CONFIG.TOTAL, g = {};
+  const enEst = a => E.s.includes(a.n);
+  let metas = E.p.map(p => Math.round(tot*p/100)); metas[2] = tot - metas[0] - metas[1];
+  /* potenciador del estilo: sale del fondo (musk/madera) o del corazón (hedione) */
+  const ex = CONFIG.EXTRAS && X[E.x] ? X[E.x] : null; const exG = ex ? 14 : 0;
+  ['sal','cor','fon'].forEach((st, k) => {
+    let meta = metas[k]; if(ex && ex.st === st){ meta -= exG; g[ex.id] = exG; }
+    const cand = NOTAS.filter(a => a.st === st && S.v[a.id] !== 0).map(a => ({a, sc: vt(a.id)*1.2 + (enEst(a) ? 1.6 : 0)}))
+      .filter(c => enEst(c.a) || vt(c.a.id) >= 3).sort((x,y) => y.sc-x.sc);
+    const max = E.p[k] >= 45 ? 4 : 3;
+    let el = cand.slice(0, max).map(c => c.a);
+    if(el.length < 2){ const com = {sal:['bergamota','pera'], cor:['peonia','muguet'], fon:['musky','cedro']}[st];
+      com.forEach(id => { if(el.length < 2 && !el.includes(X[id]) && S.v[id] !== 0) el.push(X[id]); }); }
+    if(!el.length) el = NOTAS.filter(a => a.st === st && S.v[a.id] !== 0).slice(0, 2);
+    const w = el.map(a => ({3:3, 2:2, 1:1, 1.5:1.6}[vt(a.id)] || 1) * (enEst(a) ? 1.25 : 1) / (1 + Math.max(0, a.f-5)*.35));
+    let rep = reparto(meta, w);
+    /* tope para los potentes: 35 gotas; el sobrante va a los demás */
+    for(let it=0; it<3; it++){ let sobra = 0; rep = rep.map((n,i) => { if(el[i].f >= 8 && n > 35){ sobra += n-35; return 35; } return n; });
+      if(!sobra) break; const libres = rep.map((n,i) => el[i].f >= 8 ? 0 : w[i]); if(!libres.some(x=>x)) break;
+      const add = reparto(sobra, libres); rep = rep.map((n,i) => n + add[i]); }
+    el.forEach((a,i) => { if(rep[i] > 0) g[a.id] = (g[a.id]||0) + rep[i]; });
+  });
+  /* ajuste final para que sume exactamente 350 */
+  const s = Object.values(g).reduce((a,b) => a+b, 0); if(s !== tot){ const top = Object.keys(g).filter(id => X[id].f < 8).sort((a,b) => g[b]-g[a])[0]; if(top) g[top] += tot - s; }
+  return g;
+}
+function reparto(total, w){ const sw = w.reduce((a,b) => a+b, 0) || 1; const raw = w.map(x => total*x/sw); const r = raw.map(Math.floor);
+  let falta = total - r.reduce((a,b) => a+b, 0); raw.map((x,i) => [x - r[i], i]).sort((a,b) => b[0]-a[0]).forEach(([,i]) => { if(falta > 0){ r[i]++; falta--; } }); return r; }
+function estilosRank(){
+  return ESTILOS.map(E => { const ns = NOTAS.filter(a => E.s.includes(a.n)); const vs = ns.map(a => S.v[a.id]).filter(v => v != null);
+    const m = vs.length ? vs.reduce((s,v) => s + ({3:1, 2:.7, 1:.35, 0:0}[v]), 0)/vs.length : 0; return {E, m}; }).sort((a,b) => b.m-a.m);
+}
+const suma = g => Object.values(g||{}).reduce((a,b) => a + (+b||0), 0);
+const etapas = g => { const r = {sal:0, cor:0, fon:0}; Object.entries(g||{}).forEach(([id,n]) => { if(X[id]) r[X[id].st] += +n||0; }); return r; };
+function textoFormula(g){
+  const items = TODAS.filter(a => g && g[a.id] > 0).map(a => `${a.n} ${a.nm.es} ${g[a.id]}`);
+  if(!items.length) return '';
+  const e = etapas(g), s = suma(g) || 1;
+  return items.join(' · ') + ` = ${suma(g)} gotas (S ${Math.round(e.sal*100/s)}% · C ${Math.round(e.cor*100/s)}% · F ${Math.round(e.fon*100/s)}%)`;
+}
+
+/* ======================= TRADUCCIÓN AL ESPAÑOL (para la planilla) ======================= */
+async function traducir(txt){
+  txt = String(txt||'').trim(); if(!txt || S.lang === 'es') return txt;
+  if(S.tr[txt]) return S.tr[txt];
+  try{
+    const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q=' + encodeURIComponent(txt);
+    const j = await (await fetch(u)).json(); const es = (j[0]||[]).map(x => x[0]).join('').trim();
+    if(es){ S.tr[txt] = es; save(); return es; }
+  }catch(e){}
+  return '';
+}
+async function conTraduccion(txt){ txt = String(txt||'').trim(); if(!txt) return ''; if(S.lang === 'es') return txt;
+  const es = await traducir(txt); return es && es !== txt ? `${es}  (${IDIOMA_ES[S.lang].toLowerCase()}: ${txt})` : txt; }
+
+/* ======================= PLANILLA ======================= */
+async function registro(){
+  const cols = [['ID', S.id], ['Fecha', new Date(S.t0||Date.now()).toLocaleString('es-AR')], ['Idioma', IDIOMA_ES[S.lang]||''],
+    ['Nombre', S.name], ['Contacto', S.contact], ['Perfumes que usa', S.perfs.join(', ')]];
+  const vot = NOTAS.filter(a => S.v[a.id] != null).length;
+  cols.push(['Aromas votados', `${vot}/${NOTAS.length}`]);
+  cols.push(['Le encantan', NOTAS.filter(a => S.v[a.id] === 3).map(a => `${a.n} ${a.nm.es}`).join(', ')]);
+  cols.push(['No le gustan', NOTAS.filter(a => S.v[a.id] === 0).map(a => `${a.n} ${a.nm.es}`).join(', ')]);
+  if(vot >= 5){ cols.push(['Estilos sugeridos', estilosRank().slice(0,3).map(x => `${x.E.nm.es} ${Math.round(x.m*100)}%`).join(' · ')]);
+    cols.push(['Perfumes parecidos', parecidos(perfilVotos(), 5, S.perfs).map(f => `${f.n} (${f.b})`).join(', ')]); }
+  for(const a of NOTAS){
+    const k = String(a.n).padStart(2,'0') + ' ' + a.nm.es;
+    cols.push([k, S.v[a.id] == null ? '' : VOTO_ES[S.v[a.id]]]);
+    cols.push([k + ' · emoción', (S.emo[a.id]||[]).map(id => (EMOCIONES.find(e => e[0] === id)||[,{es:id}])[1].es).join(', ')]);
+    const ch = (S.memc[a.id]||[]).map(id => (RECUERDOS.find(e => e[0] === id)||[,{es:id}])[1].es);
+    const tx = await conTraduccion(S.mem[a.id]);
+    cols.push([k + ' · recuerdo', ch.concat(tx ? [tx] : []).join(' · ')]);
+  }
+  for(const e of ENVASES){
+    const v = S.env[e.id], N = 'Envase ' + e.id;
+    cols.push([N + ' · nombre', await conTraduccion(v.name)]);
+    cols.push([N + ' · estilo', v.st ? ES[v.st].nm.es : '']);
+    cols.push([N + ' · elegida', suma(v.p[v.best]) ? 'Prueba ' + (v.best+1) : '']);
+    v.p.forEach((g,i) => cols.push([N + ' · prueba ' + (i+1), textoFormula(g)]));
+    const gb = v.p[v.best]; cols.push([N + ' · se parece a', suma(gb) ? parecidos(perfilFormula(gb), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
+  }
+  return {clave:CONFIG.CLAVE, hoja:CONFIG.HOJA, id:S.id, t:Date.now(), columnas:cols};
+}
+let enviando = false, otraVez = false;
+async function enviar(silencioso){
+  if(!S.id) return;
+  if(enviando){ otraVez = true; return; }
+  enviando = true;
+  try{
+    const r = await registro(); const cola = LS.get(COLA, {}); cola[S.id] = r; LS.set(COLA, cola);
+    const ok = await vaciarCola();
+    if(!silencioso) aviso(ok ? t('guardado') : t('pendiente'));
+  }finally{ enviando = false; if(otraVez){ otraVez = false; enviar(true); } }
+}
+async function vaciarCola(){
+  const cola = LS.get(COLA, {}); let todo = true;
+  for(const [id, r] of Object.entries(cola)){
+    let ok = false; const body = JSON.stringify(r);
+    try{ const resp = await fetch(CONFIG.SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); const j = await resp.json(); ok = !!j.ok; }catch(e){}
+    if(!ok){ try{ await fetch(CONFIG.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); ok = navigator.onLine !== false; }catch(e){} }
+    if(ok){ const c = LS.get(COLA, {}); if(c[id] && c[id].t === r.t){ delete c[id]; LS.set(COLA, c); } } else todo = false;
+  }
+  return todo;
+}
+window.addEventListener('online', () => vaciarCola());
+setInterval(() => { if(Object.keys(LS.get(COLA, {})).length) vaciarCola(); }, 30000);
+
+/* ======================= PANTALLAS ======================= */
+const IMG = id => IMGS[id] || '';
+function barra(titulo, atras){
+  const lg = S.lang ? `<button class="lg" data-a="idioma" aria-label="Idioma">${FLAG[S.lang]}${LANGS.find(l => l[0] === S.lang)[1]}</button>` : '';
+  return `<div class="top">${atras ? `<button class="bk" data-a="${atras}" aria-label="←">←</button>` : ''}<div class="tt">${esc(titulo)}</div>${lg}</div>`;
+}
+function render(){
+  const a = $('#app'); const f = P[S.scr] || P.lang; a.innerHTML = f(); window.scrollTo(0, 0);
+  document.documentElement.lang = S.lang || 'es';
+}
+const P = {};
+P.lang = () => `<div class="hero"><div class="mk">Emotional Reminder</div><h1>Paleta aromática</h1><p>Ароматическая палитра · Хош иістер палитрасы</p></div>
+  <div class="pad"><p class="dim" style="text-align:center;margin-top:6px">Выберите язык · Тілді таңдаңыз · Elegí tu idioma</p>
+  <div class="langs">${LANGS.map(([k,n,es]) => `<button class="lang" data-a="setlang" data-v="${k}">${FLAG[k]}<div><b>${n}</b><span>${k==='es' ? '' : es}</span></div></button>`).join('')}</div>
+  ${S.id ? `<button class="btn ghost" data-a="seguir">${esc(S.name)} →</button>` : ''}
+  <div class="pie">Método Emotional Reminder<br>Lic. Agustín Melazo Díaz · Perfumista</div></div>`;
+P.hola = () => `${barra('Emotional Reminder', 'alang')}<div class="hero" style="padding-top:26px"><h1>${t('paleta')}</h1><p>${t('crea')}</p></div>
+  <div class="pad"><p>${t('intro')}</p>
+  <div class="fld"><label>${t('nombre')}</label><input id="nm" value="${esc(S.name)}" placeholder="${t('nombreph')}" autocomplete="given-name"></div>
+  <div class="fld"><label>${t('contacto')}</label><input id="ct" value="${esc(S.contact)}" placeholder="@" autocomplete="off"><small>${t('contactoh')}</small></div>
+  <div class="fld"><label>${t('usas')}</label><input id="pf" placeholder="${t('usasph')}" autocomplete="off"><div id="sug"></div>
+    <div class="chips" id="perfs" style="margin-top:10px">${chipsPerfs()}</div></div>
+  </div><div class="nav"><div class="in"><button class="btn" data-a="empezar">${t('empezar')} →</button></div></div>`;
+const chipsPerfs = () => S.perfs.map((p,i) => `<span class="chip x">${esc(p)}<button data-a="quitarperf" data-v="${i}" aria-label="×">✕</button></span>`).join('');
+P.como = () => `${barra(t('comoOler'), 'hola')}<div class="pad"><h1>${t('comoOler')}</h1>
+  <ol class="tips">${['oler1','oler2','oler3','oler4'].map(k => `<li>${t(k)}</li>`).join('')}</ol>
+  <div class="card"><div class="eb">${t('sal')} · 1–7</div><p class="sm">${t('salD')}</p><div class="eb" style="color:var(--cor)">${t('cor')} · 8–15</div><p class="sm">${t('corD')}</p><div class="eb" style="color:var(--fon)">${t('fon')} · 16–21</div><p class="sm" style="margin:0">${t('fonD')}</p></div>
+  </div><div class="nav"><div class="in"><button class="btn" data-a="ir" data-v="0">${t('frasquito')} 1 →</button></div></div>`;
+P.aroma = () => {
+  const a = NOTAS[S.i], v = S.v[a.id], last = S.i === NOTAS.length-1;
+  const st = {sal:'sal', cor:'cor', fon:'fon'}[a.st];
+  const emo = S.emo[a.id] || [], mc = S.memc[a.id] || [];
+  return `${barra(t(st) + ' · ' + (S.i+1) + '/' + NOTAS.length, S.i ? 'prev' : 'como')}
+  <div class="prog"><i style="width:${(S.i+1)*100/NOTAS.length}%;background:${COL[a.st]}"></i></div>
+  <div class="pad ar">
+    <div class="foto"><div class="num" style="background:${COL[a.st]}">${a.n}</div>${a.f >= 8 ? `<div class="pot">⚡ ${t('potente')}</div>` : ''}<img src="${IMG(a.id)}" alt=""></div>
+    <div class="etq"><span class="lb">${t('dice')}:</span><span class="es"><i>${a.n}</i>${esc(a.nm.es)}</span></div>
+    ${S.lang !== 'es' ? `<h1>${esc(tl(a.nm))}</h1>` : ''}
+    <p>${esc(tl(a.d))}</p>
+    ${a.pyr ? `<div class="pyr">${['salC','corC','fonC'].map((k,i) => `<div><b>${t(k)}</b><span>${esc(tl(a.pyr)[i])}</span></div>`).join('')}</div>` : ''}
+    <div class="q">${t('cuanto')}</div>
+    <div class="votos">${VOTOS.map(([n,ic,k]) => `<button class="voto ${v === n ? 'on' : ''}" data-a="votar" data-v="${n}"><span class="ic">${ic}</span>${t(k)}</button>`).join('')}</div>
+    <div class="q">${t('emocion')} <span style="text-transform:none;letter-spacing:0;font-weight:400">(${t('hasta3')})</span></div>
+    <div class="chips">${EMOCIONES.map(([id,o]) => `<button class="chip ${emo.includes(id) ? 'on' : ''}" data-a="emo" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+    <div class="q">${t('recuerdo')}</div>
+    <div class="chips">${RECUERDOS.map(([id,o]) => `<button class="chip ${mc.includes(id) ? 'on' : ''}" data-a="memc" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+    <div class="fld"><textarea id="mem" placeholder="${t('recuerdoph')}">${esc(S.mem[a.id]||'')}</textarea></div>
+  </div>
+  <div class="nav"><div class="in">${S.i ? `<button class="btn ghost" data-a="prev" aria-label="←">←</button>` : ''}
+    <button class="btn" data-a="next" ${v == null ? 'disabled' : ''}>${v == null ? t('elegiVoto') : last ? t('verRes') + ' →' : t('siguiente') + ' →'}</button></div></div>`;
+};
+P.res = () => {
+  const favs = NOTAS.filter(a => S.v[a.id] === 3), Pv = perfilVotos();
+  const fams = FK.map((k,i) => [k, Pv[i]]).filter(x => x[1] > .05).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const rank = estilosRank(), pars = parecidos(Pv, 6, S.perfs);
+  return `${barra(t('perfil'), 'ultimo')}<div class="pad">
+  <div class="eb">${esc(S.name)}</div><h1>${t('perfil')}</h1>
+  <h2>${t('favoritos')}</h2>${favs.length ? `<div class="fav">${favs.map(a => `<div><img src="${IMG(a.id)}" alt=""><br><b>${a.n}</b> ${esc(a.nm.es)}${S.lang!=='es' ? `<br><span class="dim">${esc(tl(a.nm))}</span>` : ''}</div>`).join('')}</div>` : `<p class="dim">${t('sinFav')}</p>`}
+  <h2>${t('familias')}</h2><div class="card">${fams.map(([k,x]) => `<div class="bar"><span>${esc(tl(FAMN[k]))}</span><i><b style="width:${Math.round(x*100)}%"></b></i></div>`).join('')}</div>
+  <h2>${t('estilosS')}</h2><div class="card">${rank.map((r,i) => `<div class="est"><div><b>${esc(tl(r.E.nm))}</b>${i < 3 ? `<span class="tag">${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
+    <div class="pct">${r.E.p.map((p,j) => `${['S','C','F'][j]} ${p}%`).join(' · ')}</div></div>`).join('')}</div>
+  <h2>${t('parecidos')}</h2><p class="dim sm">${t('parecidosD')}</p><div class="card">${pars.map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>
+  <h2>${t('todos')}</h2><div class="grid21">${NOTAS.map((a,i) => { const v = S.v[a.id]; return `<button data-a="ir" data-v="${i}" style="border-color:${v===3?'var(--green)':'var(--line)'}">${a.n}<small>${v==null?'·':VOTOS.find(x=>x[0]===v)[1]}</small></button>`; }).join('')}</div>
+  </div><div class="nav"><div class="in"><button class="btn gold" data-a="envases">${t('crear')} →</button></div></div>`;
+};
+P.env = () => {
+  const E = S.env[S.ce], g = E.p[E.cur], tot = suma(g), e = etapas(g), rec = estilosRank().slice(0,3).map(r => r.E.id);
+  const est = E.st ? ES[E.st] : null, falta = CONFIG.TOTAL - tot;
+  const totTxt = falta === 0 ? t('perfecto') : falta > 0 ? t('faltan', {n:falta}) : t('sobran', {n:-falta});
+  const lista = (arr) => arr.filter(a => !S.solo || g[a.id] > 0).map(a => `<div class="fila"><div class="n" style="background:${COL[a.st]}">${a.n}</div>
+      <div class="nm"><b>${esc(a.nm.es)}</b>${S.lang!=='es' ? `<small>${esc(tl(a.nm))}</small>` : ''}${S.v[a.id]!=null ? `<span class="v" title="">${VOTOS.find(x=>x[0]===S.v[a.id])[1]}</span>` : ''}</div>
+      <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="−">−</button><input inputmode="numeric" data-g="${a.id}" value="${g[a.id]||''}" placeholder="0" class="${g[a.id]>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="+">+</button></div></div>`).join('');
+  const pars = tot ? parecidos(perfilFormula(g), 3) : [];
+  return `${barra(t('tusEnv'), 'res')}<div class="pad">
+  <h1>${t('tusEnv')}</h1><p class="sm">${t('envD')}</p>
+  <div class="envs">${ENVASES.map(x => { const v = S.env[x.id]; return `<button class="env ${S.ce===x.id?'on':''}" data-a="ce" data-v="${x.id}"><div class="dot" style="background:${x.c}"></div>${t(x.id)}<small>${v.st ? esc(tl(ES[v.st].nm)) : '—'}</small></button>`; }).join('')}</div>
+  <div class="fld"><label>${t('nomPerf')} · ${t('envase')} ${t(S.ce).toLowerCase()}</label><input id="pn" value="${esc(E.name)}" placeholder="✎"></div>
+  <div class="q" style="margin-top:6px">${t('estilo')}</div>
+  <div class="estilos">${ESTILOS.map(x => `<button class="chip ${E.st===x.id?'on':''}" data-a="st" data-v="${x.id}">${esc(tl(x.nm))}${rec.includes(x.id) ? ' ★' : ''}</button>`).join('')}</div>
+  ${est ? `<p class="dim sm" style="margin-top:6px">${esc(tl(est.d))}</p>` : ''}
+  <button class="btn gold" data-a="sugerir" ${E.st ? '' : 'disabled'} style="margin-top:10px">✦ ${t('sugerir')}</button>
+  <div class="prs">${[0,1,2].map(i => `<button class="${E.cur===i?'on':''}" data-a="pr" data-v="${i}">${t('prueba')} ${i+1}${E.best===i && suma(E.p[i]) ? ' ★' : ''}</button>`).join('')}</div>
+  ${tot ? `<button class="mini" style="margin:2px auto 8px" data-a="mejor">${E.best===E.cur ? '★ ' + t('mejor') : '☆ ' + t('marcarMejor')}</button>` : ''}
+  <div class="pir">${[['sal',t('salC')],['cor',t('corC')],['fon',t('fonC')]].map(([k,n]) => `<div style="flex:${e[k]||0.001};background:${COL[k]}">${e[k] ? n + ' ' + Math.round(e[k]*100/(tot||1)) + '%' : ''}</div>`).join('')}</div>
+  ${est ? `<div class="pirl"><span>${t('objetivo')}:</span><span>${t('salC')} ${est.p[0]}% · ${t('corC')} ${est.p[1]}% · ${t('fonC')} ${est.p[2]}%</span></div>` : ''}
+  <button class="mini" data-a="solo">${S.solo ? t('verTodos') : t('soloUso')}</button>
+  ${['sal','cor','fon'].map(st => { const h = lista(NOTAS.filter(a => a.st === st)); return h ? `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}">${t(st)}</div>${h}` : ''; }).join('')}
+  ${EXTRAS.length && lista(EXTRAS) ? `<div class="grp" style="color:var(--green);border-color:var(--green)">${t('extras')}</div><p class="dim sm" style="margin:6px 0 0">${t('extrasD')}</p>${lista(EXTRAS)}` : ''}
+  ${pars.length ? `<div class="card"><div class="q" style="margin-top:0">${t('pareceA')}</div>${pars.map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>` : ''}
+  <div class="card"><div class="q" style="margin-top:0">${t('consejos')}</div><ul class="tips" style="margin:0;padding-left:18px">${['c1','c2','c3','c4','c5'].map(k => `<li>${t(k)}</li>`).join('')}</ul></div>
+  <button class="btn" data-a="receta" style="margin-top:16px">${t('verReceta')} →</button>
+  </div>
+  <div class="nav"><div class="in"><div style="flex:1"><div class="tot ${falta===0?'ok':tot?'bad':''}" id="tot">${tot} / ${CONFIG.TOTAL} · ${totTxt}</div><div class="dim sm">≈ ${(tot*CONFIG.ML/CONFIG.TOTAL).toFixed(1)} ml</div></div>
+    <button class="btn" style="flex:0 0 auto;width:auto;padding:14px 20px" data-a="guardar">${t('guardar')}</button></div></div>`;
+};
+P.receta = () => `${barra(t('receta'), 'envases')}<div class="pad"><div class="eb">Emotional Reminder</div><h1>${t('gracias', {n:esc(S.name)})}</h1><p>${t('mostrale')}</p>
+  ${ENVASES.map(x => { const v = S.env[x.id], g = v.p[v.best], tot = suma(g);
+    return `<div class="rec" style="border-color:${x.c}"><div class="eb" style="color:var(--dim)">${t('envase')} ${t(x.id).toLowerCase()} · ${t('envase')} ${x.id}</div>
+    <h3>${esc(v.name || '—')}</h3><div class="dim sm">${v.st ? esc(tl(ES[v.st].nm)) + (S.lang!=='es' ? ' · ' + ES[v.st].nm.es : '') : ''}${tot ? ' · ' + t('prueba') + ' ' + (v.best+1) : ''}</div>
+    ${tot ? TODAS.filter(a => g[a.id] > 0).map(a => `<div class="ln"><span><b>${a.n}</b> · ${esc(a.nm.es)}${S.lang!=='es' ? ` <small>(${esc(tl(a.nm))})</small>` : ''}</span><b>${g[a.id]} ${t('gotas')}</b></div>`).join('') + `<div class="ln"><span>Total</span><b>${tot} ${t('gotas')}</b></div>` : `<p class="dim">${t('sinFormula')}</p>`}</div>`; }).join('')}
+  <button class="btn" data-a="compartir">${t('compartir')}</button><button class="btn ghost" data-a="envases">${t('editar')}</button>
+  <button class="mini" data-a="nueva">${t('nueva')}</button>
+  <div class="pie">Método Emotional Reminder<br>Lic. Agustín Melazo Díaz · MP 240.297 · @er.argentina</div></div>`;
+
+/* ======================= ACCIONES ======================= */
+const ir = scr => { S.scr = scr; save(); render(); };
+function guardarCampos(){
+  const nm = $('#nm'), ct = $('#ct'), mem = $('#mem'), pn = $('#pn');
+  if(nm) S.name = nm.value.trim(); if(ct) S.contact = ct.value.trim();
+  if(mem && S.scr === 'aroma') S.mem[NOTAS[S.i].id] = mem.value;
+  if(pn) S.env[S.ce].name = pn.value.trim();
+  save();
+}
+function setG(id, n){ const E = S.env[S.ce], g = E.p[E.cur]; n = Math.max(0, Math.min(CONFIG.TOTAL, Math.round(+n||0))); if(n) g[id] = n; else delete g[id]; save(); }
+const ACC = {
+  setlang: v => { S.lang = v; if(!S.id){ ir('hola'); } else ir(S.scr === 'lang' ? (S.i || Object.keys(S.v).length ? 'aroma' : 'hola') : S.scr); },
+  seguir: () => { ir(Object.keys(S.v).length ? 'aroma' : 'hola'); },
+  alang: () => { guardarCampos(); S.scr = 'lang'; render(); },
+  idioma: () => { guardarCampos(); const prev = S.scr; S.scr = 'lang'; S._vuelta = prev; render(); },
+  hola: () => ir('hola'),
+  empezar: () => { guardarCampos(); if(!S.name){ $('#nm').focus(); $('#nm').style.borderColor = 'var(--bad)'; return; }
+    if(!S.id){ S.id = 'PA-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,5).toUpperCase(); S.t0 = Date.now(); }
+    enviar(true); ir('como'); },
+  quitarperf: v => { guardarCampos(); S.perfs.splice(+v, 1); save(); $('#perfs').innerHTML = chipsPerfs(); },
+  addperf: v => { if(!S.perfs.includes(v)) S.perfs.push(v); save(); $('#pf').value = ''; $('#sug').innerHTML = ''; $('#perfs').innerHTML = chipsPerfs(); },
+  como: () => { guardarCampos(); ir('como'); },
+  ir: v => { guardarCampos(); S.i = +v; ir('aroma'); },
+  votar: v => { const a = NOTAS[S.i]; guardarCampos(); S.v[a.id] = +v; save(); render(); window.scrollTo(0, 0);
+    setTimeout(() => { const q = document.querySelectorAll('.q')[1]; if(q) q.scrollIntoView({behavior:'smooth', block:'start'}); }, 60); },
+  emo: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.emo[a.id] = S.emo[a.id] || []; const i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } save(); refrescarChips(); },
+  memc: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.memc[a.id] = S.memc[a.id] || []; const i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else { if(v === 'nada') l.length = 0; else { const j = l.indexOf('nada'); if(j >= 0) l.splice(j, 1); } if(l.length >= 3) l.shift(); l.push(v); } save(); refrescarChips(); },
+  next: () => { guardarCampos(); if(S.v[NOTAS[S.i].id] == null) return; if(S.i < NOTAS.length-1){ S.i++; if((S.i % 4) === 0) enviar(true); ir('aroma'); } else { enviar(true); ir('res'); } },
+  prev: () => { guardarCampos(); if(S.i > 0){ S.i--; ir('aroma'); } else ir('como'); },
+  ultimo: () => { S.i = NOTAS.length-1; ir('aroma'); },
+  res: () => { guardarCampos(); ir('res'); },
+  envases: () => { guardarCampos(); const rec = estilosRank().slice(0,3).map(r => r.E.id);
+    ENVASES.forEach((x,i) => { const E = S.env[x.id]; if(!E.st){ E.st = rec[i]; if(!suma(E.p[0])) E.p[0] = sugerir(E.st); } }); ir('env'); },
+  ce: v => { guardarCampos(); S.ce = v; save(); render(); },
+  st: v => { guardarCampos(); const E = S.env[S.ce]; E.st = v; if(!suma(E.p[E.cur])) E.p[E.cur] = sugerir(v); save(); render(); },
+  sugerir: () => { guardarCampos(); const E = S.env[S.ce]; if(!E.st) return; if(suma(E.p[E.cur]) && !confirm(t('reemplazar'))) return; E.p[E.cur] = sugerir(E.st); save(); render(); },
+  pr: v => { guardarCampos(); const E = S.env[S.ce]; v = +v; if(!suma(E.p[v]) && suma(E.p[E.cur])) E.p[v] = Object.assign({}, E.p[E.cur]); E.cur = v; save(); render(); },
+  mejor: () => { const E = S.env[S.ce]; E.best = E.cur; save(); render(); },
+  solo: () => { guardarCampos(); S.solo = !S.solo; save(); render(); },
+  menos: v => { const E = S.env[S.ce]; setG(v, (E.p[E.cur][v]||0) - 1); refrescarEnv(v); },
+  mas: v => { const E = S.env[S.ce]; setG(v, (E.p[E.cur][v]||0) + 1); refrescarEnv(v); },
+  guardar: () => { guardarCampos(); enviar(false); },
+  receta: () => { guardarCampos(); enviar(true); ir('receta'); },
+  compartir: async () => { const txt = textoReceta(); try{ if(navigator.share){ await navigator.share({title:'Emotional Reminder', text:txt}); return; } }catch(e){ return; }
+    try{ await navigator.clipboard.writeText(txt); aviso(t('copiada')); }catch(e){} },
+  nueva: () => { const pin = prompt(t('nuevaQ') + '  (PIN)'); if(pin !== CONFIG.PIN) return; enviar(true).finally(() => { const lang = S.lang; S = nuevo(); save(); render(); }); }
+};
+function textoReceta(){
+  return `Emotional Reminder · ${S.name}\n\n` + ENVASES.map(x => { const v = S.env[x.id], g = v.p[v.best];
+    return `● ${t('envase')} ${t(x.id).toLowerCase()} (${x.id}) — ${v.name || ''} ${v.st ? '· ' + tl(ES[v.st].nm) : ''}\n` +
+      TODAS.filter(a => g[a.id] > 0).map(a => `  ${a.n} ${a.nm.es} (${tl(a.nm)}): ${g[a.id]} ${t('gotas')}`).join('\n'); }).join('\n\n');
+}
+function refrescarChips(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+function refrescarEnv(id){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+/* clicks */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if(!b || b.disabled) return;
+  const a = b.dataset.a;
+  if(a === 'setlang' && S._vuelta){ S.lang = b.dataset.v; const v = S._vuelta; delete S._vuelta; ir(v); return; }
+  if(ACC[a]) ACC[a](b.dataset.v);
+});
+/* inputs */
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if(el.id === 'pf'){ const r = buscar(el.value); $('#sug').innerHTML = r.length ? `<div class="sug">${r.map(f => `<button data-a="addperf" data-v="${esc(f.n + ' (' + f.b + ')')}">${esc(f.n)} <small>${esc(f.b)}</small></button>`).join('')}</div>` : ''; }
+  if(el.dataset && el.dataset.g){ setG(el.dataset.g, el.value); const E = S.env[S.ce], tot = suma(E.p[E.cur]), falta = CONFIG.TOTAL - tot, o = $('#tot');
+    el.classList.toggle('has', +el.value > 0);
+    if(o){ o.textContent = `${tot} / ${CONFIG.TOTAL} · ` + (falta === 0 ? t('perfecto') : falta > 0 ? t('faltan', {n:falta}) : t('sobran', {n:-falta})); o.className = 'tot ' + (falta === 0 ? 'ok' : 'bad'); } }
+});
+document.addEventListener('change', ev => { const el = ev.target; if(el.dataset && el.dataset.g) refrescarEnv(); else guardarCampos(); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.id === 'pf'){ const v = ev.target.value.trim(); if(v){ const f = buscar(v)[0]; ACC.addperf(f ? f.n + ' (' + f.b + ')' : v); } } });
+window.addEventListener('pagehide', guardarCampos);
+
+render();
+vaciarCola();
+</script>
+</body></html>

@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#2F4A40">
 <title>Paleta aromática</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FBF8F3;--card:#fff;--ink:#23302B;--dim:#7d7a70;--line:#E3DCCD;--gold:#A8874F;--green:#2F4A40;
   --sal:#C9A227;--cor:#B3577A;--fon:#6E4A30;--rosa:#E7A1B5;--naranja:#E8833A;--negro:#1f1f1f;--ok:#2E8B57;--bad:#C0392B;}
@@ -137,7 +137,7 @@ textarea{min-height:76px;resize:vertical}
 .grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .qq{font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
 .imgbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px}
-.imgbox img{width:100%;display:block;border-radius:10px;aspect-ratio:4/5;background:#f1ece2}
+.imgbox img{width:100%;display:block;border-radius:10px;aspect-ratio:1080/1528;background:#f1ece2}
 </style></head>
 <body>
 <div id="app"></div>
@@ -422,11 +422,11 @@ const NOTAS = [
    Nombres provisorios del gotero: cambiarlos acá (es · ru · kk). mol = molécula real, solo va a la planilla. */
 const EXTRAS = !CONFIG.EXTRAS ? [] : [
   Object.assign(A(22,'galaxolide','fon',3,{almizclada:1},'Base Clean','База Clean','Clean базасы',
-    {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}), {mol:'Galaxolide'}),
+    {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}), {mol:'Galaxolide', tx:{es:'Almizcle blanco', ru:'Белый мускус', kk:'Ақ мускус'}}),
   Object.assign(A(23,'isoe','fon',3,{amaderada:1},'Base Woody','База Woody','Woody базасы',
-    {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}), {mol:'Iso E Super'}),
+    {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}), {mol:'Iso E Super', tx:{es:'Maderas aterciopeladas', ru:'Бархатистые древесные ноты', kk:'Барқыттай ағаш ноталары'}}),
   Object.assign(A(24,'hedione','cor',3,{floral:1},'Base Floral','База Floral','Floral базасы',
-    {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'}), {mol:'Hedione'})
+    {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'}), {mol:'Hedione', tx:{es:'Jazmín luminoso', ru:'Сияющий жасмин', kk:'Жарқын жасмин'}})
 ];
 const TODAS = NOTAS.concat(EXTRAS);
 const X = {}; TODAS.forEach(a => X[a.id] = a);
@@ -784,76 +784,81 @@ P.perf = () => { const E = S.env[S.ce], sig = ENVASES.find(x => x.id !== S.ce &&
   <button class="btn ghost" data-a="armarir">${t('editarForm')}</button>
   <button class="btn ghost" data-a="envases">${t('misPerf')}</button></div>`; };
 
-const PAL = {rosa:{b1:'#FCEFF3', b2:'#F1C3D1', ink:'#3B2A31', acc:'#B4506F', bot:'#E7A1B5', cap:'#C9A227', lab:'rgba(255,255,255,.92)', labInk:'#3B2A31'},
-  naranja:{b1:'#FEF4EA', b2:'#F5C595', ink:'#3A2718', acc:'#B9561A', bot:'#E8833A', cap:'#C9A227', lab:'rgba(255,255,255,.92)', labInk:'#3A2718'},
-  negro:{b1:'#33302D', b2:'#0F0E0D', ink:'#F4EEE4', acc:'#D9C29A', bot:'#050505', cap:'#D9C29A', lab:'rgba(244,238,228,.94)', labInk:'#1c1a18'}};
-const HEX = {sal:'#C9A227', cor:'#B3577A', fon:'#8A5D3B'};
+/* Imagen final, igual que Caro Cuomo / Cafayate: los aromas apilados (salida arriba, corazón al medio, fondo abajo),
+   más grandes cuanto más gotas llevan, y abajo las notas de salida, corazón y fondo en tres columnas. Sin firma. */
+const BGS = {rosa:{bg:'#FBEEF2', ink:'#3B2A31', acc:'#B4506F', dim:'#8F6F7A'},
+  naranja:{bg:'#FDF2E8', ink:'#3A2718', acc:'#B9561A', dim:'#8A6F5C'},
+  negro:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'}};
 const imgCache = {};
 const cargarImg = id => imgCache[id] || (imgCache[id] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = IMG(id); }));
-function lineas(x, txt, max){ const ws = String(txt).split(/\s+/).filter(Boolean), out = []; let l = '';
-  ws.forEach(w => { const p = l ? l + ' ' + w : w; if(x.measureText(p).width > max && l){ out.push(l); l = w; } else l = p; }); if(l) out.push(l); return out; }
-function rr(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r, b); x.arcTo(a+w, b, a+w, b+h, r); x.arcTo(a+w, b+h, a, b+h, r); x.arcTo(a, b+h, a, b, r); x.arcTo(a, b, a+w, b, r); x.closePath(); }
-const esp = (x, n) => { try{ x.letterSpacing = n + 'px'; }catch(e){} };
-function botella(x, bx, by, bw, bh, pal, nombre, negro){
-  const capH = bh*.19, neckH = bh*.05, bodyY = by + capH + neckH, bodyH = bh - capH - neckH;
-  x.fillStyle = pal.cap; rr(x, bx + bw*.3, by, bw*.4, capH, 12); x.fill();
-  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(bx + bw*.3, by + capH - 10, bw*.4, 10);
-  x.fillStyle = negro ? '#222' : 'rgba(255,255,255,.55)'; rr(x, bx + bw*.37, by + capH - 2, bw*.26, neckH + 8, 4); x.fill();
-  x.fillStyle = pal.bot; rr(x, bx, bodyY, bw, bodyH, 44); x.fill();
-  if(negro){ x.strokeStyle = 'rgba(217,194,154,.55)'; x.lineWidth = 2; rr(x, bx, bodyY, bw, bodyH, 44); x.stroke(); }
-  x.fillStyle = 'rgba(255,255,255,.22)'; rr(x, bx + 22, bodyY + 30, 24, bodyH - 60, 12); x.fill();
-  const lx = bx + bw*.16, ly = bodyY + bodyH*.3, lw = bw*.68, lh = bodyH*.4;
-  x.fillStyle = pal.lab; rr(x, lx, ly, lw, lh, 10); x.fill();
-  x.fillStyle = pal.labInk; x.textAlign = 'center'; let fs = 34, ls;
-  do{ x.font = `600 ${fs}px Montserrat, sans-serif`; ls = lineas(x, nombre, lw - 28); fs -= 2; } while((ls.length > 3 || ls.some(l => x.measureText(l).width > lw - 20)) && fs > 14);
-  const lhh = fs * 1.25, y0 = ly + lh/2 - (ls.length - 1) * lhh / 2 + fs*.35;
-  ls.slice(0,3).forEach((l,i) => x.fillText(l, lx + lw/2, y0 + i*lhh));
+const ESP = String.fromCharCode(8202), VAIVEN = [0, -0.30, 0.28, -0.14, 0.18, -0.32, 0.26, -0.12];
+const SERIF = '"Cormorant Garamond", Georgia, serif', SANS = 'Montserrat, sans-serif';
+const may = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const ordenEtapa = (g, st) => TODAS.filter(a => g[a.id] > 0 && a.st === st).sort((a,b) => g[b.id] - g[a.id]);
+/* textos de la pirámide: los aromas que eligió + las notas que traen los acordes (especias, aromático, musky, vainilla) */
+function piramideTxt(g){
+  const o = {sal:[], cor:[], fon:[]}, vistos = new Set();
+  const add = (st, txt) => { const k = nz(txt); if(!k || vistos.has(k)) return; vistos.add(k); o[st].push(may(txt)); };
+  ['sal','cor','fon'].forEach(st => ordenEtapa(g, st).forEach(a => add(st, a.tx ? tl(a.tx) : tl(a.nm))));
+  TODAS.filter(a => g[a.id] > 0 && a.pyr).sort((a,b) => g[b.id] - g[a.id])
+    .forEach(a => tl(a.pyr).forEach((lin, i) => lin.split(/,\s*/).forEach(t => add(['sal','cor','fon'][i], t))));
+  Object.keys(o).forEach(k => o[k] = o[k].slice(0, 7));
+  return o;
+}
+function familiaTop(g){ const fam = {}; Object.entries(g).forEach(([id,n]) => { if(X[id]) Object.entries(X[id].fm).forEach(([f,w]) => fam[f] = (fam[f]||0) + n*w); });
+  const f = Object.entries(fam).sort((a,b) => b[1]-a[1])[0]; return f ? tl(FAMN[f[0]]) : ''; }
+function apilar(c, ns, ims, Y0, Y1, dibuja){
+  const W = 1080, SOL = 0.50, UTIL = Y1 - Y0, mx = Math.max.apply(null, ns.map(x => x.ml));
+  const med = k => ns.map((n,i) => { const im = ims[i], iw = im ? im.width : 1, ih = im ? im.height : 1;
+    const a = k*(170 + 300*Math.sqrt(n.ml/mx)), e = Math.min(a/ih, Math.min(600, a*1.9)/iw); return {im, w:iw*e, h:ih*e}; });
+  const alto = ms => ms.reduce((t,m,i) => t + (i < ms.length-1 ? m.h*(1-SOL) : m.h), 0);
+  let k = 1, ms = med(k); while(alto(ms) > UTIL && k > .2){ k *= .96; ms = med(k); }
+  let y = Y0 + Math.max(0, (UTIL - alto(ms))/2);
+  ns.forEach((n,i) => { const {im, w, h} = ms[i];
+    const libre = Math.min(90, (W-w)/2 - 150), x = (W-w)/2 + VAIVEN[i % VAIVEN.length]*Math.max(0, libre)*1.6;
+    if(dibuja && im) c.drawImage(im, x, y, w, h);
+    y += h*(1-SOL); });
 }
 async function dibujar(envId){
-  const E = S.env[envId], g = E.g || {}, pal = PAL[envId], negro = envId === 'negro', F = 'Montserrat, sans-serif';
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
-  try{ await Promise.all(['300','400','500','600'].map(w => document.fonts.load(`${w} 40px Montserrat`, 'АаӘәҚқӨөҰұ Aa'))); }catch(e){}
-  const gr = x.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, pal.b1); gr.addColorStop(1, pal.b2); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
-  x.strokeStyle = pal.acc; x.globalAlpha = .4; x.lineWidth = 2; x.strokeRect(36, 36, 1008, 1278); x.globalAlpha = 1;
-  /* cabecera */
-  x.textAlign = 'center'; x.fillStyle = pal.acc; x.font = `600 26px ${F}`; esp(x, 7); x.fillText(t('miPerf').toUpperCase(), 540, 118); esp(x, 0);
-  const nombre = E.name || t('sinNombre'); let fs = 96, ls;
-  do{ x.font = `300 ${fs}px ${F}`; ls = lineas(x, nombre, 920); fs -= 4; } while((ls.length > 2 || ls.some(l => x.measureText(l).width > 960)) && fs > 44);
-  fs += 4; x.fillStyle = pal.ink; let y = 140 + fs; ls.slice(0,2).forEach(l => { x.fillText(l, 540, y); y += fs*1.1; });
-  x.font = `500 30px ${F}`; x.fillStyle = pal.acc; x.fillText(subEnv(E), 540, y + 4);
-  const top0 = Math.max(y + 56, 400), bot0 = 1105;
-  /* frasco */
-  const bh = Math.min(bot0 - top0, 640), bw = Math.round(bh * .48);
-  botella(x, 70 + (340 - bw)/2, top0 + (bot0 - top0 - bh)/2, bw, bh, pal, nombre, negro);
-  /* pirámide */
-  const px = 440, pw = 590, sh = (bot0 - top0) / 3;
-  ['sal','cor','fon'].forEach((st, k) => {
-    const y0 = top0 + k*sh, notas = TODAS.filter(a => g[a.id] > 0 && a.st === st).sort((a,b) => g[b.id] - g[a.id]);
-    /* escalón de la pirámide */
-    const w0 = 10 + k*15, w1 = 10 + (k+1)*15, cx = px + 36, ty = y0 + 14, th = 56;
-    x.fillStyle = HEX[st]; x.beginPath(); x.moveTo(cx - w0, ty); x.lineTo(cx + w0, ty); x.lineTo(cx + w1, ty + th); x.lineTo(cx - w1, ty + th); x.closePath();
-    if(k === 0){ x.beginPath(); x.moveTo(cx, ty); x.lineTo(cx + w1, ty + th); x.lineTo(cx - w1, ty + th); x.closePath(); }
-    x.fill();
-    x.textAlign = 'left'; x.fillStyle = HEX[st]; if(negro) x.fillStyle = pal.acc;
-    x.font = `600 24px ${F}`; esp(x, 4); x.fillText(t(st).toUpperCase(), px + 96, y0 + 34); esp(x, 0);
-    let yy = y0 + 80;
-    if(!notas.length){ x.fillStyle = pal.ink; x.globalAlpha = .5; x.font = `400 30px ${F}`; x.fillText('—', px + 96, yy); x.globalAlpha = 1; return; }
-    notas.slice(0, 4).forEach((a, i) => { x.fillStyle = pal.ink; x.font = `${i === 0 ? 600 : 400} ${i === 0 ? 34 : 30}px ${F}`;
-      let tx = tl(a.nm); while(x.measureText(tx).width > pw - 110 && tx.length > 4) tx = tx.slice(0, -2) + '…';
-      x.fillText(tx, px + 96, yy); yy += i === 0 ? 44 : 39; });
-    if(notas.length > 4){ x.font = `400 26px ${F}`; x.globalAlpha = .6; x.fillText('+' + (notas.length - 4), px + 96, yy - 4); x.globalAlpha = 1; }
-  });
-  /* fotos de los aromas principales */
-  const top = ['sal','cor','fon'].map(st => TODAS.filter(a => g[a.id] > 0 && a.st === st).sort((a,b) => g[b.id] - g[a.id])[0]).filter(Boolean);
-  const ims = await Promise.all(top.map(a => cargarImg(a.id))), r = 64, gap = 190, x0 = 540 - (top.length - 1)*gap/2;
-  top.forEach((a, i) => { const cx = x0 + i*gap, cy = 1192;
-    x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); x.clip();
-    const im = ims[i]; if(im){ const s = Math.min((r*1.75)/im.width, (r*1.75)/im.height); const w = im.width*s, h = im.height*s; x.drawImage(im, cx - w/2, cy - h/2, w, h); }
-    x.restore(); x.strokeStyle = HEX[a.st]; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.stroke(); });
-  /* pie */
-  x.textAlign = 'center'; x.fillStyle = pal.ink; x.globalAlpha = .75; x.font = `400 24px ${F}`;
-  x.fillText(t('creadoPor', {n:S.name}) + '  ·  ' + new Date().toLocaleDateString('es-AR'), 540, 1290); x.globalAlpha = 1;
-  return c;
+  const E = S.env[envId], g = E.g || {}, T = BGS[envId] || BGS.rosa, W = 1080, H = 1528;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  try{ await Promise.all(['600 96px "Cormorant Garamond"', 'italic 500 42px "Cormorant Garamond"', '500 34px "Cormorant Garamond"', '600 24px Montserrat']
+    .map(f => document.fonts.load(f, 'АаӘәҚқӨөҰұҮүІі Aa'))); }catch(e){}
+  /* aromas de la columna: hasta 3 por etapa, los que más gotas llevan */
+  const ns = ['sal','cor','fon'].flatMap(st => ordenEtapa(g, st).slice(0, 3).map(a => ({id:a.id, ml:g[a.id], e:st})));
+  const ims = await Promise.all(ns.map(n => cargarImg(n.id)));
+  c.fillStyle = T.bg; c.fillRect(0, 0, W, H);
+  if(envId === 'negro'){ const gr = c.createRadialGradient(W/2, 760, 80, W/2, 760, 900); gr.addColorStop(0, 'rgba(201,164,92,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
+  /* encabezado */
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = T.ink; let fs = 92; c.font = `600 ${fs}px ${SERIF}`; const tit = E.name || t('miPerf');
+  while(c.measureText(tit).width > W-120 && fs > 50){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
+  c.fillText(tit, W/2, 138);
+  const sub = [E.occ ? tl(OC[E.occ][1]) : '', E.st ? tl(ES[E.st].nm) : familiaTop(g)].filter(Boolean).join(' · ').toUpperCase();
+  c.fillStyle = T.acc; let fsub = 23; c.font = `600 ${fsub}px ${SANS}`; let subT = sub.split('').join(ESP);
+  while(c.measureText(subT).width > W-100 && fsub > 15){ fsub--; c.font = `600 ${fsub}px ${SANS}`; }
+  c.fillText(subT, W/2, 186);
+  c.fillStyle = T.dim; c.font = `italic 500 36px ${SERIF}`; c.fillText(t('creadoPor', {n:S.name}), W/2, 234);
+  c.strokeStyle = T.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2-60, 262); c.lineTo(W/2+60, 262); c.stroke();
+  const Y0 = 290, pie = 50, M = 56;
+  /* textos abajo, en tres columnas iguales */
+  const pr = piramideTxt(g), TIT = {sal:t('sal'), cor:t('cor'), fon:t('fon')};
+  const es = ['sal','cor','fon'].filter(e => pr[e].length), cw = (W - 2*M)/Math.max(1, es.length);
+  const bloque = (e, tam) => { c.font = `500 ${tam}px ${SERIF}`; const lh = tam*1.15;
+    return {tam, lh, alto: 46 + pr[e].length*lh, ancho: Math.max.apply(null, pr[e].map(x => c.measureText(x).width).concat([1]))}; };
+  let tam = 30, ms; do { ms = es.map(e => bloque(e, tam)); tam--; } while(ms.some(m => m.ancho > cw-24) && tam > 18);
+  const alto = Math.max.apply(null, ms.map(m => m.alto).concat([0])), yT = H - pie - alto;
+  if(ns.length) apilar(c, ns, ims, Y0, yT - 30, true);
+  c.strokeStyle = T.dim; c.globalAlpha = .3; c.lineWidth = 1;
+  es.slice(1).forEach((_,i) => { const x = M + cw*(i+1); c.beginPath(); c.moveTo(x, yT); c.lineTo(x, yT + alto); c.stroke(); }); c.globalAlpha = 1;
+  es.forEach((e,i) => { const xt = M + cw*i + cw/2, m = ms[i];
+    c.textAlign = 'center'; c.fillStyle = T.acc; let ft = 20; c.font = `600 ${ft}px ${SANS}`; let tt = TIT[e].toUpperCase().split('').join(ESP);
+    while(c.measureText(tt).width > cw - 16 && ft > 13){ ft--; c.font = `600 ${ft}px ${SANS}`; }
+    c.fillText(tt, xt, yT + 20);
+    c.strokeStyle = T.acc; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xt-25, yT+34); c.lineTo(xt+25, yT+34); c.stroke();
+    c.fillStyle = T.ink; c.font = `500 ${m.tam}px ${SERIF}`;
+    pr[e].forEach((x, j) => c.fillText(x, xt, yT + 46 + m.lh*(j+1) - m.lh*.25)); });
+  return cv;
 }
 async function pintar(){ const c = await dibujar(S.ce); const im = $('#pimg'); if(im && S.scr === 'perf') im.src = c.toDataURL('image/png'); }
 

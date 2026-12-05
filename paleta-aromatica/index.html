@@ -165,18 +165,18 @@ const L = {
   intro:     {es:'Un regalo para vos: vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Después vas a crear tus tres perfumes.',
               ru:'Подарок для вас: вы понюхаете 21 аромат, по одному. Отметьте, насколько каждый вам нравится, какую эмоцию он вызывает и какое воспоминание пробуждает. Затем вы создадите три собственных аромата.',
               kk:'Сізге сыйлық: сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Содан кейін өзіңіздің үш әтіріңізді жасайсыз.'},
-  nombre:    {es:'¿Cómo te llamás?', ru:'Как вас зовут?', kk:'Атыңыз кім?'},
+  nombre:    {es:'¿Cómo te llamás? *', ru:'Как вас зовут? *', kk:'Атыңыз кім? *'},
   nombreph:  {es:'Tu nombre', ru:'Ваше имя', kk:'Атыңыз'},
   contacto:  {es:'Instagram o Telegram (opcional)', ru:'Instagram или Telegram (необязательно)', kk:'Instagram немесе Telegram (міндетті емес)'},
-  contactoh: {es:'Para mandarte tu receta.', ru:'Чтобы отправить вам ваш рецепт.', kk:'Рецептіңізді жіберу үшін.'},
+  contactoh: {es:'Opcional: no es necesario. Solo si querés dejarlo. No te pedimos ningún otro dato.', ru:'Необязательно: можно не заполнять. Только если хотите. Других данных мы не спрашиваем.', kk:'Міндетті емес: толтырмауға болады. Тек қаласаңыз. Басқа деректер сұралмайды.'},
   usas:      {es:'¿Qué perfumes usás? (opcional)', ru:'Какие духи вы носите? (необязательно)', kk:'Қандай әтір қолданасыз? (міндетті емес)'},
   usasph:    {es:'Escribí y elegí de la lista', ru:'Начните писать и выберите из списка', kk:'Жазып, тізімнен таңдаңыз'},
   agregar:   {es:'Agregar', ru:'Добавить', kk:'Қосу'},
   empezar:   {es:'Empezar', ru:'Начать', kk:'Бастау'},
   comoOler:  {es:'Cómo oler', ru:'Как нюхать', kk:'Қалай иіскеу керек'},
-  oler1:     {es:'Poné una gota en la tira de papel y olé la tira, no el gotero.', ru:'Капните одну каплю на бумажную полоску и нюхайте полоску, а не флакончик.', kk:'Қағаз жолаққа бір тамшы тамызып, құтышаны емес, жолақты иіскеңіз.'},
+  oler1:     {es:'Olé directamente del frasquito: ya está preparado al 20%. Acercalo a la nariz y respirá suave.', ru:'Нюхайте прямо из флакончика: аромат уже разведён до 20%. Поднесите его к носу и вдохните мягко.', kk:'Тікелей құтышадан иіскеңіз: хош иіс 20%-ға дейін дайындалған. Оны мұрныңызға жақындатып, жайлап тыныс алыңыз.'},
   oler2:     {es:'Cada frasquito tiene un número y su nombre en español. Acá vas a ver el mismo número.', ru:'На каждом флакончике есть номер и название на испанском. Здесь вы увидите тот же номер.', kk:'Әр құтышада нөмір мен испанша атауы бар. Мұнда сол нөмірді көресіз.'},
-  oler3:     {es:'Entre aroma y aroma, olé la piel de tu brazo: la nariz descansa.', ru:'Между ароматами понюхайте кожу на своей руке — так нос отдыхает.', kk:'Хош иістердің арасында қолыңыздың терісін иіскеңіз — мұрныңыз демалады.'},
+  oler3:     {es:'Entre aroma y aroma, olé el café: limpia la nariz y la deja lista para el siguiente.', ru:'Между ароматами понюхайте кофе: он очищает нос и готовит его к следующему аромату.', kk:'Хош иістердің арасында кофені иіскеңіз: ол мұрынды тазартып, келесі хош иіске дайындайды.'},
   oler4:     {es:'No hay respuestas correctas: lo que sentís es lo que vale.', ru:'Правильных ответов нет: важно только то, что чувствуете вы.', kk:'Дұрыс жауап жоқ: сіздің сезіміңіз ғана маңызды.'},
   sal:       {es:'Notas de salida', ru:'Верхние ноты', kk:'Жоғарғы ноталар'},
   cor:       {es:'Notas de corazón', ru:'Ноты сердца', kk:'Жүрек ноталары'},
@@ -852,7 +852,7 @@ P.receta = () => `${barra(t('receta'), 'envases')}<div class="pad"><h1>${t('grac
     <h3>${esc(v.name || '—')}</h3><div class="dim sm">${esc(subEnv(v))}</div>
     ${tot ? TODAS.filter(a => g[a.id] > 0).map(a => `<div class="ln"><span><b>${a.n}</b> · ${esc(a.nm.es)}${S.lang!=='es' ? ` <small>(${esc(tl(a.nm))})</small>` : ''}</span><b>${g[a.id]} ${t('gotas')}</b></div>`).join('')
       + `<div class="ln"><span>Total</span><b>${tot} ${t('gotas')}</b></div><button class="mini" data-a="verimg" data-v="${x.id}">🖼 ${t('miPerf')}</button>` : `<p class="dim">${t('sinFormula')}</p>`}</div>`; }).join('')}
-  <button class="btn" data-a="compartir">${t('compartir')}</button><button class="btn ghost" data-a="envases">${t('misPerf')}</button>
+  <button class="btn ghost" data-a="envases">${t('misPerf')}</button>
   <button class="mini" data-a="nueva">${t('nueva')}</button></div>`;
 
 /* ======================= ACCIONES ======================= */
@@ -912,8 +912,7 @@ const ACC = {
   verimg: v => { S.ce = v; ir('perf'); },
   guardarimg: async () => { const E = S.env[S.ce], c = await dibujar(S.ce);
     const nombre = (E.name || 'perfume').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '_') + '.png';
-    c.toBlob(async b => { if(!b) return; const f = new File([b], nombre, {type:'image/png'});
-      try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:E.name}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+    c.toBlob(async b => { if(!b) return; 
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png'); },
   receta: () => { guardarCampos(); enviar(true); ir('receta'); },
   compartir: async () => { const txt = textoReceta(); try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ return; }

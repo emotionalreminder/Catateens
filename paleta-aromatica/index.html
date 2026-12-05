@@ -198,7 +198,9 @@ const L = {
   emocion:   {es:'¿Qué emoción te transmite?', ru:'Какую эмоцию он вызывает?', kk:'Қандай эмоция сыйлайды?'},
   hasta3:    {es:'hasta 3', ru:'до 3', kk:'3-ке дейін'},
   recuerdo:  {es:'¿A qué te hace acordar?', ru:'Что он вам напоминает?', kk:'Ол сізге нені еске салады?'},
-  recuerdoph:{es:'Escribí tu recuerdo, en tu idioma (opcional)', ru:'Напишите своё воспоминание на своём языке (необязательно)', kk:'Естелігіңізді өз тіліңізде жазыңыз (міндетті емес)'},
+  recuerdoph:{es:'Un lugar, una persona, un momento… con tus palabras (opcional)', ru:'Место, человек, момент… своими словами (необязательно)', kk:'Орын, адам, сәт… өз сөзіңізбен (міндетті емес)'},
+  otra:      {es:'Otra', ru:'Другая', kk:'Басқа'},
+  otraph:    {es:'¿Cuál?', ru:'Какая?', kk:'Қандай?'},
   siguiente: {es:'Siguiente', ru:'Далее', kk:'Келесі'},
   elegiVoto: {es:'Elegí cuánto te gusta', ru:'Выберите, насколько нравится', kk:'Қаншалықты ұнайтынын таңдаңыз'},
   verRes:    {es:'Ver mis resultados', ru:'Мои результаты', kk:'Нәтижелерім'},
@@ -303,6 +305,7 @@ const EMOCIONES = [
   ['sorpresa',{es:'Sorpresa',ru:'Удивление',kk:'Таңданыс'}], ['diversion',{es:'Diversión',ru:'Веселье',kk:'Көңілділік'}],
   ['incomodidad',{es:'Incomodidad',ru:'Дискомфорт',kk:'Жайсыздық'}]
 ];
+const EMO_VIS = ['alegria','calma','frescura','energia','ternura','sensualidad','nostalgia','confort'];
 const RECUERDOS = [
   ['infancia',{es:'Infancia',ru:'Детство',kk:'Балалық шақ'}], ['familia',{es:'Familia',ru:'Семья',kk:'Отбасы'}],
   ['casa',{es:'Casa',ru:'Дом',kk:'Үй'}], ['mar',{es:'Mar y vacaciones',ru:'Море и отпуск',kk:'Теңіз және демалыс'}],
@@ -639,7 +642,8 @@ async function registro(){
   for(const a of NOTAS){
     const k = String(a.n).padStart(2,'0') + ' ' + a.nm.es;
     cols.push([k, S.v[a.id] == null ? '' : VOTO_ES[S.v[a.id]]]);
-    cols.push([k + ' · emoción', (S.emo[a.id]||[]).map(id => (EMOCIONES.find(e => e[0] === id)||[,{es:id}])[1].es).join(', ')]);
+    const emoId = (S.emo[a.id]||[])[0];
+    cols.push([k + ' · emoción', !emoId ? '' : emoId === 'otra' ? 'Otra: ' + (await conTraduccion((S.eo||{})[a.id]) || '—') : (S.emo[a.id]||[]).map(id => nombreEmo(id).es).join(', ')]);
     const ch = (S.memc[a.id]||[]).map(id => (RECUERDOS.find(e => e[0] === id)||[,{es:id}])[1].es);
     const tx = await conTraduccion(S.mem[a.id]);
     cols.push([k + ' · recuerdo', ch.concat(tx ? [tx] : []).join(' · ')]);
@@ -719,10 +723,10 @@ P.aroma = () => {
     ${a.pyr ? `<div class="pyr">${['salC','corC','fonC'].map((k,i) => `<div><b>${t(k)}</b><span>${esc(tl(a.pyr)[i])}</span></div>`).join('')}</div>` : ''}
     <div class="q">${t('cuanto')}</div>
     <div class="votos">${VOTOS.map(([n,ic,k]) => `<button class="voto ${v === n ? 'on' : ''}" data-a="votar" data-v="${n}"><span class="ic">${ic}</span>${t(k)}</button>`).join('')}</div>
-    <div class="q">${t('emocion')} <span style="text-transform:none;letter-spacing:0;font-weight:400">(${t('hasta3')})</span></div>
-    <div class="chips">${EMOCIONES.map(([id,o]) => `<button class="chip ${emo.includes(id) ? 'on' : ''}" data-a="emo" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+    <div class="q">${t('emocion')}</div>
+    <div class="chips">${EMO_VIS.map(id => `<button class="chip ${emo.includes(id) ? 'on' : ''}" data-a="emo" data-v="${id}">${esc(tl(nombreEmo(id)))}</button>`).join('')}<button class="chip ${emo.includes('otra') ? 'on' : ''}" data-a="emo" data-v="otra">${t('otra')}…</button></div>
+    ${emo.includes('otra') ? `<div class="fld" style="margin-top:8px"><input id="eo" value="${esc((S.eo||{})[a.id]||'')}" placeholder="${t('otraph')}" autocomplete="off"></div>` : ''}
     <div class="q">${t('recuerdo')}</div>
-    <div class="chips">${RECUERDOS.map(([id,o]) => `<button class="chip ${mc.includes(id) ? 'on' : ''}" data-a="memc" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
     <div class="fld"><textarea id="mem" placeholder="${t('recuerdoph')}">${esc(S.mem[a.id]||'')}</textarea></div>
   </div>
   <div class="nav"><div class="in">${S.i ? `<button class="btn ghost" data-a="prev" aria-label="←">←</button>` : ''}
@@ -902,6 +906,7 @@ function guardarCampos(){
   const nm = $('#nm'), ct = $('#ct'), mem = $('#mem'), pn = $('#pn');
   if(nm) S.name = nm.value.trim(); if(ct) S.contact = ct.value.trim();
   if(mem && S.scr === 'aroma') S.mem[NOTAS[S.i].id] = mem.value;
+  const eo = $('#eo'); if(eo && S.scr === 'aroma'){ S.eo = S.eo || {}; S.eo[NOTAS[S.i].id] = eo.value.trim(); }
   if(pn) S.env[S.ce].name = pn.value.trim();
   const pm = $('#pmem'); if(pm) S.env[S.ce].mem = pm.value;
   save();
@@ -924,8 +929,8 @@ const ACC = {
   ir: v => { guardarCampos(); S.i = +v; ir('aroma'); },
   votar: v => { const a = NOTAS[S.i]; guardarCampos(); S.v[a.id] = +v; ENVASES.forEach(x => S.env[x.id].sug = null); save(); render();
     setTimeout(() => { const q = document.querySelectorAll('.q')[1]; if(q) q.scrollIntoView({behavior:'smooth', block:'start'}); }, 60); },
-  emo: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.emo[a.id] = S.emo[a.id] || []; const i = l.indexOf(v);
-    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } save(); refrescar(); },
+  emo: v => { const a = NOTAS[S.i]; guardarCampos(); S.emo[a.id] = (S.emo[a.id]||[])[0] === v ? [] : [v]; save(); refrescar();
+    if(v === 'otra'){ const e = $('#eo'); if(e) e.focus(); } },
   memc: v => { const a = NOTAS[S.i]; guardarCampos(); const l = S.memc[a.id] = S.memc[a.id] || []; const i = l.indexOf(v);
     if(i >= 0) l.splice(i, 1); else { if(v === 'nada') l.length = 0; else { const j = l.indexOf('nada'); if(j >= 0) l.splice(j, 1); } if(l.length >= 3) l.shift(); l.push(v); } save(); refrescar(); },
   next: () => { guardarCampos(); if(S.v[NOTAS[S.i].id] == null) return; if(S.i < NOTAS.length-1){ S.i++; if((S.i % 4) === 0) enviar(true); ir('aroma'); } else { enviar(true); ir('res'); } },

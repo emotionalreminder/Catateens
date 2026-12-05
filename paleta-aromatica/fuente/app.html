@@ -233,7 +233,7 @@ const L = {
   faltan:    {es:'Faltan {n} gotas', ru:'Осталось {n} капель', kk:'Тағы {n} тамшы қалды'},
   sobran:    {es:'Te pasaste {n} gotas', ru:'Лишние {n} капель', kk:'{n} тамшы артық'},
   perfecto:  {es:'¡Perfecto!', ru:'Идеально!', kk:'Тамаша!'},
-  objetivo:  {es:'Objetivo del estilo', ru:'Цель стиля', kk:'Стильдің мақсаты'},
+  objetivo:  {es:'Sugerido', ru:'Рекомендуется', kk:'Ұсынылады'},
   pareceA:   {es:'Se parece a', ru:'Похоже на', kk:'Ұқсайды'},
   extras:    {es:'Potenciadores (opcional)', ru:'Усилители (по желанию)', kk:'Күшейткіштер (қалауыңызша)'},
   extrasD:   {es:'Moléculas que dan volumen y duración. Pocas gotas alcanzan.', ru:'Молекулы, которые дают объём и стойкость. Хватит нескольких капель.', kk:'Көлем мен тұрақтылық беретін молекулалар. Бірнеше тамшы жеткілікті.'},
@@ -594,8 +594,7 @@ async function registro(){
   cols.push(['Aromas votados', `${vot}/${NOTAS.length}`]);
   cols.push(['Le encantan', NOTAS.filter(a => S.v[a.id] === 3).map(a => `${a.n} ${a.nm.es}`).join(', ')]);
   cols.push(['No le gustan', NOTAS.filter(a => S.v[a.id] === 0).map(a => `${a.n} ${a.nm.es}`).join(', ')]);
-  if(vot >= 5){ cols.push(['Estilos sugeridos', estilosRank().slice(0,3).map(x => `${x.E.nm.es} ${Math.round(x.m*100)}%`).join(' · ')]);
-    cols.push(['Perfumes parecidos', parecidos(perfilVotos(), 5, S.perfs).map(f => `${f.n} (${f.b})`).join(', ')]); }
+  if(vot >= 5){ cols.push(['Perfumes parecidos', parecidos(perfilVotos(), 5, S.perfs).map(f => `${f.n} (${f.b})`).join(', ')]); }
   for(const a of NOTAS){
     const k = String(a.n).padStart(2,'0') + ' ' + a.nm.es;
     cols.push([k, S.v[a.id] == null ? '' : VOTO_ES[S.v[a.id]]]);
@@ -607,7 +606,6 @@ async function registro(){
   for(const e of ENVASES){
     const v = S.env[e.id], N = 'Envase ' + e.id;
     cols.push([N + ' · nombre', await conTraduccion(v.name)]);
-    cols.push([N + ' · estilo', v.st ? ES[v.st].nm.es : '']);
     cols.push([N + ' · fórmula', textoFormula(v.g)]);
     cols.push([N + ' · sugerida', v.sug ? textoFormula(v.sug.g) : '']);
     cols.push([N + ' · se parece a', suma(v.g) ? parecidos(perfilFormula(v.g), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
@@ -697,15 +695,13 @@ P.res = () => {
   <div class="eb">${esc(S.name)}</div><h1>${t('perfil')}</h1>
   <h2>${t('favoritos')}</h2>${favs.length ? `<div class="fav">${favs.map(a => `<div><img src="${IMG(a.id)}" alt=""><br><b>${a.n}</b> ${esc(a.nm.es)}${S.lang!=='es' ? `<br><span class="dim">${esc(tl(a.nm))}</span>` : ''}</div>`).join('')}</div>` : `<p class="dim">${t('sinFav')}</p>`}
   <h2>${t('familias')}</h2><div class="card">${fams.map(([k,x]) => `<div class="bar"><span>${esc(tl(FAMN[k]))}</span><i><b style="width:${Math.round(x*100)}%"></b></i></div>`).join('')}</div>
-  <h2>${t('estilosS')}</h2><div class="card">${rank.map((r,i) => `<div class="est"><div><b>${esc(tl(r.E.nm))}</b>${i < 3 ? `<span class="tag">${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
-    <div class="pct">${r.E.p.map((p,j) => `${['S','C','F'][j]} ${p}%`).join(' · ')}</div></div>`).join('')}</div>
   <h2>${t('parecidos')}</h2><p class="dim sm">${t('parecidosD')}</p><div class="card">${pars.map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>
   <h2>${t('todos')}</h2><div class="grid21">${NOTAS.map((a,i) => { const v = S.v[a.id]; return `<button data-a="ir" data-v="${i}" style="border-color:${v===3?'var(--green)':'var(--line)'}">${a.n}<small>${v==null?'·':VOTOS.find(x=>x[0]===v)[1]}</small></button>`; }).join('')}</div>
   </div><div class="nav"><div class="in"><button class="btn gold" data-a="envases">${t('crear')} →</button></div></div>`;
 };
 /* ---------- mis tres envases ---------- */
 const envC = id => ENVASES.find(x => x.id === id).c;
-const subEnv = v => v.st ? tl(ES[v.st].nm) : '';
+const subEnv = v => '';
 P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase')}</h1><p class="sm">${t('hubD')}</p>
   ${ENVASES.map(x => { const v = S.env[x.id], tot = suma(v.g);
     return `<button class="hub" data-a="abrirenv" data-v="${x.id}"><span class="bot" style="background:${x.c}"></span>
@@ -715,14 +711,10 @@ P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase'
   </div>`;
 
 /* ---------- nombre, ocasión y estilo ---------- */
-P.conf = () => { const E = S.env[S.ce], rk = estilosRank(E.emo), rec = rk.slice(0,2).map(r => r.E.id);
+P.conf = () => { const E = S.env[S.ce];
   return `${barra(t('envase') + ' ' + t(S.ce).toLowerCase(), 'envases')}<div class="pad">
   <div class="envhead"><span class="bot big" style="background:${envC(S.ce)}"></span><div><div class="eb">${t('envase')} ${t(S.ce).toLowerCase()}</div><h1 style="margin:0">${t('crearUno')}</h1></div></div>
   <div class="fld"><label>${t('comoLlama')}</label><input id="pn" value="${esc(E.name)}" placeholder="✎" autocomplete="off"></div>
-  <div class="q">${t('estiloSug')}</div>
-  <div class="card" style="padding:2px 14px">${rk.map(r => `<button class="est estb ${E.st===r.E.id?'on':''}" data-a="st" data-v="${r.E.id}">
-    <div><b>${esc(tl(r.E.nm))}</b>${rec.includes(r.E.id) ? `<span class="tag">★ ${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
-    <span class="rad">${E.st===r.E.id ? '●' : '○'}</span></button>`).join('')}</div>
   </div><div class="nav"><div class="in"><button class="btn" data-a="armar">${t('armar')} →</button></div></div>`; };
 
 /* ---------- la fórmula: por etapas, principal + acompañantes ---------- */
@@ -745,7 +737,7 @@ P.armar = () => { const E = S.env[S.ce], sg = asegurarSug(E), g = E.g, tot = sum
         : `<button class="mini" data-a="abrir" data-v="${st}">+ ${t('otros')}</button>`) : ''}`; };
   const pars = tot ? parecidos(perfilFormula(g), 3) : [];
   return `${barra(E.name || t(S.ce), 'conf')}<div class="pad">
-  <div class="eb">${t('envase')} ${t(S.ce).toLowerCase()} · ${esc(subEnv(E))}</div><h1>${esc(E.name)}</h1>
+  <div class="eb">${t('envase')} ${t(S.ce).toLowerCase()}</div><h1>${esc(E.name)}</h1>
   <p class="sm">${t('armarD')}</p>
   <button class="btn gold" data-a="todasug">✦ ${t('ponerSug')}</button>
   ${tot ? `<button class="mini" data-a="cero">${t('borrar')}</button>` : ''}
@@ -829,13 +821,9 @@ async function dibujar(envId){
   c.fillStyle = T.ink; let fs = 92; c.font = `600 ${fs}px ${SERIF}`; const tit = E.name || t('miPerf');
   while(c.measureText(tit).width > W-120 && fs > 50){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
   c.fillText(tit, W/2, 138);
-  const sub = (E.st ? tl(ES[E.st].nm) : familiaTop(g)).toUpperCase();
-  c.fillStyle = T.acc; let fsub = 23; c.font = `600 ${fsub}px ${SANS}`; let subT = sub.split('').join(ESP);
-  while(c.measureText(subT).width > W-100 && fsub > 15){ fsub--; c.font = `600 ${fsub}px ${SANS}`; }
-  c.fillText(subT, W/2, 186);
-  c.fillStyle = T.dim; c.font = `italic 500 36px ${SERIF}`; c.fillText(t('creadoPor', {n:S.name}), W/2, 234);
-  c.strokeStyle = T.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2-60, 262); c.lineTo(W/2+60, 262); c.stroke();
-  const Y0 = 290, pie = 50, M = 56;
+  c.fillStyle = T.dim; c.font = `italic 500 36px ${SERIF}`; c.fillText(t('creadoPor', {n:S.name}), W/2, 196);
+  c.strokeStyle = T.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2-60, 226); c.lineTo(W/2+60, 226); c.stroke();
+  const Y0 = 256, pie = 50, M = 56;
   /* textos abajo, en tres columnas iguales */
   const pr = piramideTxt(g), TIT = {sal:t('sal'), cor:t('cor'), fon:t('fon')};
   const es = ['sal','cor','fon'].filter(e => pr[e].length), cw = (W - 2*M)/Math.max(1, es.length);

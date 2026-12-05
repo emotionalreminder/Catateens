@@ -162,9 +162,9 @@ const L = {
   elegi:     {es:'Elegí tu idioma', ru:'Выберите язык', kk:'Тілді таңдаңыз'},
   paleta:    {es:'Paleta aromática', ru:'Ароматическая палитра', kk:'Хош иістер палитрасы'},
   crea:      {es:'Creá tus propios perfumes', ru:'Создайте свои собственные духи', kk:'Өз әтіріңізді жасаңыз'},
-  intro:     {es:'Un regalo para vos: vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Después vas a crear tres perfumes, uno para cada ocasión.',
-              ru:'Подарок для вас: вы понюхаете 21 аромат, по одному. Отметьте, насколько каждый вам нравится, какую эмоцию он вызывает и какое воспоминание пробуждает. Затем вы создадите три аромата — по одному для каждого случая.',
-              kk:'Сізге сыйлық: сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Содан кейін үш әтір жасайсыз — әр жағдайға біреуден.'},
+  intro:     {es:'Un regalo para vos: vas a oler 21 aromas, uno por vez. Contanos cuánto te gusta cada uno, qué emoción te da y qué recuerdo te trae. Después vas a crear tus tres perfumes.',
+              ru:'Подарок для вас: вы понюхаете 21 аромат, по одному. Отметьте, насколько каждый вам нравится, какую эмоцию он вызывает и какое воспоминание пробуждает. Затем вы создадите три собственных аромата.',
+              kk:'Сізге сыйлық: сіз 21 хош иісті бір-бірден иіскейсіз. Әрқайсысы қаншалықты ұнайтынын, қандай эмоция беретінін және қандай естелік оятатынын белгілеңіз. Содан кейін өзіңіздің үш әтіріңізді жасайсыз.'},
   nombre:    {es:'¿Cómo te llamás?', ru:'Как вас зовут?', kk:'Атыңыз кім?'},
   nombreph:  {es:'Tu nombre', ru:'Ваше имя', kk:'Атыңыз'},
   contacto:  {es:'Instagram o Telegram (opcional)', ru:'Instagram или Telegram (необязательно)', kk:'Instagram немесе Telegram (міндетті емес)'},
@@ -258,8 +258,9 @@ const L = {
   copiada:   {es:'Copiada', ru:'Скопировано', kk:'Көшірілді'},
   crearUno:  {es:'Crear mi perfume', ru:'Создать мой аромат', kk:'Әтірімді жасау'},
   queEnvase: {es:'¿En qué envase lo vas a hacer?', ru:'В каком флаконе вы будете его делать?', kk:'Оны қай құтыда жасайсыз?'},
-  hubD:      {es:'Tenés tres envases: un perfume para cada ocasión. Tocá el envase que vas a usar.', ru:'У вас три флакона — по аромату для каждого случая. Нажмите на флакон, который будете использовать.', kk:'Сізде үш құты бар — әр жағдайға бір әтір. Қолданатын құтыны басыңыз.'},
-  ocasion:   {es:'¿Para qué ocasión?', ru:'Для какого случая?', kk:'Қандай жағдайға арналған?'},
+  hubD:      {es:'Tenés tres envases: tres perfumes distintos. Tocá el envase que vas a usar.', ru:'У вас три флакона — три разных аромата. Нажмите на флакон, который будете использовать.', kk:'Сізде үш құты бар — үш түрлі әтір. Қолданатын құтыны басыңыз.'},
+  pEmo:      {es:'¿Qué emoción querés que transmita tu perfume?', ru:'Какую эмоцию должен передавать ваш аромат?', kk:'Әтіріңіз қандай эмоция беруі керек?'},
+  pRec:      {es:'¿A qué te hace acordar? ¿Qué recuerdo querés guardar en él?', ru:'Что он вам напоминает? Какое воспоминание вы хотите в нём сохранить?', kk:'Ол сізге нені еске салады? Онда қандай естелікті сақтағыңыз келеді?'},
   comoLlama: {es:'¿Cómo querés que se llame tu perfume?', ru:'Как вы назовёте свой аромат?', kk:'Әтіріңізді қалай атайсыз?'},
   estiloSug: {es:'Estilo', ru:'Стиль', kk:'Стиль'},
   armar:     {es:'Armar la fórmula', ru:'Составить формулу', kk:'Формуланы құрастыру'},
@@ -471,7 +472,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nz = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9а-яёәғқңөұүһі]+/g,' ').trim();
 const KEY = 'er_paleta_v2', COLA = 'er_paleta_cola';
-const envNuevo = () => ({occ:'', st:'', stMan:false, name:'', g:{}, sugSt:'', sug:null, listo:false});
+const envNuevo = () => ({emo:[], memc:[], mem:'', st:'', stMan:false, name:'', g:{}, sugSt:'', sug:null, listo:false});
 const nuevo = () => ({lang:'', scr:'lang', id:'', t0:0, name:'', contact:'', perfs:[], i:0, v:{}, emo:{}, memc:{}, mem:{},
   env:{rosa:envNuevo(), naranja:envNuevo(), negro:envNuevo()}, ce:'rosa', abierto:{}, tr:{}});
 let S = Object.assign(nuevo(), LS.get(KEY, {}));
@@ -508,17 +509,13 @@ function parecidos(P, cant, excluir){
     .sort((a,b) => b.s-a.s).slice(0, cant).map(x => x.f);
 }
 
-/* ======================= OCASIONES ======================= */
-const OCASIONES = [
-  ['trabajo', {es:'Trabajo y reuniones', ru:'Работа и встречи', kk:'Жұмыс және кездесулер'}, {equilibrado:.4, citrico:.3, floral:.1}],
-  ['amigas',  {es:'Salir con amigas', ru:'Встречи с подругами', kk:'Құрбылармен кездесу'}, {frutal:.4, floral:.25, gourmand:.1}],
-  ['hogar',   {es:'Recordar mi hogar', ru:'Напоминание о доме', kk:'Үйімді еске алу'}, {gourmand:.3, equilibrado:.25, amaderado:.2}],
-  ['cita',    {es:'Una cita', ru:'Свидание', kk:'Махаббат кездесуі'}, {floral:.35, gourmand:.2, amaderado:.2}],
-  ['noche',   {es:'Noche especial', ru:'Особый вечер', kk:'Ерекше кеш'}, {amaderado:.4, gourmand:.2}],
-  ['diario',  {es:'Todos los días', ru:'На каждый день', kk:'Күнделікті'}, {equilibrado:.35, citrico:.25}],
-  ['viaje',   {es:'De viaje', ru:'В путешествии', kk:'Саяхатта'}, {citrico:.4, frutal:.2, equilibrado:.1}]
-];
-const OC = {}; OCASIONES.forEach(o => OC[o[0]] = o);
+/* ======================= EMOCIÓN DEL PERFUME → ESTILO =======================
+   La emoción que quiere transmitir con cada perfume suma puntos al estilo que mejor la cuenta. */
+const EMO_EST = {frescura:'citrico', energia:'citrico', libertad:'citrico', pureza:'equilibrado', calma:'equilibrado', confianza:'equilibrado',
+  elegancia:'equilibrado', alegria:'frutal', diversion:'frutal', sorpresa:'frutal', ternura:'floral', romance:'floral',
+  dulzura:'gourmand', confort:'gourmand', nostalgia:'gourmand', sensualidad:'amaderado', misterio:'amaderado', poder:'amaderado'};
+const nombreEmo = id => (EMOCIONES.find(e => e[0] === id) || [, {es:id}])[1];
+const nombreRec = id => (RECUERDOS.find(e => e[0] === id) || [, {es:id}])[1];
 
 /* ======================= MOTOR · perfumería libre =======================
    Cada estilo reparte las 350 gotas entre salida, corazón y fondo (%). En cada etapa hay un aroma PRINCIPAL
@@ -557,15 +554,15 @@ function sugerir(estId){
 }
 function reparto(total, w){ const sw = w.reduce((a,b) => a+b, 0) || 1; const raw = w.map(x => total*x/sw); const r = raw.map(Math.floor);
   let falta = total - r.reduce((a,b) => a+b, 0); raw.map((x,i) => [x - r[i], i]).sort((a,b) => b[0]-a[0]).forEach(([,i]) => { if(falta > 0){ r[i]++; falta--; } }); return r; }
-function estilosRank(occ){
-  const bon = occ && OC[occ] ? OC[occ][2] : {};
+function estilosRank(emos){
+  const bon = {}; (emos||[]).forEach(e => { const k = EMO_EST[e]; if(k) bon[k] = (bon[k]||0) + .15; });
   return ESTILOS.map(E => { const ns = NOTAS.filter(a => E.s.includes(a.n)); const vs = ns.map(a => S.v[a.id]).filter(v => v != null);
     const m = vs.length ? vs.reduce((s,v) => s + ({3:1, 2:.7, 1:.35, 0:0}[v]), 0)/vs.length : 0; return {E, m: m + (bon[E.id]||0)}; }).sort((a,b) => b.m-a.m);
 }
 const suma = g => Object.values(g||{}).reduce((a,b) => a + (+b||0), 0);
 const etapas = g => { const r = {sal:0, cor:0, fon:0}; Object.entries(g||{}).forEach(([id,n]) => { if(X[id]) r[X[id].st] += +n||0; }); return r; };
 function estiloDefecto(envId){ const E = S.env[envId], usados = ENVASES.filter(x => x.id !== envId).map(x => S.env[x.id].st).filter(Boolean);
-  return estilosRank(E.occ).map(r => ({id:r.E.id, m:r.m - (usados.includes(r.E.id) ? .3 : 0)})).sort((a,b) => b.m-a.m)[0].id; }
+  return estilosRank(E.emo).map(r => ({id:r.E.id, m:r.m - (usados.includes(r.E.id) ? .3 : 0)})).sort((a,b) => b.m-a.m)[0].id; }
 function asegurarSug(E){ if(E.st && (E.sugSt !== E.st || !E.sug)){ E.sug = sugerir(E.st); E.sugSt = E.st; save(); } return E.sug; }
 function textoFormula(g){
   const items = TODAS.filter(a => g && g[a.id] > 0).map(a => `${a.n} ${a.nm.es}${a.mol ? ' (' + a.mol + ')' : ''} ${g[a.id]}`);
@@ -610,7 +607,8 @@ async function registro(){
   for(const e of ENVASES){
     const v = S.env[e.id], N = 'Envase ' + e.id;
     cols.push([N + ' · nombre', await conTraduccion(v.name)]);
-    cols.push([N + ' · ocasión', v.occ ? OC[v.occ][1].es : '']);
+    cols.push([N + ' · emoción', (v.emo||[]).map(id => nombreEmo(id).es).join(', ')]);
+    const prc = await conTraduccion(v.mem); cols.push([N + ' · recuerdo', (v.memc||[]).map(id => nombreRec(id).es).concat(prc ? [prc] : []).join(' · ')]);
     cols.push([N + ' · estilo', v.st ? ES[v.st].nm.es : '']);
     cols.push([N + ' · fórmula', textoFormula(v.g)]);
     cols.push([N + ' · sugerida', v.sug ? textoFormula(v.sug.g) : '']);
@@ -709,7 +707,7 @@ P.res = () => {
 };
 /* ---------- mis tres envases ---------- */
 const envC = id => ENVASES.find(x => x.id === id).c;
-const subEnv = v => [v.occ ? tl(OC[v.occ][1]) : '', v.st ? tl(ES[v.st].nm) : ''].filter(Boolean).join(' · ');
+const subEnv = v => [v.st ? tl(ES[v.st].nm) : ''].concat((v.emo||[]).map(id => tl(nombreEmo(id)))).filter(Boolean).join(' · ');
 P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase')}</h1><p class="sm">${t('hubD')}</p>
   ${ENVASES.map(x => { const v = S.env[x.id], tot = suma(v.g);
     return `<button class="hub" data-a="abrirenv" data-v="${x.id}"><span class="bot" style="background:${x.c}"></span>
@@ -719,12 +717,15 @@ P.env = () => `${barra(t('misPerf'), 'res')}<div class="pad"><h1>${t('queEnvase'
   </div>`;
 
 /* ---------- nombre, ocasión y estilo ---------- */
-P.conf = () => { const E = S.env[S.ce], rk = estilosRank(E.occ), rec = rk.slice(0,2).map(r => r.E.id);
+P.conf = () => { const E = S.env[S.ce], rk = estilosRank(E.emo), rec = rk.slice(0,2).map(r => r.E.id);
   return `${barra(t('envase') + ' ' + t(S.ce).toLowerCase(), 'envases')}<div class="pad">
   <div class="envhead"><span class="bot big" style="background:${envC(S.ce)}"></span><div><div class="eb">${t('envase')} ${t(S.ce).toLowerCase()}</div><h1 style="margin:0">${t('crearUno')}</h1></div></div>
   <div class="fld"><label>${t('comoLlama')}</label><input id="pn" value="${esc(E.name)}" placeholder="✎" autocomplete="off"></div>
-  <div class="q">${t('ocasion')}</div>
-  <div class="chips">${OCASIONES.map(([id,o]) => `<button class="chip ${E.occ===id?'on':''}" data-a="occ" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+  <div class="q">${t('pEmo')} <span style="text-transform:none;letter-spacing:0;font-weight:400">(${t('hasta3')})</span></div>
+  <div class="chips">${EMOCIONES.filter(e => e[0] !== 'incomodidad').map(([id,o]) => `<button class="chip ${(E.emo||[]).includes(id)?'on':''}" data-a="pemo" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+  <div class="q">${t('pRec')}</div>
+  <div class="chips">${RECUERDOS.filter(e => e[0] !== 'nada').map(([id,o]) => `<button class="chip ${(E.memc||[]).includes(id)?'on':''}" data-a="pmemc" data-v="${id}">${esc(tl(o))}</button>`).join('')}</div>
+  <div class="fld"><textarea id="pmem" placeholder="${t('recuerdoph')}">${esc(E.mem||'')}</textarea></div>
   <div class="q">${t('estiloSug')}</div>
   <div class="card" style="padding:2px 14px">${rk.map(r => `<button class="est estb ${E.st===r.E.id?'on':''}" data-a="st" data-v="${r.E.id}">
     <div><b>${esc(tl(r.E.nm))}</b>${rec.includes(r.E.id) ? `<span class="tag">★ ${t('recom')}</span>` : ''}<small>${esc(tl(r.E.d))}</small></div>
@@ -751,7 +752,7 @@ P.armar = () => { const E = S.env[S.ce], sg = asegurarSug(E), g = E.g, tot = sum
         : `<button class="mini" data-a="abrir" data-v="${st}">+ ${t('otros')}</button>`) : ''}`; };
   const pars = tot ? parecidos(perfilFormula(g), 3) : [];
   return `${barra(E.name || t(S.ce), 'conf')}<div class="pad">
-  <div class="eb">${t('envase')} ${t(S.ce).toLowerCase()} · ${esc(tl(est.nm))}${E.occ ? ' · ' + esc(tl(OC[E.occ][1])) : ''}</div><h1>${esc(E.name)}</h1>
+  <div class="eb">${t('envase')} ${t(S.ce).toLowerCase()} · ${esc(subEnv(E))}</div><h1>${esc(E.name)}</h1>
   <p class="sm">${t('armarD')}</p>
   <button class="btn gold" data-a="todasug">✦ ${t('ponerSug')}</button>
   ${tot ? `<button class="mini" data-a="cero">${t('borrar')}</button>` : ''}
@@ -786,8 +787,8 @@ P.perf = () => { const E = S.env[S.ce], sig = ENVASES.find(x => x.id !== S.ce &&
 
 /* Imagen final, igual que Caro Cuomo / Cafayate: los aromas apilados (salida arriba, corazón al medio, fondo abajo),
    más grandes cuanto más gotas llevan, y abajo las notas de salida, corazón y fondo en tres columnas. Sin firma. */
-const BGS = {rosa:{bg:'#FBEEF2', ink:'#3B2A31', acc:'#B4506F', dim:'#8F6F7A'},
-  naranja:{bg:'#FDF2E8', ink:'#3A2718', acc:'#B9561A', dim:'#8A6F5C'},
+const BGS = {rosa:{bg:'#F4C3D0', ink:'#3A1F2A', acc:'#8E2C4E', dim:'#6E4655'},
+  naranja:{bg:'#F4A768', ink:'#3A1E0A', acc:'#7A2F00', dim:'#5E3A1E'},
   negro:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'}};
 const imgCache = {};
 const cargarImg = id => imgCache[id] || (imgCache[id] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = IMG(id); }));
@@ -828,13 +829,14 @@ async function dibujar(envId){
   const ns = ['sal','cor','fon'].flatMap(st => ordenEtapa(g, st).slice(0, 3).map(a => ({id:a.id, ml:g[a.id], e:st})));
   const ims = await Promise.all(ns.map(n => cargarImg(n.id)));
   c.fillStyle = T.bg; c.fillRect(0, 0, W, H);
+  if(envId !== 'negro'){ const gr = c.createRadialGradient(W/2, 760, 80, W/2, 760, 950); gr.addColorStop(0, 'rgba(255,255,255,.38)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
   if(envId === 'negro'){ const gr = c.createRadialGradient(W/2, 760, 80, W/2, 760, 900); gr.addColorStop(0, 'rgba(201,164,92,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
   /* encabezado */
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   c.fillStyle = T.ink; let fs = 92; c.font = `600 ${fs}px ${SERIF}`; const tit = E.name || t('miPerf');
   while(c.measureText(tit).width > W-120 && fs > 50){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
   c.fillText(tit, W/2, 138);
-  const sub = [E.occ ? tl(OC[E.occ][1]) : '', E.st ? tl(ES[E.st].nm) : familiaTop(g)].filter(Boolean).join(' · ').toUpperCase();
+  const sub = [E.st ? tl(ES[E.st].nm) : familiaTop(g)].concat((E.emo||[]).map(id => tl(nombreEmo(id)))).filter(Boolean).join(' · ').toUpperCase();
   c.fillStyle = T.acc; let fsub = 23; c.font = `600 ${fsub}px ${SANS}`; let subT = sub.split('').join(ESP);
   while(c.measureText(subT).width > W-100 && fsub > 15){ fsub--; c.font = `600 ${fsub}px ${SANS}`; }
   c.fillText(subT, W/2, 186);
@@ -879,6 +881,7 @@ function guardarCampos(){
   if(nm) S.name = nm.value.trim(); if(ct) S.contact = ct.value.trim();
   if(mem && S.scr === 'aroma') S.mem[NOTAS[S.i].id] = mem.value;
   if(pn) S.env[S.ce].name = pn.value.trim();
+  const pm = $('#pmem'); if(pm) S.env[S.ce].mem = pm.value;
   save();
 }
 function setG(id, n){ const g = S.env[S.ce].g; n = Math.max(0, Math.min(CONFIG.TOTAL, Math.round(+n||0))); if(n) g[id] = n; else delete g[id]; save();
@@ -910,7 +913,10 @@ const ACC = {
   envases: () => { guardarCampos(); ir('env'); },
   abrirenv: v => { guardarCampos(); S.ce = v; const E = S.env[v]; if(!E.st) E.st = estiloDefecto(v); ir('conf'); },
   conf: () => { guardarCampos(); ir('conf'); },
-  occ: v => { guardarCampos(); const E = S.env[S.ce]; E.occ = E.occ === v ? '' : v; if(!E.stMan) E.st = estiloDefecto(S.ce); save(); refrescar(); },
+  pemo: v => { guardarCampos(); const E = S.env[S.ce], l = E.emo = E.emo || []; const i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } if(!E.stMan) E.st = estiloDefecto(S.ce); save(); refrescar(); },
+  pmemc: v => { guardarCampos(); const E = S.env[S.ce], l = E.memc = E.memc || []; const i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3) l.shift(); l.push(v); } save(); refrescar(); },
   st: v => { guardarCampos(); const E = S.env[S.ce]; E.st = v; E.stMan = true; save(); refrescar(); },
   armar: () => { guardarCampos(); const E = S.env[S.ce]; if(!E.name){ aviso(t('faltaNombre')); const pn = $('#pn'); if(pn){ pn.focus(); pn.style.borderColor = 'var(--bad)'; } return; }
     asegurarSug(E); ir('armar'); },

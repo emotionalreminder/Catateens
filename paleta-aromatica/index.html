@@ -240,8 +240,8 @@ const L = {
   consejos:  {es:'Consejos', ru:'Советы', kk:'Кеңестер'},
   c1:        {es:'Empezá por el fondo, después el corazón y al final la salida.', ru:'Начинайте с базы, затем сердце и в конце верхние ноты.', kk:'Алдымен базаны, содан кейін жүректі, ең соңында жоғарғы ноталарды тамызыңыз.'},
   c2:        {es:'Usá entre 2 y 4 frasquitos por etapa: con pocos, el perfume se entiende mejor.', ru:'Используйте от 2 до 4 флакончиков на каждый уровень: чем меньше, тем понятнее аромат.', kk:'Әр деңгейге 2–4 құтыша қолданыңыз: аз болса, әтір түсініктірек болады.'},
-  c3:        {es:'El fondo va siempre entre el 30 y el 40 %: le da cuerpo y duración.', ru:'База всегда 30–40 %: она даёт аромату тело и стойкость.', kk:'База әрқашан 30–40 %: ол әтірге тығыздық пен тұрақтылық береді.'},
-  c4:        {es:'Nardo, bruma de mar, especias, cereza y oriental son muy potentes: pocas gotas alcanzan.', ru:'Тубероза, морской бриз, специи, вишня и восточный аккорд очень сильные: хватит нескольких капель.', kk:'Тубероза, теңіз самалы, дәмдеуіштер, шие және шығыс аккорды өте күшті: бірнеше тамшы жеткілікті.'},
+  c3:        {es:'Las bases (Base Floral, Base Woody y Base Musky) son el esqueleto: sostienen el perfume y van entre el 20 y el 40 %.', ru:'Базы (Base Floral, Base Woody и Base Musky) — это каркас: они держат аромат и составляют от 20 до 40 %.', kk:'Базалар (Base Floral, Base Woody және Base Musky) — қаңқа: олар әтірді ұстап тұрады және 20–40 % құрайды.'},
+  c4:        {es:'Nardo, jazmín, flores blancas, cereza y oriental son muy potentes: pocas gotas alcanzan.', ru:'Тубероза, жасмин, белые цветы, вишня и восточный аккорд очень сильные: хватит нескольких капель.', kk:'Тубероза, жасмин, ақ гүлдер, шие және шығыс аккорды өте күшті: бірнеше тамшы жеткілікті.'},
   c5:        {es:'Dejá reposar el perfume uno o dos días: se asienta y se redondea.', ru:'Дайте духам настояться день-два: аромат станет мягче и цельнее.', kk:'Әтірге бір-екі күн тұруға мүмкіндік беріңіз: иіс жұмсарып, біртұтас болады.'},
   guardar:   {es:'Guardar', ru:'Сохранить', kk:'Сақтау'},
   guardado:  {es:'Guardado ✓', ru:'Сохранено ✓', kk:'Сақталды ✓'},
@@ -269,6 +269,7 @@ const L = {
               kk:'Базадан бастаңыз, жүрекпен жалғастырып, жоғарғы ноталармен аяқтаңыз. Әр деңгейде басты хош иіс бар: ұсынылған тамшыны тамызып, қалғанын серіктерімен толтырыңыз. Санды жазуға немесе − және + батырмаларын басуға болады.'},
   principal: {es:'Principal', ru:'Главный', kk:'Басты'},
   acomp:     {es:'Acompañante', ru:'Дополнение', kk:'Серік'},
+  baseL:     {es:'Esqueleto', ru:'Каркас', kk:'Қаңқа'},
   sugerido:  {es:'sugerido', ru:'совет', kk:'ұсыныс'},
   etapaMeta: {es:'≈ {n} gotas en esta etapa', ru:'≈ {n} капель на этом уровне', kk:'Бұл деңгейде ≈ {n} тамшы'},
   quedan:    {es:'Te quedan {n}', ru:'Осталось {n}', kk:'Тағы {n}'},
@@ -334,7 +335,7 @@ const NOTAS = [
     {es:'Cereza roja madura, dulce y algo almendrada, entre golosa y licorosa.',
      ru:'Спелая красная вишня, сладкая, с миндальным оттенком — между лакомством и ликёром.',
      kk:'Піскен қызыл шие: тәтті, сәл бадам иісті, тәттіге де, ликерге де ұқсас.'}),
-  A(4,'grosellas','sal',8,{frutal:.8,verde:.2},'Grosellas','Смородина','Қарақат',
+  A(4,'grosellas','sal',8,{frutal:.8,verde:.2},'Grosella','Смородина','Қарақат',
     {es:'Frutos rojos ácidos con la hoja de la casis: vibrante, chispeante y apenas verde.',
      ru:'Кислые красные ягоды и лист чёрной смородины: яркие, искристые, чуть зелёные.',
      kk:'Қышқыл қызыл жидектер мен қарақат жапырағы: жарқын, ұшқынды, сәл жасыл.'}),
@@ -364,15 +365,15 @@ const NOTAS = [
     {es:['Notas marinas, lavanda, pimienta rosa','Jabón, cachemira, canela','Ámbar, sándalo, haba tonka, cedro'],
      ru:['Морские ноты, лаванда, розовый перец','Мыло, кашемир, корица','Амбра, сандал, бобы тонка, кедр'],
      kk:['Теңіз ноталары, лаванда, қызғылт бұрыш','Сабын, кашемир, даршын','Амбра, сандал, тонка бұршағы, балқарағай']}),
-  A(10,'muguet','cor',6,{floral:.7,verde:.3},'Muguet','Ландыш','Інжугүл',
-    {es:'Lirio de los valles: flor blanca y verde, fresca, limpia y primaveral.',
-     ru:'Ландыш: белый и зелёный цветок — свежий, чистый, весенний.',
-     kk:'Інжугүл: ақ әрі жасыл гүл — балғын, таза, көктемгі.'}),
+  A(10,'muguet','cor',9,{floral:.8,verde:.2},'Flores blancas','Белые цветы','Ақ гүлдер',
+    {es:'Ramo de flores blancas con lirio de los valles (muguet): fresco, limpio y primaveral. Muy potente.',
+     ru:'Букет белых цветов с ландышем: свежий, чистый, весенний. Очень насыщенный.',
+     kk:'Інжугүлі бар ақ гүлдер шоғы: балғын, таза, көктемгі. Өте қанық.'}),
   A(11,'peonia','cor',3,{floral:.85,frutal:.15},'Peonía','Пион','Пион',
     {es:'Floral rosado, fresco y luminoso, con un toque frutal y acuoso.',
      ru:'Розовый цветочный аромат — свежий и светлый, с фруктовой, водянистой ноткой.',
      kk:'Қызғылт гүл иісі — балғын әрі жарқын, жемісті, сулы реңкімен.'}),
-  A(12,'rosas','cor',7,{floral:.9,especiada:.1},'Pétalos de rosa','Лепестки розы','Раушан жапырақшалары',
+  A(12,'rosas','cor',7,{floral:.9,especiada:.1},'Rosas','Розы','Раушандар',
     {es:'Pétalos de rosa secos y prensados, como los de un rosario antiguo: romántico, suave y nostálgico.',
      ru:'Сухие прессованные лепестки роз, как в старинных чётках: романтичный, мягкий, ностальгический.',
      kk:'Кептірілген, сығылған раушан жапырақшалары, ескі тәспідегідей: романтикалық, жұмсақ, сағынышты.'}),
@@ -380,7 +381,7 @@ const NOTAS = [
     {es:'Hoja e higo: verde lechoso, frutal y cremoso, de tarde mediterránea.',
      ru:'Лист и плод инжира: молочная зелень, фруктовая и кремовая, как средиземноморский вечер.',
      kk:'Інжір жапырағы мен жемісі: сүтті жасыл, жемісті әрі кілегейлі, Жерорта теңізіндегі кеш сияқты.'}),
-  A(14,'jazmin','cor',7,{floral:1},'Jazmín','Жасмин','Жасмин',
+  A(14,'jazmin','cor',9,{floral:1},'Jazmín','Жасмин','Жасмин',
     {es:'Flor blanca intensa, solar y sensual; muy femenina.',
      ru:'Насыщенный белый цветок — солнечный и чувственный, очень женственный.',
      kk:'Қанық ақ гүл — күнді әрі тартымды, өте әйелдік.'}),
@@ -396,18 +397,18 @@ const NOTAS = [
     {es:'Madera de cedro seca, limpia y resinosa, con un matiz ambarado: estructura y elegancia.',
      ru:'Сухая, чистая, смолистая древесина кедра с янтарным оттенком: структура и элегантность.',
      kk:'Құрғақ, таза, шайырлы балқарағай ағашы, кәріптас реңкімен: құрылым мен талғампаздық.'}),
-  A(18,'musky','fon',4,{almizclada:.6,citrica:.2,frutal:.2},'Base musky','Мускусная база','Мускус базасы',
+  A(18,'musky','fon',4,{almizclada:.6,citrica:.2,frutal:.2},'Musk','Мускус','Мускус',
     {es:'Limpio y luminoso: lluvia, piel recién bañada, spa.',
      ru:'Чистый и светлый: дождь, кожа после душа, спа.',
      kk:'Таза әрі жарқын: жаңбыр, жаңа жуынған тері, спа.'},
     {es:['Bergamota de Calabria','Durazno','Cedro, almizcle blanco'],
      ru:['Калабрийский бергамот','Персик','Кедр, белый мускус'],
      kk:['Калабрия бергамоты','Шабдалы','Балқарағай, ақ мускус']}),
-  A(19,'tonka','fon',7,{gourmand:.7,ambar:.3},'Haba tonka','Бобы тонка','Тонка бұршағы',
+  A(19,'tonka','fon',7,{gourmand:.7,ambar:.3},'Dulce','Сладкий (тонка)','Тәтті (тонка)',
     {es:'Semilla dulce y tostada: heno, almendra, caramelo y un toque de cacao. Dulzor más seco que la vainilla.',
      ru:'Сладкие обжаренные бобы: сено, миндаль, карамель и капля какао. Сладость суше, чем у ванили.',
      kk:'Тәтті, қуырылған дән: шөп, бадам, карамель және аздап какао. Ванильге қарағанда құрғақтау тәттілік.'}),
-  A(20,'vainilla','fon',7,{gourmand:.8,especiada:.1,ambar:.1},'Vainilla y praliné','Ваниль и пралине','Ваниль мен пралине',
+  A(20,'vainilla','fon',7,{gourmand:.8,especiada:.1,ambar:.1},'Vainilla','Ваниль','Ваниль',
     {es:'Vainilla tostada y praliné con canela y azahar: dulce, cálido y elegante.',
      ru:'Обжаренная ваниль и пралине с корицей и флёрдоранжем: сладкий, тёплый, элегантный.',
      kk:'Қуырылған ваниль мен пралине, даршын және апельсин гүлімен: тәтті, жылы, талғампаз.'},
@@ -422,13 +423,15 @@ const NOTAS = [
 /* Bases (potenciadores): no se votan, aparecen solo en la fórmula. st = etapa en la que cuentan para la pirámide.
    Nombres provisorios del gotero: cambiarlos acá (es · ru · kk). mol = molécula real, solo va a la planilla. */
 const EXTRAS = !CONFIG.EXTRAS ? [] : [
-  Object.assign(A(22,'galaxolide','fon',3,{almizclada:1},'Base Clean','База Clean','Clean базасы',
+  Object.assign(A(22,'galaxolide','fon',3,{almizclada:1},'Base Musky','База Musky','Musky базасы',
     {es:'Almizcle limpio y redondo, de piel recién bañada.', ru:'Чистый, мягкий мускус — как кожа после душа.', kk:'Таза, жұмсақ мускус — жаңа жуынған тері сияқты.'}), {mol:'Galaxolide', tx:{es:'Almizcle blanco', ru:'Белый мускус', kk:'Ақ мускус'}}),
   Object.assign(A(23,'isoe','fon',3,{amaderada:1},'Base Woody','База Woody','Woody базасы',
     {es:'Madera aterciopelada que da volumen y estela.', ru:'Бархатистое дерево, которое даёт объём и шлейф.', kk:'Көлем мен із беретін барқыттай ағаш.'}), {mol:'Iso E Super', tx:{es:'Maderas aterciopeladas', ru:'Бархатистые древесные ноты', kk:'Барқыттай ағаш ноталары'}}),
   Object.assign(A(24,'hedione','cor',3,{floral:1},'Base Floral','База Floral','Floral базасы',
     {es:'Luz floral y aire de jazmín: abre y hace brillar.', ru:'Цветочное сияние и воздушный жасмин: раскрывает и делает аромат ярче.', kk:'Гүлді жарқыл мен ауадай жасмин: иісті ашып, жарқыратады.'}), {mol:'Hedione', tx:{es:'Jazmín luminoso', ru:'Сияющий жасмин', kk:'Жарқын жасмин'}})
 ];
+Object.assign(NOTAS.find(a => a.id === 'musky'), {mol:'Light Blue Summer Vibes'});
+Object.assign(NOTAS.find(a => a.id === 'tonka'), {mol:'haba tonka'});
 const TODAS = NOTAS.concat(EXTRAS);
 const X = {}; TODAS.forEach(a => X[a.id] = a);
 const COL = {sal:'var(--sal)', cor:'var(--cor)', fon:'var(--fon)'};
@@ -522,33 +525,72 @@ const nombreRec = id => (RECUERDOS.find(e => e[0] === id) || [, {es:id}])[1];
    (lo que más le gustó dentro de lo que pide el estilo) y 1 a 3 ACOMPAÑANTES. El principal lleva una parte
    según su fuerza: suave 50 %, media 40 %, fuerte 36 %, muy potente 30 % de la etapa. Ningún acompañante pasa
    al principal y los muy potentes no pasan del 22 % de la etapa. Es una sugerencia: ellas ponen las gotas. */
-const SHARE = f => f <= 4 ? .5 : f <= 6 ? .4 : f === 7 ? .36 : .3;
-const COMODIN = {sal:['bergamota','pera'], cor:['peonia','muguet'], fon:['musky','cedro']};
+const SHARE = f => f <= 4 ? .5 : f <= 6 ? .42 : f === 7 ? .36 : .3;
+/* Tope de gotas por potencia (los frasquitos ya están al 20 %): muy potentes 20, fuertes 30, medios 40-45, suaves 60. */
+const CAP = f => f >= 9 ? 20 : f === 8 ? 30 : f === 7 ? 40 : f >= 5 ? 45 : 60;
+const COMODIN = {sal:['bergamota','pera'], cor:['peonia','azahar'], fon:['sandalo','cedro']};
+/* Acordes de salida: con qué se completa cada principal (bergamota + grass = más verde; + bruma = efervescente; + pera = más dulce; + grosella = más ácido). */
+const ACORDE = {bergamota:['grass','bruma','pera','grosellas'], pera:['bergamota','grosellas','grass'], cereza:['bergamota','grosellas','pera'],
+  grosellas:['bergamota','pera','bruma'], bruma:['bergamota','grass','pera'], grass:['bergamota','bruma','pera'], especias:['bergamota','pera','grosellas'],
+  peonia:['rosas','azahar'], rosas:['peonia','jazmin'], jazmin:['azahar','peonia'], nardo:['azahar','peonia'], muguet:['peonia','azahar'], azahar:['jazmin','peonia'], higo:['peonia','aromatico'], aromatico:['higo','rosas'],
+  sandalo:['vainilla','cedro'], cedro:['sandalo','musky'], musky:['sandalo','cedro'], tonka:['vainilla','sandalo'], vainilla:['tonka','sandalo'], oriental:['vainilla','sandalo']};
 const SV = id => S.v[id] == null ? 1 : ({3:3, 2:2, 1:.6, 0:0})[S.v[id]];
+/* Esqueleto: Base Floral (Hedione) en el corazón, Base Woody (Iso E Super) y Base Musky (Galaxolide) en el fondo.
+   Entre el 20 y el 40 % del perfume: más esqueleto cuantos menos aromas le gustaron. */
 function sugerir(estId){
   const E = ES[estId], tot = CONFIG.TOTAL, g = {}, prin = {};
-  const metas = E.p.map(p => Math.round(tot*p/100)); metas[2] = tot - metas[0] - metas[1];
-  const ex = CONFIG.EXTRAS && X[E.x] ? X[E.x] : null;
-  const enEst = a => E.s.includes(a.n), ok = a => a && S.v[a.id] !== 0;
+  const ok = a => a && S.v[a.id] !== 0, enEst = a => E.s.includes(a.n);
+  const lik = st => NOTAS.filter(a => a.st === st && S.v[a.id] >= 2).length, nLik = NOTAS.filter(a => S.v[a.id] >= 2).length;
+  const p = E.p.slice();
+  if(estId !== 'floral' && lik('cor') <= 1){ p[1] -= 10; p[estId === 'citrico' ? 0 : 2] += 10; }
+  const metas = p.map(x => Math.round(tot*x/100)); metas[2] = tot - metas[0] - metas[1];
+  const hay = id => CONFIG.EXTRAS && X[id];
+  const esq = Math.round(tot * (nLik <= 4 ? .4 : nLik <= 8 ? .3 : .22));
+  const bCor = hay('hedione') ? Math.round(metas[1] * (lik('cor') <= 1 ? .45 : lik('cor') === 2 ? .3 : .2)) : 0;
+  const bFon = hay('galaxolide') ? Math.max(Math.round(metas[2]*.25), Math.min(Math.round(metas[2]*.6), esq - bCor)) : 0;
+  if(bCor) g.hedione = bCor;
+  if(bFon){ const w = estId === 'amaderado' ? .6 : (estId === 'citrico' || estId === 'equilibrado') ? .5 : .4;
+    g.isoe = Math.round(bFon * w); g.galaxolide = bFon - g.isoe; }
+  const BASE = {sal:null, cor:bCor ? 'hedione' : null, fon:bFon ? 'galaxolide' : null};
   ['sal','cor','fon'].forEach((st, k) => {
-    const meta = metas[k];
+    const libre = metas[k] - (st === 'cor' ? bCor : st === 'fon' ? bFon : 0);
     let el = NOTAS.filter(a => a.st === st && ok(a) && (enEst(a) || S.v[a.id] >= 2))
       .map(a => ({a, sc: SV(a.id) + (enEst(a) ? 1.6 : 0) - (a.f >= 8 ? .5 : 0)})).sort((x,y) => y.sc-x.sc).map(c => c.a);
-    COMODIN[st].forEach(id => { if(el.length < 2 && ok(X[id]) && !el.includes(X[id])) el.push(X[id]); });
-    if(!el.length) el = NOTAS.filter(a => a.st === st && ok(a)).slice(0, 2);
-    if(!el.length) return;
-    const p = el[0]; prin[st] = p.id;
-    const pg = Math.round(meta * SHARE(p.f)); g[p.id] = pg; let resto = meta - pg;
-    if(ex && ex.st === st){ const eg = Math.round(meta*.1); g[ex.id] = eg; resto -= eg; }
-    const sec = el.slice(1, 1 + (E.p[k] >= 45 ? 3 : 2));
-    if(!sec.length){ g[p.id] += resto; return; }
-    const w = sec.map(a => (({3:3, 2:2, 1:1})[S.v[a.id]] || 1.5) / (1 + Math.max(0, a.f-5)*.35));
-    let rep = reparto(resto, w), sobra = 0;
-    rep = rep.map((n,i) => { const tp = Math.min(pg, sec[i].f >= 8 ? Math.round(meta*.22) : pg); if(n > tp){ sobra += n - tp; return tp; } return n; });
-    sec.forEach((a,i) => { if(rep[i] > 0) g[a.id] = rep[i]; });
-    if(sobra){ const otro = COMODIN[st].map(id => X[id]).concat(NOTAS.filter(a => a.st === st)).find(a => ok(a) && !g[a.id] && a.f < 8 && S.v[a.id] !== 1);
-      const blando = sec.find(a => a.f < 8);
-      if(otro && sobra >= 12) g[otro.id] = sobra; else if(blando) g[blando.id] += sobra; else g[p.id] += sobra; }
+    if(!el.length) el = NOTAS.filter(a => a.st === st && ok(a) && S.v[a.id] !== 1);
+    if(!el.length){ if(BASE[st]) g[BASE[st]] += libre; return; }
+    const pr = el[0]; prin[st] = pr.id;
+    /* acompañantes: primero lo que le gustó, y entre eso lo que hace acorde con el principal */
+    const ac = ACORDE[pr.id] || [];
+    const cand = NOTAS.filter(a => a.st === st && a !== pr && ok(a))
+      .map(a => ({a, sc: SV(a.id) + (ac.includes(a.id) ? 1.2 - ac.indexOf(a.id)*.2 : 0) + (enEst(a) ? .8 : 0) - (a.f >= 9 ? .6 : 0)})).sort((x,y) => y.sc-x.sc).map(c => c.a);
+    const nSec = libre >= 90 ? 3 : 2;
+    const sec = cand.slice(0, nSec), todos = [pr].concat(sec); let sig = sec.length;
+    const pg = Math.min(CAP(pr.f), Math.round(libre * SHARE(pr.f))); g[pr.id] = pg;
+    const topeP = pr.f >= 8 ? 999 : pg;   // nadie pasa al principal, salvo que el principal sea muy potente
+    const tope = a => a === pr ? CAP(a.f) : Math.min(CAP(a.f), topeP);
+    let resto = libre - pg;
+    if(sec.length){
+      const w = sec.map(a => (({3:3, 2:2, 1:1})[S.v[a.id]] || 1.5) / (1 + Math.max(0, a.f-5)*.35));
+      reparto(resto, w).forEach((n,i) => { const m = Math.min(n, tope(sec[i])); if(m > 0){ g[sec[i].id] = m; resto -= m; } });
+    }
+    /* lo que sobra: a la base de la etapa (sin pasar el 40 % de esqueleto), a los que todavía tienen lugar, y si no alcanza, otro aroma que haga acorde */
+    const esqAhora = () => (g.hedione||0) + (g.isoe||0) + (g.galaxolide||0);
+    const capBase = st === 'cor' ? Math.round(metas[1]*.45) : st === 'fon' ? Math.round(metas[2]*.6) : 0;
+    for(let vuelta = 0; vuelta < 12 && resto > 0; vuelta++){
+      const bs = st === 'cor' ? ['hedione'] : st === 'fon' ? ['galaxolide','isoe'] : [];
+      if(bs.length && g[bs[0]] != null){ const enB = bs.reduce((x,id) => x + (g[id]||0), 0);
+        const m = Math.min(resto, capBase - enB, Math.round(tot*.4) - esqAhora());
+        if(m > 0){ const rp = reparto(m, bs.map(id => g[id]||1)); bs.forEach((id,i) => g[id] += rp[i]); resto -= m; } }
+      if(resto <= 0) break;
+      const hueco = todos.map(a => [a, tope(a) - (g[a.id]||0)]).filter(x => x[1] > 0);
+      if(hueco.length){ const rp = reparto(resto, hueco.map(x => x[1]));
+        hueco.forEach(([a, h], i) => { const m = Math.min(h, rp[i]); if(m > 0){ g[a.id] = (g[a.id]||0) + m; resto -= m; } }); }
+      if(resto <= 0) break;
+      if(sig < cand.length){ todos.push(cand[sig++]); continue; }
+      if(BASE[st]) g[BASE[st]] += resto; else g[pr.id] += resto; resto = 0;
+    }
+    /* un acompañante con menos de 8 gotas no se nota: se lo pasa al principal o a la base */
+    todos.forEach(a => { if(a !== pr && g[a.id] > 0 && g[a.id] < 8){ const n = g[a.id]; delete g[a.id]; if(BASE[st]) g[BASE[st]] += n; else g[pr.id] += n; } });
   });
   return {g, prin, metas};
 }
@@ -725,13 +767,13 @@ P.armar = () => { const E = S.env[S.ce], sg = asegurarSug(E), g = E.g, tot = sum
   const fila = (a, kind) => { const s = sg.g[a.id] || 0, n = g[a.id] || 0, vv = S.v[a.id];
     return `<div class="fila ${kind==='p'?'prin':''}"><div class="n" style="background:${COL[a.st]}">${a.n}</div>
       <div class="nm"><b>${esc(a.nm.es)}${vv != null ? ` <span class="v">${VOTOS.find(x => x[0]===vv)[1]}</span>` : ''}</b>${S.lang!=='es' ? `<small>${esc(tl(a.nm))}</small>` : ''}
-      ${s ? `<button class="sg" data-a="usasug" data-v="${a.id}">${kind==='p' ? '★ ' + t('principal') : t('acomp')} · ${t('sugerido')} ${s}</button>` : ''}</div>
+      ${s ? `<button class="sg" data-a="usasug" data-v="${a.id}">${kind==='p' ? '★ ' + t('principal') : a.mol && EXTRAS.includes(a) ? t('baseL') : t('acomp')} · ${t('sugerido')} ${s}</button>` : ''}</div>
       <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="−">−</button><input inputmode="numeric" data-g="${a.id}" value="${n||''}" placeholder="0" class="${n>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="+">+</button></div></div>`; };
   const etapa = st => { const pool = TODAS.filter(a => a.st === st), pr = sg.prin[st];
     const vis = pool.filter(a => sg.g[a.id] || g[a.id]).sort((a,b) => ((b.id===pr) - (a.id===pr)) || ((sg.g[b.id]||0) - (sg.g[a.id]||0)) || a.n - b.n);
     const resto = pool.filter(a => !vis.includes(a)), meta = sg.metas[KST[st]];
-    return `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}"><span>${t(st)}</span><span class="qq" id="q_${st}">${qTxt(meta - enEtapa(g, st))}</span></div>
-      <div class="dim sm" style="margin:6px 0 2px">${t('etapaMeta', {n:meta})}</div>
+    return `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}"><span>${t(st)} · ${meta} ${t('gotas')}</span><span class="qq" id="q_${st}">${qTxt(meta - enEtapa(g, st))}</span></div>
+      <div style="height:6px"></div>
       ${vis.map(a => fila(a, a.id === pr ? 'p' : 's')).join('')}
       ${resto.length ? (S.abierto[st] ? resto.map(a => fila(a, 'o')).join('') + `<button class="mini" data-a="abrir" data-v="${st}">${t('ocultar')}</button>`
         : `<button class="mini" data-a="abrir" data-v="${st}">+ ${t('otros')}</button>`) : ''}`; };

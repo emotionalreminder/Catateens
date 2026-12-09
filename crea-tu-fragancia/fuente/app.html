@@ -14,6 +14,9 @@ details.ficha summary{padding:11px 14px;font-weight:600;cursor:pointer;list-styl
 details.ficha summary::after{content:'＋';color:var(--gold)}details.ficha[open] summary::after{content:'－'}
 details.ficha .in{padding:0 14px 12px}details.ficha .in div{display:flex;gap:8px;padding:4px 0;border-top:1px dotted var(--line)}
 details.ficha .in b{min-width:92px;font-weight:600}
+.pyr{background:#f4efe5;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:13.5px}
+.pyr div{display:flex;gap:8px;padding:3px 0}.pyr b{min-width:74px;font-weight:600;color:var(--gold)}
+.desc{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.35;font-style:italic;margin:10px 0 4px}
 .imgbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin:14px 0}
 .imgbox img{width:100%;display:block;border-radius:10px;aspect-ratio:1080/1528;background:#f1ece2}
 .mix{background:#fff;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:14px 0}
@@ -58,6 +61,8 @@ const CONFIG = {
   CLAVE: 'ER-ninas-2026',
   HOJA: 'Creá tu fragancia 09-12-2026',
   PIN: '2730',
+  WA_ER: '5491150532730',     // WhatsApp de Emotional Reminder: le mandan su receta
+  EVENTO: 'Creá tu fragancia · 09-12-2026',
   ML: 25, DENS: 0.8,          // 25 ml × 0,8 = 20 g
   PERFS: 5                    // perfumes que le gustan
 };
@@ -142,6 +147,31 @@ const AROMAS = [
   A('isoe','Base Amaderada Iso E Super','mol',3,{amaderada:1},'Madera aterciopelada que da volumen y estela.', {}, {mol:'Iso E Super'}),
   A('galaxolide','Base Musky Galaxolide','mol',3,{almizclada:1},'Almizcle limpio y redondo, de piel recién bañada.', {}, {mol:'Galaxolide'})
 ];
+/* pirámide de cada aroma (salida · corazón · fondo): lo que la gente ve al oler y con lo que se arma la pirámide final */
+const PYR = {
+  bergamota:['Bergamota, limón','Neroli, té verde','Almizcle limpio'], pera:['Pera jugosa, manzana verde','Fresia','Almizcle suave'],
+  cereza:['Cereza, almendra','Rosa','Vainilla, haba tonka'], grosellas:['Grosella negra, frambuesa','Hoja de casis, rosa','Almizcle'],
+  grass:['Césped recién cortado, hojas verdes','Gálbano, hierbas','Musgo'], bruma:['Notas marinas, sal','Algas, ozono','Ámbar gris, almizcle'],
+  especias:['Pimienta rosa, cardamomo','Canela, azafrán','Clavo de olor, maderas'],
+  peonia:['Lichi, pera','Peonía, rosa','Almizcle blanco'], rosas:['Pimienta rosa, bergamota','Rosa roja, clavo de olor','Pachulí, ámbar'],
+  jazmin:['Mandarina','Jazmín, flor de naranjo','Almizcle, maderas'], nardo:['Coco suave','Nardo, gardenia','Vainilla, almizcle'],
+  azahar:['Neroli, petitgrain','Flor de azahar','Almizcle, miel'], muguet:['Hojas verdes','Muguet, lila','Almizcle'],
+  higo:['Hoja de higuera','Leche de higo, coco','Maderas claras'],
+  aromatico:['Lavanda, pimienta rosa, notas marinas','Canela, jabón negro, cashmere','Haba tonka, ámbar, cedro, sándalo'],
+  salvia:['Manzana, jengibre, bergamota','Salvia, bayas de enebro, geranio','Maderas ambaradas, haba tonka, cedro, vetiver'],
+  sandalo:['Cardamomo','Iris suave','Sándalo cremoso, cedro, almizcle'], cedro:['Ciprés','Hojas secas','Cedro, maderas secas'], vetiver:['Pomelo','Hierbas','Vetiver, maderas ahumadas'],
+  tonka:['Almendra','Cumarina tostada','Haba tonka, oud, vainilla'],
+  pimienta:['Palo de rosa, cardamomo, pimienta','Oud, sándalo, vetiver','Haba tonka, vainilla, ámbar'],
+  ambar:['Naranja, bergamota, limón','Frutas mediterráneas','Almizcle blanco, vainilla, ámbar'],
+  cuero:['Abedul','Gamuza','Cuero, almizcle'], cueroaz:['Frambuesa, azafrán, tomillo','Incienso, jazmín','Cuero, gamuza, ámbar, maderas'],
+  tabpim:['Elemí, bergamota, pomelo','Cedro, nuez moscada, palo de rosa','Tabaco, cuero, bálsamo de Perú'],
+  tabaco:['Hoja de tabaco, especias','Vainilla, cacao, haba tonka, flor de tabaco','Frutos secos, maderas'],
+  vainilla:['Caramelo','Praliné','Vainilla cremosa, haba tonka, almizcle'],
+  chipre:['Naranja sanguina, mandarina','Miel, gardenia, azahar','Caramelo, cera de abeja, pachulí'],
+  gourmand:['Durazno, mandarina','Jazmín, fresia, magnolia','Almizcle, haba tonka, maderas'],
+  orquidea:['Mandarina','Orquídea, jazmín','Vainilla, almizcle'], musky:['Bergamota','Durazno','Cedro, almizcle'],
+  hedione:['','Jazmín luminoso',''], isoe:['','','Maderas aterciopeladas'], galaxolide:['','','Almizcle blanco']};
+AROMAS.forEach(a => { a.pyr = PYR[a.id]; if(a.tec && a.tec.Salida){ delete a.tec.Salida; delete a.tec.Corazón; delete a.tec.Fondo; } });
 const NOTAS = AROMAS.filter(a => a.st !== 'mol');           // las que se huelen, en este orden
 const MOLS = AROMAS.filter(a => a.st === 'mol');
 const X = {}; AROMAS.forEach((a, i) => { a.k = i + 1; X[a.id] = a; });
@@ -159,13 +189,13 @@ const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'
 
 /* ======================= PERSONALIDADES ======================= */
 const PERS = [
-  {id:'floral',   n:'Romanticismo', d:'Floral: sensible, soñadora y delicada.',          fam:{floral:1}},
-  {id:'fresca',   n:'Libertad',     d:'Fresca: espontánea, luminosa y auténtica.',        fam:{citrica:1, verde:1, aromatica:.8}},
-  {id:'frutal',   n:'Alegría',      d:'Frutal: divertida, social y chispeante.',          fam:{frutal:1}},
-  {id:'gourmand', n:'Calidez',      d:'Gourmand: cariñosa, dulce y envolvente.',          fam:{gourmand:1}},
-  {id:'amaderada',n:'Elegancia',    d:'Amaderada: segura, serena y con presencia.',       fam:{amaderada:1}},
-  {id:'intensa',  n:'Magnetismo',   d:'Especiada y oriental: intensa, misteriosa, apasionada.', fam:{especiada:1, oriental:1, cuero:1, ambar:.8}},
-  {id:'pura',     n:'Pureza',       d:'Almizclada: limpia, suave y cercana.',             fam:{almizclada:1}}
+  {id:'floral',   n:'Floral', d:'Sensible, soñadora y delicada.',          fam:{floral:1}},
+  {id:'fresca',   n:'Fresca',     d:'Cítrica, verde y aromática: espontánea, luminosa y auténtica.',        fam:{citrica:1, verde:1, aromatica:.8}},
+  {id:'frutal',   n:'Frutal',      d:'Divertida, social y chispeante.',          fam:{frutal:1}},
+  {id:'gourmand', n:'Gourmand',      d:'Dulce, cariñosa y envolvente.',          fam:{gourmand:1}},
+  {id:'amaderada',n:'Amaderada',    d:'Segura, serena y con presencia.',       fam:{amaderada:1}},
+  {id:'intensa',  n:'Oriental',   d:'Especiada, ambarada y con cuero: intensa, misteriosa, apasionada.', fam:{especiada:1, oriental:1, cuero:1, ambar:.8}},
+  {id:'pura',     n:'Almizclada',       d:'Limpia, suave y cercana.',             fam:{almizclada:1}}
 ];
 /* vector de familias -> % de cada personalidad */
 function personalidad(V){
@@ -316,12 +346,12 @@ function textoFormula(g){
 function registro(){
   const cols = [['ID', S.id], ['Fecha', new Date(S.t0||Date.now()).toLocaleString('es-AR')], ['Nombre', S.name], ['WhatsApp', S.wa],
     ['Perfumes que le gustan', S.perfs.join(', ')]];
-  const U = perfilPerfumes(); cols.push(['Personalidad por sus perfumes', U ? personalidad(U).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
+  const U = perfilPerfumes(); cols.push(['Familias por sus perfumes', U ? personalidad(U).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
   cols.push(['Aromas votados', `${NOTAS.filter(a => S.v[a.id] != null).length}/${NOTAS.length}`]);
   cols.push(['Le encantan', NOTAS.filter(a => S.v[a.id] === 3).map(a => a.n).join(', ')]);
   cols.push(['Le gustan', NOTAS.filter(a => S.v[a.id] === 2).map(a => a.n).join(', ')]);
   cols.push(['No le gustan', NOTAS.filter(a => S.v[a.id] === 0).map(a => a.n).join(', ')]);
-  cols.push(['Personalidad por sus votos', perfilVotos() ? personalidad(perfilPersona()).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
+  cols.push(['Familias por sus votos', perfilVotos() ? personalidad(perfilPersona()).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
   cols.push(['Emociones', NOTAS.filter(a => emosDe(a.id).length).map(a => `${a.n}: ${emosDe(a.id).join(', ')}`).join(' | ')]);
   cols.push(['Recuerdos', NOTAS.filter(a => S.mem[a.id]).map(a => `${a.n}: ${S.mem[a.id]}`).join(' | ')]);
   NOTAS.forEach(a => { const nn = String(a.n_).padStart(2,'0') + ' ' + a.n;
@@ -332,8 +362,11 @@ function registro(){
   cols.push(['Fórmula (g)', textoFormula(S.g)]);
   cols.push(['Etapas (%)', suma(S.g) ? ORDEN.map(st => `${ETQ[st]} ${fp(enGrupo(S.g, st))}`).join(' · ') : '']);
   cols.push(['Ajuste de etapas', S.mix ? ORDEN.map(st => `${ETQ[st]} ${Math.round(S.mix[st]*100)}%`).join(' · ') : 'sugerido']);
+  cols.push(['Pirámide', piramide(S.g, 6).map((l, i) => `${['Salida','Corazón','Fondo'][i]}: ${l.join(', ')}`).join(' | ')]);
+  cols.push(['Descripción', suma(S.g) ? descripcion(S.g) : '']);
+  cols.push(['Mandó WhatsApp', S.waEnviado ? 'Sí' : '']);
   cols.push(['Fórmula (%)', AROMAS.filter(a => S.g[a.id] > 0).map(a => `${a.n} ${fp(S.g[a.id])}`).join(', ')]);
-  cols.push(['Personalidad del perfume', suma(S.g) ? personalidad(perfilFormula(S.g)).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
+  cols.push(['Familias del perfume', suma(S.g) ? personalidad(perfilFormula(S.g)).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
   cols.push(['Fórmula sugerida (g)', S.sug ? textoFormula(S.sug.g) : '']);
   cols.push(['Se parece a', suma(S.g) ? parecidos(perfilFormula(S.g), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
   return {clave:CONFIG.CLAVE, hoja:CONFIG.HOJA, id:S.id, t:Date.now(), columnas:cols};
@@ -361,12 +394,25 @@ setInterval(() => { if(Object.keys(LS.get(COLA, {})).length) vaciarCola(); }, 30
 const IMG = id => IMGS[id] || '';
 const barra = (titulo, atras) => `<div class="top">${atras ? `<button class="bk" data-a="${atras}" aria-label="Volver">←</button>` : ''}<div class="tt">${esc(titulo)}</div></div>`;
 function render(){ $('#app').innerHTML = (P[S.scr] || P.hola)(); window.scrollTo(0, 0); if(S.scr === 'armar') actualizar();
-  if(S.scr === 'final') dibujar().then(c => { const im = $('#pimg'); if(im && S.scr === 'final') im.src = c.toDataURL('image/png'); }); }
+  if(S.scr === 'final'){ blobFinal = null; dibujar().then(c => { const im = $('#pimg'); if(im && S.scr === 'final') im.src = c.toDataURL('image/png'); c.toBlob(b => { blobFinal = b; }, 'image/png'); }); } }
+let blobFinal = null;
+function blobYa(){ /* sin esperas, para no perder el permiso del toque en iPhone */
+  if(blobFinal) return blobFinal; const im = $('#pimg'); if(!im || !im.src.startsWith('data:')) return null;
+  const bin = atob(im.src.split(',')[1]), a = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:'image/png'}); }
+function textoWA(){ const g = S.g, pp = piramide(g, 5);
+  const enc = NOTAS.filter(a => S.v[a.id] === 3);
+  return ['✨ *Mi perfume · Emotional Reminder*', '', `Evento: ${CONFIG.EVENTO}`, `Nombre: ${S.name}`, `Perfume: ${S.pname || 'Mi perfume'}`, '',
+    `Familias: ${personalidad(perfilFormula(g)).filter(x => x.pc >= 8).slice(0, 3).map(x => `${x.p.n} ${x.pc}%`).join(' · ')}`,
+    descripcion(g), '', `Salida: ${pp[0].join(', ')}`, `Corazón: ${pp[1].join(', ')}`, `Fondo: ${pp[2].join(', ')}`, '',
+    `*Receta · ${CONFIG.ML} ml · ${fg(TOTAL)} g*`,
+    ...ORDEN.flatMap(st => AROMAS.filter(a => grupoDe(a) === st && g[a.id] > 0).map(a => `${a.n}: ${fg(g[a.id])} g (${fp(g[a.id])})`)),
+    `Total: ${fg(suma(g))} g`, '',
+    enc.length ? `Me encantaron: ${enc.map(a => a.n + (S.mem[a.id] ? ` («${S.mem[a.id]}»)` : '')).join(', ')}` : '', '#CreáTuFragancia'].filter((x, i, l) => x !== '' || l[i-1] !== '').join('\n'); }
 /* ---------- imagen final: aromas apilados (salida arriba, fondo abajo), más grandes cuanto más gramos llevan ---------- */
-const BGS = {Romanticismo:{bg:'#F4C3D0', ink:'#3A1F2A', acc:'#8E2C4E', dim:'#6E4655'}, Alegría:{bg:'#F4A768', ink:'#3A1E0A', acc:'#7A2F00', dim:'#5E3A1E'},
-  Libertad:{bg:'#CFE0D6', ink:'#1F3A2E', acc:'#2F6B4F', dim:'#4F6B5E'}, Calidez:{bg:'#EAD7BE', ink:'#3B2614', acc:'#8A5A2B', dim:'#6B5038'},
-  Pureza:{bg:'#F2EEE6', ink:'#2F4A3F', acc:'#A8875A', dim:'#6B6458'}, Elegancia:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'},
-  Magnetismo:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'}};
+const BGS = {Floral:{bg:'#F4C3D0', ink:'#3A1F2A', acc:'#8E2C4E', dim:'#6E4655'}, Frutal:{bg:'#F4A768', ink:'#3A1E0A', acc:'#7A2F00', dim:'#5E3A1E'},
+  Fresca:{bg:'#CFE0D6', ink:'#1F3A2E', acc:'#2F6B4F', dim:'#4F6B5E'}, Gourmand:{bg:'#EAD7BE', ink:'#3B2614', acc:'#8A5A2B', dim:'#6B5038'},
+  Almizclada:{bg:'#F2EEE6', ink:'#2F4A3F', acc:'#A8875A', dim:'#6B6458'}, Amaderada:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'},
+  Oriental:{bg:'#0E0C0B', ink:'#F4EBDD', acc:'#C9A45C', dim:'#B9A98F'}};
 const imgCache = {};
 const cargarImg = id => imgCache[id] || (imgCache[id] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = IMG(id); }));
 const ESP = String.fromCharCode(8202), VAIVEN = [0, -0.30, 0.28, -0.14, 0.18, -0.32, 0.26, -0.12];
@@ -374,8 +420,26 @@ const SERIF = '"Cormorant Garamond", Georgia, serif', SANS = 'Montserrat, sans-s
 const IMGN = {sandalo:'Sándalo', orquidea:'Orquídeas', chipre:'Chipre floral', gourmand:'Gourmand', musky:'Musky'};
 const etapaImg = a => a.st === 'base' ? 'fon' : a.st;
 const ordenEtapa = (g, st) => NOTAS.filter(a => g[a.id] > 0 && etapaImg(a) === st).sort((a,b) => g[b.id] - g[a.id]);
+/* pirámide final: las notas de salida, corazón y fondo de cada aroma, pesadas por los gramos que lleva;
+   las que se repiten se suman. Así se ve cómo queda el perfume en cada etapa. */
+/* cuánto pesa cada línea de la pirámide de un aroma según su etapa: una nota de salida es sobre todo salida, etc. */
+const PERF = ['aromatico','salvia','pimienta','ambar','cueroaz','tabpim','tabaco'];   /* son perfumes completos */
+const FET = {sal:[1,.35,.2], cor:[.4,1,.4], fon:[.25,.5,1], base:[.6,.8,1], mol:[1,1,1], perf:[.8,.9,1]};
+const CANON = ['almizcle','maderas','vainilla','jazmin','rosa','cedro','sandalo','ambar','cuero','haba','notas'];
+const canon = t => { const k = nz(t).replace(/s$/, ''), w = k.split(' ')[0]; return CANON.includes(w.replace(/s$/, '')) || CANON.includes(w) ? (w === 'notas' ? k : w.replace(/s$/, '')) : k; };
+function piramide(g, max){
+  const o = [{}, {}, {}];
+  AROMAS.filter(a => g[a.id] > 0 && a.pyr).forEach(a => { const fe = FET[PERF.includes(a.id) ? 'perf' : a.st]; a.pyr.forEach((lin, i) => {
+    const ts = lin.split(/,\s*/).filter(Boolean); ts.forEach((t, j) => { const k = canon(t);
+      const e = o[i][k] || (o[i][k] = {t: t.charAt(0).toUpperCase() + t.slice(1), w: 0}); e.w += g[a.id] * fe[i] * (1 - .12*j) / Math.sqrt(ts.length); }); }); });
+  const vistos = new Set();
+  return o.map(m => Object.entries(m).sort((a,b) => b[1].w - a[1].w).filter(([k]) => !vistos.has(k) && vistos.add(k)).slice(0, max || 6).map(([,e]) => e.t));
+}
+const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length-1] : (l[0] || '');
+function descripcion(g){ const [sa, co, fo] = piramide(g, 3).map(l => l.map(t => t.toLowerCase())), f = personalidad(perfilFormula(g)).filter(x => x.pc >= 15).slice(0, 2).map(x => x.p.n.toLowerCase());
+  return `De familia ${lista(f)}: abre con ${lista(sa)}, florece en ${lista(co)} y se queda en la piel con ${lista(fo)}.`; }
 async function dibujar(){
-  const g = S.g, W = 1080, H = 1528, top = personalidad(perfilFormula(g))[0].p.n, T = BGS[top] || BGS.Pureza, oscuro = T.bg === '#0E0C0B';
+  const g = S.g, W = 1080, H = 1528, top = personalidad(perfilFormula(g))[0].p.n, T = BGS[top] || BGS.Almizclada, oscuro = T.bg === '#0E0C0B';
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   try{ await Promise.all(['600 96px "Cormorant Garamond"', 'italic 500 42px "Cormorant Garamond"', '500 34px "Cormorant Garamond"', '600 24px Montserrat'].map(f => document.fonts.load(f, 'Aa'))); }catch(e){}
   const ns = ['sal','cor','fon'].flatMap(st => ordenEtapa(g, st).slice(0, 3).map(a => ({id:a.id, ml:g[a.id]})));
@@ -384,13 +448,15 @@ async function dibujar(){
   const gr = c.createRadialGradient(W/2, 760, 80, W/2, 760, 950); gr.addColorStop(0, oscuro ? 'rgba(201,164,92,.10)' : 'rgba(255,255,255,.38)'); gr.addColorStop(1, oscuro ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = T.ink; let fs = 92; const tit = S.pname || 'Mi perfume'; c.font = `600 ${fs}px ${SERIF}`;
   while(c.measureText(tit).width > W-120 && fs > 50){ fs -= 4; c.font = `600 ${fs}px ${SERIF}`; }
-  c.fillText(tit, W/2, 138); c.fillStyle = T.dim; c.font = `italic 500 36px ${SERIF}`; c.fillText(`creado por ${S.name || ''} · ${top.toLowerCase()}`, W/2, 196);
+  c.fillText(tit, W/2, 138); c.fillStyle = T.dim; c.font = `italic 500 36px ${SERIF}`; c.fillText(`creado por ${S.name || ''}`, W/2, 196);
   c.strokeStyle = T.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2-60, 226); c.lineTo(W/2+60, 226); c.stroke();
-  const Y0 = 256, pie = 50, M = 56, TIT = {sal:'Salida', cor:'Corazón', fon:'Fondo'};
-  const pr = {}; ['sal','cor','fon'].forEach(st => pr[st] = ordenEtapa(g, st).slice(0, 6).map(a => IMGN[a.id] || a.n));
+  const Y0 = 296, pie = 50, M = 56, TIT = {sal:'Salida', cor:'Corazón', fon:'Fondo'};
+  const pp = piramide(g, 5), pr = {sal: pp[0], cor: pp[1], fon: pp[2]};
+  const fams = personalidad(perfilFormula(g)).filter(x => x.pc >= 8).slice(0, 3);
+  c.fillStyle = T.acc; c.font = `600 21px ${SANS}`; c.fillText(fams.map(x => `${x.p.n.toUpperCase()} ${x.pc}%`).join('   ·   ').split('').join(ESP), W/2, 270);
   const es = ['sal','cor','fon'].filter(e => pr[e].length), cw = (W - 2*M) / Math.max(1, es.length);
   const bloque = (e, tam) => { c.font = `500 ${tam}px ${SERIF}`; const lh = tam*1.15; return {tam, lh, alto: 46 + pr[e].length*lh, ancho: Math.max(...pr[e].map(x => c.measureText(x).width), 1)}; };
-  let tam = 32, ms; do { ms = es.map(e => bloque(e, tam)); tam--; } while(ms.some(m => m.ancho > cw-24) && tam > 18);
+  let tam = 30, ms; do { ms = es.map(e => bloque(e, tam)); tam--; } while(ms.some(m => m.ancho > cw-24) && tam > 18);
   const alto = Math.max(0, ...ms.map(m => m.alto)), yT = H - pie - alto;
   if(ns.length){ const UTIL = yT - 30 - Y0, SOL = .5, mx = Math.max(...ns.map(x => x.ml));
     const med = k => ns.map((n,i) => { const im = ims[i], iw = im ? im.width : 1, ih = im ? im.height : 1; const a = k*(170 + 300*Math.sqrt(n.ml/mx)), e = Math.min(a/ih, Math.min(600, a*1.9)/iw); return {im, w:iw*e, h:ih*e}; });
@@ -408,15 +474,15 @@ const P = {};
 const chipsPerfs = () => S.perfs.map((p,i) => `<span class="chip x on">${esc(p)}<button data-a="quitarperf" data-v="${i}" aria-label="Quitar">✕</button></span>`).join('');
 P.hola = () => `<div class="hero"><div class="mk">Emotional Reminder</div><h1>Creá tu fragancia</h1><p>Una fragancia, una historia. La tuya.</p></div>
   <div class="pad">
-  <p>Vas a oler los aromas uno por uno y contarnos cuánto te gusta cada uno. Con eso armamos tu perfume de ${CONFIG.ML} ml y vas viendo cómo cambia su personalidad.</p>
+  <p>Vas a oler los aromas uno por uno y contarnos cuánto te gusta cada uno. Con eso armamos tu perfume de ${CONFIG.ML} ml y vas viendo qué familias aromáticas te representan.</p>
   <div class="fld"><label>Tu nombre *</label><input id="nm" value="${esc(S.name)}" placeholder="Nombre" autocomplete="given-name"></div>
   <div class="fld"><label>Tu WhatsApp</label><input id="wa" value="${esc(S.wa)}" placeholder="11 2345 6789" inputmode="tel" autocomplete="tel"></div>
   <div class="fld"><label>${CONFIG.PERFS} perfumes que te gustan</label><input id="pf" placeholder="Escribí y elegí de la lista" autocomplete="off"><div id="sug"></div>
     <div class="chips" id="perfs" style="margin-top:10px">${chipsPerfs()}</div><div class="cnt" id="pcnt">${S.perfs.length}/${CONFIG.PERFS}</div></div>
   </div><div class="nav"><div class="in"><button class="btn" data-a="empezar">Empezar →</button></div></div>`;
 P.previa = () => { const U = perfilPerfumes();
-  return `${barra('Tu personalidad', 'hola')}<div class="pad">
-  <div class="eb">${esc(S.name)}</div><h1>Tu personalidad olfativa</h1>
+  return `${barra('Tus familias', 'hola')}<div class="pad">
+  <div class="eb">${esc(S.name)}</div><h1>Las familias que te representan</h1>
   ${U ? `<p>Según los perfumes que te gustan:</p>${tarjetaPers(U, 'Por tus perfumes')}
      <p class="sm dim">Ahora vas a oler. Lo que te encante va a ser el corazón de tu perfume.</p>`
      : `<p>No reconocimos tus perfumes, no pasa nada: lo vamos a descubrir oliendo.</p>`}
@@ -432,15 +498,16 @@ P.aroma = () => {
     <div class="foto"><div class="num" style="background:${COL[a.st]}">${a.n_}</div>${a.f >= 8 ? `<div class="pot">⚡ ${POT(a.f)}</div>` : ''}<img src="${IMG(a.id)}" alt=""></div>
     <div class="eb" style="margin-top:16px;color:${COL[a.st]}">${STL[a.st]}</div>
     <h1>${esc(a.n)}</h1><p>${esc(a.d)}</p>
+    ${a.pyr ? `<div class="pyr">${['Salida','Corazón','Fondo'].map((k,i) => `<div><b>${k}</b><span>${esc(a.pyr[i])}</span></div>`).join('')}</div>` : ''}
     <details class="ficha"><summary>Ficha técnica</summary><div class="in">${Object.entries(tec).map(([k,x]) => `<div><b>${esc(k)}</b><span>${esc(x)}</span></div>`).join('')}</div></details>
     <div class="q">¿Cuánto te gusta?</div>
     <div class="votos">${VOTOS.map(([n,ic,tx]) => `<button class="voto ${v === n ? 'on' : ''}" data-a="votar" data-v="${n}"><span class="ic">${ic}</span>${tx}</button>`).join('')}</div>
-    <div class="q">¿Qué emoción te hace sentir? <span class="dim sm">(hasta 3)</span></div>
+    <div class="q">${esc(a.n)}: ¿qué emoción te transmite? <span class="dim sm">(hasta 3)</span></div>
     <div class="chips emos">${EMOS.map(([k,t]) => `<button class="chip ${(S.emo[a.id]||[]).includes(k) ? 'on' : ''}" data-a="emo" data-v="${k}">${t}</button>`).join('')}</div>
     <div class="fld" style="margin-top:10px"><input id="eo" data-id="${a.id}" placeholder="Otra emoción (escribila)" value="${esc(S.eo[a.id]||'')}"></div>
-    <div class="q">¿A qué te recuerda?</div>
+    <div class="q">¿A qué te hace acordar?</div>
     <div class="fld"><textarea id="mem" data-id="${a.id}" placeholder="Un lugar, una persona, un momento…">${esc(S.mem[a.id]||'')}</textarea></div>
-    ${perfilVotos() ? tarjetaPers(perfilPersona(), 'Tu personalidad hasta ahora') : ''}
+    ${perfilVotos() ? tarjetaPers(perfilPersona(), 'Tus familias hasta ahora') : ''}
     ${mini()}
   </div>
   <div class="nav"><div class="in">${S.i ? `<button class="btn ghost" data-a="prev" aria-label="Anterior">←</button>` : ''}
@@ -452,7 +519,7 @@ function mini(){ if(!Object.keys(S.v).length) return ''; const sg = asegurarSug(
 P.res = () => { const fav = NOTAS.filter(a => S.v[a.id] === 3), gus = NOTAS.filter(a => S.v[a.id] === 2), V = perfilPersona();
   return `${barra('Tu resultado', 'ultimo')}<div class="pad">
   <div class="eb">${esc(S.name)}</div><h1>Tu resultado</h1>
-  ${tarjetaPers(V, 'Tu personalidad olfativa')}
+  ${tarjetaPers(V, 'Las familias que te representan')}
   <h2>Te encantan</h2>${fav.length ? `<div class="fav">${fav.map(a => `<div><img src="${IMG(a.id)}" alt=""><br>${esc(a.n)}</div>`).join('')}</div>` : '<p class="dim">Ninguno todavía.</p>'}
   <h2>Te gustan</h2>${gus.length ? `<div class="chips">${gus.map(a => `<span class="chip">${esc(a.n)}</span>`).join('')}</div>` : '<p class="dim">Ninguno.</p>'}
   <h2>Perfumes que te pueden gustar</h2><div class="card">${parecidos(V, 5).map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>
@@ -478,7 +545,7 @@ P.armar = () => { const sg = asegurarSug(), g = S.g;
       ${resto.length ? (S.abierto[st] ? resto.map(fila).join('') + `<button class="mini" data-a="abrir" data-v="${st}">Ocultar</button>`
         : `<button class="mini" data-a="abrir" data-v="${st}">+ Agregar otro aroma de esta etapa</button>`) : ''}`; };
   return `${barra(S.pname || 'Mi perfume', 'res')}<div class="pad">
-  <div id="pwrap">${tarjetaPers(perfilFormula(suma(g) ? g : sg.g), suma(g) ? 'La personalidad de tu perfume' : 'Así quedaría con lo sugerido', true)}</div>
+  <div id="pwrap">${tarjetaPers(perfilFormula(suma(g) ? g : sg.g), suma(g) ? 'Las familias de tu perfume' : 'Así quedaría con lo sugerido', true)}</div>
   <div class="fld"><label>¿Cómo se va a llamar tu perfume?</label><input id="pn" value="${esc(S.pname)}" placeholder="Nombre de tu perfume" autocomplete="off"></div>
   <p class="sm">Tu frasco es de <b>${CONFIG.ML} ml = ${fg(TOTAL)} g</b>. Pesá cada aroma en la balanza (de a 0,01 g). Cada etapa dice cuántos gramos lleva; arriba de todo, el aroma principal.</p>
   <button class="btn gold" data-a="todasug">✦ Poner todo lo sugerido</button>
@@ -489,7 +556,7 @@ P.armar = () => { const sg = asegurarSug(), g = S.g;
   <div class="card"><div class="q" style="margin-top:0">Consejos</div><ul class="tips" style="margin:0;padding-left:18px">
     <li>Pesá en este orden: bases, fondo, corazón y salida.</li>
     <li>Jazmín, nardo, muguet y cereza son muy potentes: con poquito alcanza.</li>
-    <li>Si sumás algo, mirá arriba cómo cambia la personalidad de tu perfume.</li></ul></div>
+    <li>Si sumás algo, mirá arriba cómo cambian las familias de tu perfume.</li></ul></div>
   </div>
   <div class="nav"><div class="in"><div style="flex:1;min-width:0"><div class="tot" id="tot"></div><div class="dim sm">${CONFIG.ML} ml · ${fg(TOTAL)} g</div></div>
     <button class="btn" style="flex:0 0 auto;width:auto;padding:14px 18px" data-a="final">Listo →</button></div></div>`; };
@@ -511,7 +578,7 @@ function actualizar(){
   ['base','fon','cor','sal'].forEach(st => { const meta = AROMAS.filter(a => grupoDe(a) === st).reduce((s,a) => s + (sg.g[a.id]||0), 0);
     const q = $('#q_' + st); if(q) q.textContent = tot ? qTxt(r2(meta - enGrupo(g, st))) : '';
     const d = $('#pir_' + st), e = enGrupo(tot ? g : sg.g, st); if(d){ d.style.flex = String(e || .001); d.textContent = e ? ST[st] + ' ' + Math.round(e*100/(tot || TOTAL)) + '%' : ''; } });
-  const w = $('#pwrap'); if(w){ const h = tarjetaPers(perfilFormula(tot ? g : sg.g), tot ? 'La personalidad de tu perfume' : 'Así quedaría con lo sugerido', true);
+  const w = $('#pwrap'); if(w){ const h = tarjetaPers(perfilFormula(tot ? g : sg.g), tot ? 'Las familias de tu perfume' : 'Así quedaría con lo sugerido', true);
     const top = personalidad(perfilFormula(tot ? g : sg.g))[0].p.n;
     w.innerHTML = h; if(persPrev && persPrev !== top){ const p = $('#pers'); if(p) p.classList.add('cambio'); } persPrev = top; }
 }
@@ -525,9 +592,12 @@ P.final = () => { const g = S.g, tot = suma(g);
   return `${barra('Tu receta', 'armarir')}<div class="pad">
   <div class="eb">${esc(S.name)}</div><h1>${esc(S.pname || 'Mi perfume')}</h1>
   <div class="imgbox"><img id="pimg" alt="${esc(S.pname)}"></div>
-  <button class="btn" data-a="imagen">⬇ Guardar la imagen de mi perfume</button>
-  <p class="dim sm" style="text-align:center;margin:8px 0 14px">En iPhone también podés mantener apretada la imagen y tocar «Guardar en Fotos».</p>
-  ${tarjetaPers(perfilFormula(g), 'La personalidad de tu perfume')}
+  <button class="btn" style="background:#25D366;border-color:#25D366" data-a="wa">Guardar imagen y mandar por WhatsApp</button>
+  <p class="dim sm" style="text-align:center;margin:8px 0 4px">Primero se guarda la imagen (en iPhone tocá «Guardar imagen») y después se abre WhatsApp con tu receta: solo tocá enviar.</p>
+  <button class="mini" data-a="imagen">Solo guardar la imagen</button>
+  ${tarjetaPers(perfilFormula(g), 'Las familias de tu perfume')}
+  <p class="desc">${esc(descripcion(g))}</p>
+  <div class="pyr">${piramide(g, 6).map((l, i) => `<div><b>${['Salida','Corazón','Fondo'][i]}</b><span>${esc(l.join(', '))}</span></div>`).join('')}</div>
   <div class="card lista"><div class="q" style="margin-top:0">Tu receta · ${CONFIG.ML} ml · pesá en este orden</div>
   ${ORDEN.map(st => { const it = AROMAS.filter(a => grupoDe(a) === st && g[a.id] > 0); return it.length ? `<div class="gr" style="color:${COL[st]}">${STL[st]}</div>` + it.map(a => `<div class="ln"><span>${esc(a.n)}</span><b>${fg(g[a.id])} g <small class="dim">· ${fp(g[a.id])}</small></b></div>`).join('') : ''; }).join('')}
   <div class="ln"><span><b>Total</b></span><b>${fg(tot)} g</b></div></div>
@@ -563,6 +633,13 @@ const ACC = {
     otros.forEach(k => m[k] = Math.max(.03, m[k] - real * m[k] / so)); m[st] = nv;
     const t = ORDEN.reduce((a,k) => a + m[k], 0); ORDEN.forEach(k => m[k] /= t); cambiarMix(m); },
   mixreset: () => cambiarMix(null),
+  wa: async () => { guardarCampos(); const url = `https://wa.me/${CONFIG.WA_ER}?text=${encodeURIComponent(textoWA())}`;
+    const blob = blobYa(), nom = (S.pname || 'mi_perfume').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '_') + '.png';
+    S.waEnviado = true; save(); enviar();
+    if(blob){ let compartida = false; const file = new File([blob], nom, {type:'image/png'});
+      try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title: S.pname || 'Mi perfume'}); compartida = true; } }catch(e){}
+      if(!compartida){ try{ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }catch(e){} } }
+    aviso('Imagen guardada · ahora tocá enviar en WhatsApp'); setTimeout(() => { location.href = url; }, 700); },
   imagen: async () => { const c = await dibujar(); const nombre = (S.pname || 'mi_perfume').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '_') + '.png';
     c.toBlob(b => { if(!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png'); },
   votar: v => { guardarCampos(); const a = NOTAS[S.i]; S.v[a.id] = +v; save(); render();

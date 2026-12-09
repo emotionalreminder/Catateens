@@ -14,12 +14,12 @@ lin = [l for l in open(os.path.join(R, 'index.html'), encoding='utf-8').read().s
 NENAS = json.loads(lin[len('const IMGS ='):].strip().rstrip(';'))
 N = lambda k: ('nenas', k)
 M = {'bergamota':N('bergamota'), 'pera':N('pera'), 'cereza':N('cereza'), 'grosellas':N('grosellas'), 'grass':(STORE,'grass'),
-     'bruma':N('bruma'), 'especias':(STORE,'especias'), 'pimienta':(ALIX,'especias'),
+     'bruma':N('bruma'), 'especias':(STORE,'especias'),
      'peonia':N('peonia'), 'rosas':N('rosas'), 'jazmin':N('jazmin'), 'nardo':N('nardo'), 'azahar':N('azahar'), 'muguet':(PROPIAS,'muguet'),
      'higo':N('higo'), 'aromatico':(STORE,'aromatico_az'), 'salvia':(ALIX,'salvia'),
      'sandalo':(STORE,'sandalo_kit'), 'cedro':N('cedro'), 'vetiver':N('vetiver'), 'tonka':N('tonka'), 'ambar':N('ambar'), 'cuero':N('cuero'),
-     'cueroaz':N('oriental'), 'tabpim':(PB,'e_tabaco_pimienta'), 'tabaco':N('tabaco'), 'vainilla':(PB,'e_vainilla_praline'), 'vcrema':(STORE,'vainilla_kit'),
-     'chipre':(CARO,'caro_gourmand'), 'gourmand':(CARO,'x_gourmand_caro'), 'orquidea':N('violeta'), 'gourorq':(PB,'p_violeta'),
+     'cueroaz':N('oriental'), 'pimienta':(ALIX,'especias'), 'tabpim':(PB,'e_tabaco_pimienta'), 'tabaco':N('tabaco'), 'vainilla':(STORE,'vainilla_kit'),
+     'chipre':(CARO,'caro_gourmand'), 'gourmand':(CARO,'x_gourmand_caro'), 'orquidea':N('violeta'), 'musky':(PB,'x_musky'),
      'hedione':(PB,'e_hedione'), 'isoe':(PB,'e_iso_e_super'), 'galaxolide':(PB,'e_galaxolide')}
 
 def abrir(k, v):

@@ -147,6 +147,11 @@ details.ficha summary{padding:11px 14px;font-weight:600;cursor:pointer;list-styl
 details.ficha summary::after{content:'＋';color:var(--gold)}details.ficha[open] summary::after{content:'－'}
 details.ficha .in{padding:0 14px 12px}details.ficha .in div{display:flex;gap:8px;padding:4px 0;border-top:1px dotted var(--line)}
 details.ficha .in b{min-width:92px;font-weight:600}
+.emos .chip{font-size:13.5px;padding:8px 12px}
+.emoi{font-size:12.5px;color:var(--gold);margin-top:2px;font-weight:400}
+.pc{display:block;text-align:center;font-size:11.5px;color:var(--gold);margin-top:3px;font-weight:600}
+.mf .ln small{color:var(--gold);margin-left:6px}
+.ctr{flex-wrap:wrap}
 .pers{background:var(--green);color:#F2EEE6;border-radius:16px;padding:14px 16px;margin:12px 0}
 .pers .k{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#D9C29A}
 .pers h3{margin:4px 0 2px;font-weight:500;font-size:22px}.pers p{color:#cfd8d2;font-size:13.5px;margin:0 0 8px}
@@ -272,6 +277,11 @@ const ST = {sal:'Salida', cor:'Corazón', fon:'Fondo', base:'Bases', mol:'Bases'
 const STL = {sal:'Notas de salida', cor:'Notas de corazón', fon:'Notas de fondo', base:'Bases del perfume'};
 const COL = {sal:'var(--sal)', cor:'var(--cor)', fon:'var(--fon)', base:'var(--base)', mol:'var(--base)'};
 const POT = f => f >= 9 ? 'Muy potente' : f >= 8 ? 'Potente' : f >= 6 ? 'Media' : 'Suave';
+const EMOS = [['alegria','Alegría','frutal'],['calma','Calma','almizclada'],['frescura','Frescura','citrica'],['energia','Energía','verde'],['ternura','Ternura','floral'],['romance','Romance','floral'],['sensualidad','Sensualidad','oriental'],['misterio','Misterio','especiada'],['nostalgia','Nostalgia','gourmand'],['confort','Confort','gourmand'],['elegancia','Elegancia','amaderada'],['seguridad','Seguridad','amaderada'],['libertad','Libertad','aromatica'],['poder','Poder','cuero']];
+const EMN = Object.fromEntries(EMOS.map(e => [e[0], e[1]]));
+const emosDe = id => [...(S.emo[id]||[]).map(k => EMN[k]), ...(S.eo[id] ? [S.eo[id]] : [])];
+const pct = n => Math.round(n * 1000 / TOTAL) / 10;
+const fp = n => String(pct(n)).replace('.', ',') + '%';
 const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'],[0,'✕','No me gusta']];
 
 /* ======================= PERSONALIDADES ======================= */
@@ -304,8 +314,8 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nz = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const KEY = 'er_creatu_v1', COLA = 'er_creatu_cola';
-const nuevo = () => ({scr:'hola', id:'', t0:0, name:'', wa:'', perfs:[], i:0, v:{}, pname:'', g:{}, sug:null, sugK:'', abierto:{}});
-let S = Object.assign(nuevo(), LS.get(KEY, {}));
+const nuevo = () => ({scr:'hola', id:'', t0:0, name:'', wa:'', perfs:[], i:0, v:{}, pname:'', g:{}, sug:null, sugK:'', abierto:{}, emo:{}, eo:{}, mem:{}});
+let S = Object.assign(nuevo(), LS.get(KEY, {})); ['emo','eo','mem'].forEach(k => { if(!S[k]) S[k] = {}; });
 const save = () => LS.set(KEY, S);
 function aviso(txt){ const d = document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 const fg = n => (Math.round((+n||0)*100)/100).toFixed(2).replace('.', ',');     // 1,25
@@ -325,7 +335,8 @@ function perfilPerfumes(){
 const VAL = {3:1, 2:.6, 1:.15, 0:-.4};
 function perfilVotos(){
   const P = FK.map(() => 0); let n = 0;
-  NOTAS.forEach(a => { const v = S.v[a.id]; if(v == null) return; n++; FK.forEach((k,i) => P[i] += VAL[v]*(a.fm[k]||0)); });
+  NOTAS.forEach(a => { const v = S.v[a.id]; if(v == null) return; n++; const ex = v > 0 ? 1 + .25 * emosDe(a.id).length : 1; FK.forEach((k,i) => P[i] += VAL[v]*ex*(a.fm[k]||0)); });
+  Object.values(S.emo).forEach(l => (l||[]).forEach(k => { const e = EMOS.find(x => x[0] === k); if(e) P[FK.indexOf(e[2])] += .25; }));
   return n ? norm(P) : null;
 }
 function perfilPersona(){ const V = perfilVotos(), U = perfilPerfumes();
@@ -377,8 +388,9 @@ function sugerir(){
   /* salida, corazón y fondo */
   for(const st of ['sal','cor','fon']){
     const meta = metas[st], pool = NOTAS.filter(a => a.st === st);
-    const enc = pool.filter(a => voto(a.id) === 3).sort((a,b) => a.f - b.f);
-    let gus = pool.filter(a => voto(a.id) === 2).sort((a,b) => a.f - b.f);
+    const ne = a => emosDe(a.id).length + (S.mem[a.id] ? 1 : 0);
+    const enc = pool.filter(a => voto(a.id) === 3).sort((a,b) => (ne(b) - ne(a)) || (a.f - b.f));
+    let gus = pool.filter(a => voto(a.id) === 2).sort((a,b) => (ne(b) - ne(a)) || (a.f - b.f));
     let princ = enc.slice(0, 2);
     if(!princ.length){ princ = gus.slice(0, 1); gus = gus.slice(1); }
     if(!princ.length){ const c = X[COMODIN[st]]; const alt = pool.filter(a => voto(a.id) === 1).sort((a,b) => a.f - b.f)[0];
@@ -418,7 +430,7 @@ function sugerir(){
 const suma = g => r2(Object.values(g||{}).reduce((a,b) => a + (+b||0), 0));
 const grupoDe = a => a.st === 'mol' ? 'base' : a.st;
 const enGrupo = (g, st) => r2(Object.entries(g||{}).reduce((s,[id,n]) => s + (X[id] && grupoDe(X[id]) === st ? +n||0 : 0), 0));
-const claveVotos = () => JSON.stringify([S.v, S.perfs]);
+const claveVotos = () => JSON.stringify([S.v, S.perfs, S.emo, S.eo, S.mem]);
 function asegurarSug(){ if(!S.sug || S.sugK !== claveVotos()){ S.sug = sugerir(); S.sugK = claveVotos(); save(); } return S.sug; }
 function textoFormula(g){
   const items = AROMAS.filter(a => g && g[a.id] > 0).map(a => `${a.n}${a.mol ? ' (' + a.mol + ')' : a.real ? ' (' + a.real + ')' : ''} ${fg(g[a.id])} g`);
@@ -435,9 +447,15 @@ function registro(){
   cols.push(['Le gustan', NOTAS.filter(a => S.v[a.id] === 2).map(a => a.n).join(', ')]);
   cols.push(['No le gustan', NOTAS.filter(a => S.v[a.id] === 0).map(a => a.n).join(', ')]);
   cols.push(['Personalidad por sus votos', perfilVotos() ? personalidad(perfilPersona()).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
-  NOTAS.forEach(a => cols.push([String(a.n_).padStart(2,'0') + ' ' + a.n, S.v[a.id] == null ? '' : VOTOS.find(x => x[0] === S.v[a.id])[2]]));
+  cols.push(['Emociones', NOTAS.filter(a => emosDe(a.id).length).map(a => `${a.n}: ${emosDe(a.id).join(', ')}`).join(' | ')]);
+  cols.push(['Recuerdos', NOTAS.filter(a => S.mem[a.id]).map(a => `${a.n}: ${S.mem[a.id]}`).join(' | ')]);
+  NOTAS.forEach(a => { const nn = String(a.n_).padStart(2,'0') + ' ' + a.n;
+    cols.push([nn, S.v[a.id] == null ? '' : VOTOS.find(x => x[0] === S.v[a.id])[2]]);
+    cols.push([nn + ' · emoción', emosDe(a.id).join(', ')]);
+    cols.push([nn + ' · recuerdo', S.mem[a.id] || '']); });
   cols.push(['Nombre del perfume', S.pname]);
   cols.push(['Fórmula (g)', textoFormula(S.g)]);
+  cols.push(['Fórmula (%)', AROMAS.filter(a => S.g[a.id] > 0).map(a => `${a.n} ${fp(S.g[a.id])}`).join(', ')]);
   cols.push(['Personalidad del perfume', suma(S.g) ? personalidad(perfilFormula(S.g)).slice(0,3).map(x => `${x.p.n} ${x.pc}%`).join(' · ') : '']);
   cols.push(['Fórmula sugerida (g)', S.sug ? textoFormula(S.sug.g) : '']);
   cols.push(['Se parece a', suma(S.g) ? parecidos(perfilFormula(S.g), 3).map(f => `${f.n} (${f.b})`).join(', ') : '']);
@@ -497,11 +515,20 @@ P.aroma = () => {
     <details class="ficha"><summary>Ficha técnica</summary><div class="in">${Object.entries(tec).map(([k,x]) => `<div><b>${esc(k)}</b><span>${esc(x)}</span></div>`).join('')}</div></details>
     <div class="q">¿Cuánto te gusta?</div>
     <div class="votos">${VOTOS.map(([n,ic,tx]) => `<button class="voto ${v === n ? 'on' : ''}" data-a="votar" data-v="${n}"><span class="ic">${ic}</span>${tx}</button>`).join('')}</div>
+    <div class="q">¿Qué emoción te hace sentir? <span class="dim sm">(hasta 3)</span></div>
+    <div class="chips emos">${EMOS.map(([k,t]) => `<button class="chip ${(S.emo[a.id]||[]).includes(k) ? 'on' : ''}" data-a="emo" data-v="${k}">${t}</button>`).join('')}</div>
+    <div class="fld" style="margin-top:10px"><input id="eo" data-id="${a.id}" placeholder="Otra emoción (escribila)" value="${esc(S.eo[a.id]||'')}"></div>
+    <div class="q">¿A qué te recuerda?</div>
+    <div class="fld"><textarea id="mem" data-id="${a.id}" placeholder="Un lugar, una persona, un momento…">${esc(S.mem[a.id]||'')}</textarea></div>
     ${perfilVotos() ? tarjetaPers(perfilPersona(), 'Tu personalidad hasta ahora') : ''}
+    ${mini()}
   </div>
   <div class="nav"><div class="in">${S.i ? `<button class="btn ghost" data-a="prev" aria-label="Anterior">←</button>` : ''}
     <button class="btn" data-a="next" ${v == null ? 'disabled' : ''}>${v == null ? 'Elegí cuánto te gusta' : last ? 'Ver mi resultado →' : 'Siguiente →'}</button></div></div>`;
 };
+function mini(){ if(!Object.keys(S.v).length) return ''; const sg = asegurarSug(), g = sg.g;
+  return `<details class="ficha mf"><summary>Tu fórmula hasta ahora · ${fg(TOTAL)} g</summary><div class="in">${ORDEN.map(st => { const it = AROMAS.filter(a => grupoDe(a) === st && g[a.id] > 0).sort((a,b) => g[b.id] - g[a.id]);
+    return it.length ? `<div style="color:${COL[st]};font-weight:600">${STL[st]} · ${fg(enGrupo(g, st))} g · ${fp(enGrupo(g, st))}</div>` + it.map(a => `<div class="ln"><span style="flex:1">${esc(a.n)}</span><b>${fg(g[a.id])} g</b><small>${fp(g[a.id])}</small></div>`).join('') : ''; }).join('')}</div></details>`; }
 P.res = () => { const fav = NOTAS.filter(a => S.v[a.id] === 3), gus = NOTAS.filter(a => S.v[a.id] === 2), V = perfilPersona();
   return `${barra('Tu resultado', 'ultimo')}<div class="pad">
   <div class="eb">${esc(S.name)}</div><h1>Tu resultado</h1>
@@ -520,12 +547,13 @@ P.armar = () => { const sg = asegurarSug(), g = S.g;
     const rol = a.st === 'mol' ? 'Esqueleto' : pr ? '★ Principal' : vv === 3 ? 'Le encanta' : 'Acompañante';
     return `<div class="fila ${pr ? 'prin' : ''}"><div class="n" style="background:${COL[a.st]}">${a.st === 'mol' ? '◆' : a.n_}</div>
       <div class="nm"><b>${esc(a.n)}${vv != null ? ` <span class="v">${VOTOS.find(x => x[0]===vv)[1]}</span>` : ''}</b>${a.mol ? `<small>${esc(a.d)}</small>` : ''}
-      ${s ? `<button class="sg" data-a="usasug" data-v="${a.id}">${rol} · ${fg(s)} g</button>` : ''}</div>
-      <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="Menos">−</button><input inputmode="decimal" data-g="${a.id}" value="${n ? fg(n) : ''}" placeholder="0" class="${n>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="Más">+</button></div></div>`; };
+      ${emosDe(a.id).length || S.mem[a.id] ? `<div class="emoi">${esc(emosDe(a.id).join(', '))}${S.mem[a.id] ? ` · «${esc(S.mem[a.id])}»` : ''}</div>` : ''}
+      ${s ? `<button class="sg" data-a="usasug" data-v="${a.id}">${rol} · ${fg(s)} g · ${fp(s)}</button>` : ''}</div>
+      <div class="ctr"><button data-a="menos" data-v="${a.id}" aria-label="Menos">−</button><input inputmode="decimal" data-g="${a.id}" value="${n ? fg(n) : ''}" placeholder="0" class="${n>0?'has':''}"><button data-a="mas" data-v="${a.id}" aria-label="Más">+</button><small class="pc" id="pc_${a.id}" style="flex-basis:100%">${n ? fp(n) : ''}</small></div></div>`; };
   const grupo = st => { const pool = AROMAS.filter(a => grupoDe(a) === st), pr = sg.prin[st];
     const vis = pool.filter(a => sg.g[a.id] || g[a.id]).sort((a,b) => ((b.id===pr) - (a.id===pr)) || ((sg.g[b.id]||0) - (sg.g[a.id]||0)));
     const resto = pool.filter(a => !vis.includes(a)), meta = r2(pool.reduce((s,a) => s + (sg.g[a.id]||0), 0));
-    return `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}"><span>${STL[st]} · ${fg(meta)} g</span><span class="qq" id="q_${st}"></span></div>
+    return `<div class="grp" style="color:${COL[st]};border-color:${COL[st]}"><span>${STL[st]} · ${fg(meta)} g · ${fp(meta)}</span><span class="qq" id="q_${st}"></span></div>
       ${vis.map(fila).join('')}
       ${resto.length ? (S.abierto[st] ? resto.map(fila).join('') + `<button class="mini" data-a="abrir" data-v="${st}">Ocultar</button>`
         : `<button class="mini" data-a="abrir" data-v="${st}">+ Agregar otro aroma de esta etapa</button>`) : ''}`; };
@@ -558,7 +586,7 @@ function actualizar(){
 }
 function setG(id, n, desdeInput){ n = Math.max(0, Math.min(TOTAL, r2(+String(n).replace(',', '.') || 0)));
   if(n) S.g[id] = n; else delete S.g[id]; save();
-  const el = document.querySelector(`[data-g="${id}"]`); if(el && !desdeInput){ el.value = n ? fg(n) : ''; } if(el) el.classList.toggle('has', n > 0); actualizar(); }
+  const el = document.querySelector(`[data-g="${id}"]`); if(el && !desdeInput){ el.value = n ? fg(n) : ''; } if(el) el.classList.toggle('has', n > 0); const pc = $('#pc_' + id); if(pc) pc.textContent = n ? fp(n) : ''; actualizar(); }
 
 /* ---------- final ---------- */
 const ORDEN = ['base','fon','cor','sal'];
@@ -567,7 +595,7 @@ P.final = () => { const g = S.g, tot = suma(g);
   <div class="eb">${esc(S.name)}</div><h1>${esc(S.pname || 'Mi perfume')}</h1>
   ${tarjetaPers(perfilFormula(g), 'La personalidad de tu perfume')}
   <div class="card lista"><div class="q" style="margin-top:0">Tu receta · ${CONFIG.ML} ml · pesá en este orden</div>
-  ${ORDEN.map(st => { const it = AROMAS.filter(a => grupoDe(a) === st && g[a.id] > 0); return it.length ? `<div class="gr" style="color:${COL[st]}">${STL[st]}</div>` + it.map(a => `<div class="ln"><span>${esc(a.n)}</span><b>${fg(g[a.id])} g</b></div>`).join('') : ''; }).join('')}
+  ${ORDEN.map(st => { const it = AROMAS.filter(a => grupoDe(a) === st && g[a.id] > 0); return it.length ? `<div class="gr" style="color:${COL[st]}">${STL[st]}</div>` + it.map(a => `<div class="ln"><span>${esc(a.n)}</span><b>${fg(g[a.id])} g <small class="dim">· ${fp(g[a.id])}</small></b></div>`).join('') : ''; }).join('')}
   <div class="ln"><span><b>Total</b></span><b>${fg(tot)} g</b></div></div>
   <h2>Tu perfume se parece a</h2><div class="card">${parecidos(perfilFormula(g), 3).map(f => `<div class="perf"><span>${esc(f.n)}</span><small>${esc(f.b)}</small></div>`).join('')}</div>
   <p class="sm dim">Sacale una captura a esta pantalla para tener tu receta.</p>
@@ -576,10 +604,11 @@ P.final = () => { const g = S.g, tot = suma(g);
   <div class="pie">Emotional Reminder</div></div>`; };
 
 /* ======================= ACCIONES ======================= */
-const ir = scr => { S.scr = scr; save(); render(); };
+const ir = scr => { guardarCampos(); S.scr = scr; save(); render(); };
 function guardarCampos(){
   const nm = $('#nm'), wa = $('#wa'), pn = $('#pn');
-  if(nm) S.name = nm.value.trim(); if(wa) S.wa = wa.value.trim(); if(pn) S.pname = pn.value.trim(); save();
+  if(nm) S.name = nm.value.trim(); if(wa) S.wa = wa.value.trim(); if(pn) S.pname = pn.value.trim();
+  const eo = $('#eo'), mem = $('#mem'); if(eo) S.eo[eo.dataset.id] = eo.value.trim(); if(mem) S.mem[mem.dataset.id] = mem.value.trim(); save();
 }
 const ACC = {
   hola: () => { guardarCampos(); ir('hola'); },
@@ -592,7 +621,9 @@ const ACC = {
     enviar(); ir('previa'); },
   previa: () => ir('previa'),
   ir: v => { S.i = +v; ir('aroma'); },
-  votar: v => { const a = NOTAS[S.i]; S.v[a.id] = +v; save(); render();
+  emo: v => { guardarCampos(); const id = NOTAS[S.i].id, l = S.emo[id] = S.emo[id] || [], i = l.indexOf(v);
+    if(i >= 0) l.splice(i, 1); else { if(l.length >= 3){ aviso('Elegí hasta 3 emociones'); return; } l.push(v); } save(); const y = scrollY; render(); scrollTo(0, y); },
+  votar: v => { guardarCampos(); const a = NOTAS[S.i]; S.v[a.id] = +v; save(); render();
     setTimeout(() => { const n = document.querySelector('.nav .btn:not(.ghost)'); if(n) n.scrollIntoView({block:'nearest'}); const p = $('#pers'); if(p) p.scrollIntoView({behavior:'smooth', block:'center'}); }, 60); },
   next: () => { if(S.v[NOTAS[S.i].id] == null) return; if(S.i < NOTAS.length - 1){ S.i++; if(S.i % 5 === 0) enviar(); ir('aroma'); } else { enviar(); ir('res'); } },
   prev: () => { if(S.i > 0){ S.i--; ir('aroma'); } else ir('previa'); },

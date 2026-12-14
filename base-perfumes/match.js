@@ -93,25 +93,49 @@
         const p = hayVotos ? wP * m + (1 - wP) * b : m;
         if (p > 0.05) pts[k] = p;
       }
-      // reparto por etapa: según su perfil, dentro de rangos de perfumería
+      // reparto por etapa: según su perfil, dentro de rangos de perfumería.
+      // La fórmula siempre queda completa: salida, corazón y fondo.
       let et = { ...pf.etapas };
       if (!(et.s + et.c + et.f)) et = { s: .3, c: .35, f: .35 };
       const sum0 = et.s + et.c + et.f;
       for (const e in et) et[e] = Math.min(LIM[e][1], Math.max(LIM[e][0], et[e] / sum0));
-      // etapas sin ninguna materia elegible se reparten entre las otras
-      const conMat = e => kit.some(k => pts[k] && M[k].etapa === e);
-      for (const e in et) if (!conMat(e)) et[e] = 0;
-      const s1 = et.s + et.c + et.f || 1;
+      const s1 = et.s + et.c + et.f;
       for (const e in et) et[e] = et[e] / s1;
-      // elegir hasta maxE por etapa y repartir
-      const notas = [];
-      for (const e of ['s', 'c', 'f']) {
-        const ks = kit.filter(k => pts[k] && M[k].etapa === e).sort((a, b) => pts[b] - pts[a]).slice(0, maxE);
+      const elegibles = e => kit.filter(k => pts[k] && M[k].etapa === e).sort((a, b) => pts[b] - pts[a]).slice(0, maxE);
+      const mejorDe = lista => lista.filter(k => votos[k] !== 'no')
+        .sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || (pf.materias[b] || 0) - (pf.materias[a] || 0))[0];
+      const notas = [], avisos = [];
+      const poner = (k, e, pct, extra = {}) => {
+        const ya = notas.find(n => n.id === k);
+        if (ya) { ya.pct += pct; Object.assign(ya, extra); return; }
+        notas.push({ id: k, nombre: M[k].nombre, etapa: e, pct, match: pf.materias[k] || 0, voto: votos[k] || null, ...extra });
+      };
+      for (const e of ['s', 'f']) {
+        let ks = elegibles(e);
+        if (!ks.length) { // no eligió nada de esta etapa: va la que más se le parece
+          const k = mejorDe(kit.filter(k => M[k].etapa === e));
+          if (k) { ks = [k]; pts[k] = pts[k] || 1; avisos.push('Sin ' + (e === 's' ? 'salida' : 'fondo') + ' elegida: se agregó ' + M[k].nombre + '.'); }
+        }
         const tot = ks.reduce((a, k) => a + pts[k], 0) || 1;
-        for (const k of ks) notas.push({ id: k, nombre: M[k].nombre, etapa: e,
-          pct: et[e] * pts[k] / tot, match: pf.materias[k] || 0, voto: votos[k] || null });
+        for (const k of ks) poner(k, e, et[e] * pts[k] / tot);
       }
-      return { etapas: et, notas };
+      const cor = elegibles('c');
+      if (cor.length) {
+        const tot = cor.reduce((a, k) => a + pts[k], 0) || 1;
+        for (const k of cor) poner(k, 'c', et.c * pts[k] / tot);
+      } else {
+        // sin corazón: entra una base que ya es perfume terminado (conversión), que trae su propio corazón
+        const conv = mejorDe(kit.filter(k => M[k].referencia));
+        const k = conv || mejorDe(kit.filter(k => M[k].etapa === 'c'));
+        if (k) {
+          poner(k, M[k].etapa, et.c, { cubreCorazon: true });
+          avisos.push('Sin corazón elegido: ' + M[k].nombre + (conv ? ' (perfume terminado) aporta el corazón.' : ' cubre el corazón.'));
+        } else avisos.push('Fórmula incompleta: no hay corazón ni perfume terminado posible.');
+      }
+      // reordenar: salida, corazón, fondo
+      const ord = n => n.cubreCorazon ? 1 : { s: 0, c: 1, f: 2 }[n.etapa];
+      notas.sort((a, b) => ord(a) - ord(b));
+      return { etapas: et, notas, avisos };
     }
 
     /* Pasar % a ml o gramos para un total (ej. 60 ml de concentrado) */

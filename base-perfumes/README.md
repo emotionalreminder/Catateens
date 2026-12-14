@@ -33,6 +33,9 @@ Base curada para todas las aplicaciones. Las apps buscan acá; no se copian dato
 - Si usa justo el perfume que convertimos (Spicebomb → Especias, Asad Zanzibar → Aromático, Light Blue Summer Vibes → Base Musky, Tobacco Absolute → Tabaco pimienta), esa materia se lleva la mitad de ese perfume.
 - Votos de la cata: *encanta* suma fuerte, *poquito* suma algo, *no* la saca. Mitad perfil, mitad votos.
 - Salida / corazón / fondo salen de su perfil, dentro de 15–40 / 20–45 / 30–55 %. Hasta 3 materias por etapa.
+- **La fórmula siempre queda completa químicamente:**
+  - Si no eligió salida o fondo, entra la materia de esa etapa que más se parece a lo que usa.
+  - Si no eligió corazón, entra una base que ya es perfume terminado (Especias, Aromático, Base Musky o Tabaco pimienta: la que más le va y no votó "no"), que trae su propio corazón. Se marca `cubreCorazon` y sale un aviso en `avisos`.
 
 ## Agregados a mano (no estaban en el CSV)
 

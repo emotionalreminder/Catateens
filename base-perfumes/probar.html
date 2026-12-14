@@ -29,12 +29,12 @@ function pintar(){
  const pf=ER.perfil(usa,'paraguay'), f=ER.formula(pf,votos,{kit:'paraguay'}), en={};
  for(const n of ER.cantidades(f,60)) en[n.id]=n;
  const E={s:'Salida',c:'Corazón',f:'Fondo'};
- let h=`<tr><td colspan=4 class="n">Cobertura: ${pf.cobertura.map(x=>Math.round(x*100)+'%').join(' · ')||'—'} · Etapas fórmula: ${Object.entries(f.etapas).map(([e,x])=>E[e]+' '+Math.round(x*100)+'%').join(' · ')}</td></tr>`;
+ let h=`<tr><td colspan=4 class="n">Cobertura: ${pf.cobertura.map(x=>Math.round(x*100)+'%').join(' · ')||'—'} · Etapas fórmula: ${Object.entries(f.etapas).map(([e,x])=>E[e]+' '+Math.round(x*100)+'%').join(' · ')}${f.avisos.length?'<br><b style="color:#9a5b2e">'+f.avisos.join(' ')+'</b>':''}</td></tr>`;
  for(const e of 's c f'.split(' ')) for(const k of ER.kits.paraguay.filter(k=>ER.materias[k].etapa===e)){
   const n=en[k], m=pf.materias[k]||0;
   h+=`<tr style="${n?'font-weight:600':''}"><td>${E[e]}</td><td>${ER.materias[k].nombre}</td><td class="n">match ${Math.round(m*100)}%</td>
   <td><select data-m="${k}"><option value="">—</option>${['encanta','poquito','no'].map(v=>`<option ${votos[k]===v?'selected':''}>${v}</option>`).join('')}</select></td>
-  <td>${n?Math.round(n.pct*100)+'% · '+n.cantidad+' ml':''}</td></tr>`;}
+  <td>${n?Math.round(n.pct*100)+'% · '+n.cantidad+' ml'+(n.cubreCorazon?' · <i>aporta el corazón</i>':''):''}</td></tr>`;}
  $('tab').innerHTML=h;
 }
 $('tab').onchange=e=>{const k=e.target.dataset.m;if(!k)return;if(e.target.value)votos[k]=e.target.value;else delete votos[k];pintar();};

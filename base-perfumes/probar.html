@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probar base de perfumes</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222}
+input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
+.res div{padding:6px 8px;cursor:pointer;border-bottom:1px solid #eee}.res div:hover{background:#f6f1ea}
+.chip{display:inline-block;background:#efe6da;border-radius:14px;padding:4px 10px;margin:3px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px 6px;border-bottom:1px solid #eee}
+select{font-size:14px}.n{color:#888;font-size:12px}
+</style></head><body>
+<h2>Probar base de perfumes</h2>
+<p class="n" id="estado">Cargando base…</p>
+<label>¿Qué perfume usás?</label><input id="q" placeholder="ej: sauvage, libre ysl, scandal jpg">
+<div class="res" id="res"></div>
+<div id="elegidos"></div>
+<h3>Votos de la cata y fórmula (kit Paraguay, 60 ml)</h3>
+<table id="tab"></table>
+<script src="match.js"></script>
+<script>
+let ER, usa=[], votos={};
+const $=id=>document.getElementById(id);
+BasePerfumes.cargar('').then(e=>{ER=e;$('estado').textContent=ER.perfumes.length.toLocaleString('es')+' perfumes';pintar();});
+$('q').oninput=()=>{if(!ER)return;const r=ER.buscar($('q').value,8);
+ $('res').innerHTML=r.map(p=>`<div data-i="${p.i}">${p.nombre} · <span class="n">${p.marca}</span></div>`).join('');};
+$('res').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;usa.push(ER.perfumes[+d.dataset.i]);$('q').value='';$('res').innerHTML='';pintar();};
+$('elegidos').onclick=e=>{const c=e.target.closest('[data-k]');if(c){usa.splice(+c.dataset.k,1);pintar();}};
+function pintar(){
+ $('elegidos').innerHTML=usa.map((p,k)=>`<span class="chip" data-k="${k}">${p.nombre} ✕</span>`).join('');
+ const pf=ER.perfil(usa,'paraguay'), f=ER.formula(pf,votos,{kit:'paraguay'}), en={};
+ for(const n of ER.cantidades(f,60)) en[n.id]=n;
+ const E={s:'Salida',c:'Corazón',f:'Fondo'};
+ let h=`<tr><td colspan=4 class="n">Cobertura: ${pf.cobertura.map(x=>Math.round(x*100)+'%').join(' · ')||'—'} · Etapas fórmula: ${Object.entries(f.etapas).map(([e,x])=>E[e]+' '+Math.round(x*100)+'%').join(' · ')}</td></tr>`;
+ for(const e of 's c f'.split(' ')) for(const k of ER.kits.paraguay.filter(k=>ER.materias[k].etapa===e)){
+  const n=en[k], m=pf.materias[k]||0;
+  h+=`<tr style="${n?'font-weight:600':''}"><td>${E[e]}</td><td>${ER.materias[k].nombre}</td><td class="n">match ${Math.round(m*100)}%</td>
+  <td><select data-m="${k}"><option value="">—</option>${['encanta','poquito','no'].map(v=>`<option ${votos[k]===v?'selected':''}>${v}</option>`).join('')}</select></td>
+  <td>${n?Math.round(n.pct*100)+'% · '+n.cantidad+' ml':''}</td></tr>`;}
+ $('tab').innerHTML=h;
+}
+$('tab').onchange=e=>{const k=e.target.dataset.m;if(!k)return;if(e.target.value)votos[k]=e.target.value;else delete votos[k];pintar();};
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+ "name": "Store de Perfume · Pixie",
+ "short_name": "Store de Perfume",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "landscape",
+ "background_color": "#FFF8E4",
+ "theme_color": "#24206F",
+ "icons": [
+  {
+   "src": "icono.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

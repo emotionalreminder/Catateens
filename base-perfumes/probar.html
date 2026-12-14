@@ -1,0 +1,63 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probar motor de fórmulas</title>
+<style>
+:root{--bg:#fbf8f4;--tx:#222;--mu:#8a8178;--ac:#9a5b2e;--ch:#efe6da;--li:#e8e0d6}
+body{font-family:system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:var(--tx);background:var(--bg)}
+input,select{font-size:15px;padding:6px;border:1px solid var(--li);border-radius:6px;background:#fff}
+#q{width:100%;padding:10px;box-sizing:border-box}
+.res div{padding:6px 8px;cursor:pointer;border-bottom:1px solid var(--li)}.res div:hover{background:var(--ch)}
+.chip{display:inline-block;background:var(--ch);border-radius:14px;padding:4px 10px;margin:3px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px 6px;border-bottom:1px solid var(--li);vertical-align:middle}
+.n{color:var(--mu);font-size:12px}.av{color:var(--ac);font-size:13px;margin:4px 0}
+.rol{font-size:11px;padding:1px 6px;border-radius:8px;background:var(--ch)}
+.tabs button{font-size:14px;padding:8px 14px;border:1px solid var(--li);background:#fff;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+td input{width:100%;box-sizing:border-box;font-size:13px}
+</style></head><body>
+<h2>Probar motor de fórmulas</h2>
+<p class="n" id="estado">Cargando base…</p>
+<p>Unidad: <select id="uni"></select></p>
+<h3>1 · ¿Qué perfumes usás?</h3>
+<input id="q" placeholder="ej: sauvage, libre ysl, scandal jpg"><div class="res" id="res"></div><div id="elegidos"></div>
+<h3>2 · Votos de la cata</h3>
+<table id="votos"></table>
+<h3>3 · Fórmula</h3>
+<div class="tabs"><button data-m="sugerido" class="on">Sugerido</button> <button data-m="perfumista">Ser perfumista</button></div>
+<div id="avisos"></div><table id="formula"></table>
+<script src="match.js"></script>
+<script>
+let ER, usa=[], votos={}, modo='sugerido';
+const $=id=>document.getElementById(id), E={s:'Salida',c:'Corazón',f:'Fondo'};
+const ROL={base:'base (perfume terminado)',acorde:'acorde',nota:'nota',fijador:'fijador'};
+BasePerfumes.cargar('').then(e=>{ER=e;$('estado').textContent=ER.perfumes.length.toLocaleString('es')+' perfumes en la base';
+ $('uni').innerHTML=Object.entries(ER.unidades).map(([k,u])=>`<option value="${k}">${u.nombre}</option>`).join('');pintarVotos();pintar();});
+$('uni').onchange=()=>{pintarVotos();pintar();};
+$('q').oninput=()=>{if(!ER)return;$('res').innerHTML=ER.buscar($('q').value,8).map(p=>`<div data-i="${p.i}">${p.nombre} · <span class="n">${p.marca}</span></div>`).join('');};
+$('res').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;usa.push(ER.perfumes[+d.dataset.i]);$('q').value='';$('res').innerHTML='';pintar();};
+$('elegidos').onclick=e=>{const c=e.target.closest('[data-k]');if(c){usa.splice(+c.dataset.k,1);pintar();}};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;modo=b.dataset.m;
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));pintar();};
+function kit(){return ER.kits[ER.unidades[$('uni').value].kit];}
+function pintarVotos(){const U=ER.unidades[$('uni').value];let h='';
+ for(const e of ['s','c','f']) for(const k of kit().filter(k=>ER.materias[k].etapa===e&&ER.materias[k].tipo!=='molecula')){
+  const v=votos[k]||{};h+=`<tr><td class="n">${E[e]}</td><td>${ER.materias[k].nombre}</td>
+  <td><select data-v="${k}"><option value="">—</option>${U.votos.map(o=>`<option ${v.voto===o?'selected':''}>${o}</option>`).join('')}</select></td>
+  ${U.recuerdo?`<td><input data-r="${k}" placeholder="me recuerda a…" value="${(v.recuerdo||'').replace(/"/g,'&quot;')}"></td>`:''}</tr>`;}
+ $('votos').innerHTML=h;}
+$('votos').onchange=$('votos').oninput=e=>{const k=e.target.dataset.v||e.target.dataset.r;if(!k)return;
+ votos[k]=votos[k]||{};if(e.target.dataset.v)votos[k].voto=e.target.value||null;else votos[k].recuerdo=e.target.value;
+ if(!votos[k].voto&&!votos[k].recuerdo)delete votos[k];if(e.type==='change'||e.target.dataset.v)pintar();};
+function pintar(){
+ $('elegidos').innerHTML=usa.map((p,k)=>`<span class="chip" data-k="${k}">${p.nombre} ✕</span>`).join('');
+ const uni=$('uni').value, vv=Object.fromEntries(Object.entries(votos).filter(([k,v])=>v.voto));
+ if(modo==='sugerido'){
+  const pf=ER.perfil(usa,kit()), f=ER.sugerida(pf,vv,{unidad:uni});
+  $('avisos').innerHTML=`<p class="n">Cobertura de sus perfumes: ${pf.cobertura.map(x=>Math.round(x*100)+'%').join(' · ')||'—'} · Fórmula: ${Object.entries(f.etapas).map(([e,x])=>E[e]+' '+Math.round(x*100)+'%').join(' · ')}</p>`+f.avisos.map(a=>`<p class="av">${a}</p>`).join('');
+  $('formula').innerHTML=ER.cantidades(f).map(n=>`<tr><td class="n">${E[n.etapa]}</td><td><b>${n.nombre}</b></td><td><span class="rol">${ROL[n.rol]}</span></td>
+   <td>${Math.round(n.pct*100)}%</td><td>${n.cantidad} ${f.unidad}</td><td class="n">${n.voto||''}${n.recuerdo?' · '+n.recuerdo:''}</td></tr>`).join('');
+ } else {
+  const f=ER.perfumista(vv,{unidad:uni});
+  $('avisos').innerHTML=`<p class="n">Punto de partida: ${f.total} ${f.unidad} en total. Que vayan explorando desde acá.</p>`+f.consejos.map(a=>`<p class="av">${a}</p>`).join('');
+  $('formula').innerHTML=f.notas.map(n=>`<tr><td class="n">${E[n.etapa]}</td><td><b>${n.nombre}</b></td><td>${n.voto}</td><td>${n.sugerido} ${f.unidad}</td><td class="n">${n.recuerdo||''}</td></tr>`).join('')||'<tr><td class="n">Votá "encanta" o "poquito" en las notas.</td></tr>';
+ }}
+</script></body></html>

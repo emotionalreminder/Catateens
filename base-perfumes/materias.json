@@ -5,21 +5,24 @@
    "etapa": "s",
    "notas": [
     "bergamot"
-   ]
+   ],
+   "tipo": "nota"
   },
   "pera": {
    "nombre": "Pera",
    "etapa": "s",
    "notas": [
     "pear"
-   ]
+   ],
+   "tipo": "nota"
   },
   "cereza": {
    "nombre": "Cereza",
    "etapa": "s",
    "notas": [
     "cherry"
-   ]
+   ],
+   "tipo": "nota"
   },
   "grosellas": {
    "nombre": "Grosellas",
@@ -32,7 +35,8 @@
     "blackberry",
     "berries",
     "blueberry"
-   ]
+   ],
+   "tipo": "nota"
   },
   "bruma": {
    "nombre": "Bruma de mar",
@@ -48,14 +52,16 @@
     "calone",
     "sea water",
     "seaweed"
-   ]
+   ],
+   "tipo": "nota"
   },
   "menta": {
    "nombre": "Menta",
    "etapa": "s",
    "notas": [
     "mint"
-   ]
+   ],
+   "tipo": "nota"
   },
   "especias": {
    "nombre": "Especias",
@@ -74,7 +80,8 @@
     "coriander",
     "cumin"
    ],
-   "referencia": "Spicebomb · Viktor & Rolf"
+   "referencia": "Spicebomb · Viktor & Rolf",
+   "tipo": "base"
   },
   "aromatico": {
    "nombre": "Aromático",
@@ -92,7 +99,8 @@
     "cypress",
     "coconut"
    ],
-   "referencia": "Asad Zanzibar · Lattafa"
+   "referencia": "Asad Zanzibar · Lattafa",
+   "tipo": "base"
   },
   "azahar": {
    "nombre": "Azahar",
@@ -102,21 +110,24 @@
     "neroli",
     "orange flower",
     "petitgrain"
-   ]
+   ],
+   "tipo": "nota"
   },
   "nardo": {
    "nombre": "Nardo",
    "etapa": "c",
    "notas": [
     "tuberose"
-   ]
+   ],
+   "tipo": "nota"
   },
   "rosas": {
    "nombre": "Rosas",
    "etapa": "c",
    "notas": [
     "rose"
-   ]
+   ],
+   "tipo": "nota"
   },
   "peonia": {
    "nombre": "Peonía",
@@ -126,21 +137,24 @@
     "freesia",
     "lily-of-the-valley",
     "magnolia"
-   ]
+   ],
+   "tipo": "nota"
   },
   "jazmin": {
    "nombre": "Jazmín",
    "etapa": "c",
    "notas": [
     "jasmin"
-   ]
+   ],
+   "tipo": "nota"
   },
   "higo": {
    "nombre": "Flor de Higo",
    "etapa": "c",
    "notas": [
     "fig"
-   ]
+   ],
+   "tipo": "nota"
   },
   "musk": {
    "nombre": "Base Musky",
@@ -148,28 +162,32 @@
    "notas": [
     "musk"
    ],
-   "referencia": "Light Blue Summer Vibes · Dolce & Gabbana"
+   "referencia": "Light Blue Summer Vibes · Dolce & Gabbana",
+   "tipo": "base"
   },
   "galaxolide": {
    "nombre": "Galaxolide",
    "etapa": "f",
    "notas": [
     "musk"
-   ]
+   ],
+   "tipo": "molecula"
   },
   "sandalo": {
    "nombre": "Sándalo",
    "etapa": "f",
    "notas": [
     "sandalwood"
-   ]
+   ],
+   "tipo": "nota"
   },
   "cedro": {
    "nombre": "Cedro",
    "etapa": "f",
    "notas": [
     "cedar"
-   ]
+   ],
+   "tipo": "nota"
   },
   "vetiver": {
    "nombre": "Vetiver",
@@ -177,7 +195,8 @@
    "notas": [
     "vetiver",
     "patchouli"
-   ]
+   ],
+   "tipo": "nota"
   },
   "tonka": {
    "nombre": "Tonka",
@@ -186,14 +205,16 @@
     "tonka",
     "coumarin",
     "almond"
-   ]
+   ],
+   "tipo": "nota"
   },
   "vainilla": {
    "nombre": "Vainilla",
    "etapa": "f",
    "notas": [
     "vanil"
-   ]
+   ],
+   "tipo": "nota"
   },
   "oriental": {
    "nombre": "Oriental (Nag Champa)",
@@ -214,7 +235,8 @@
     "balsam",
     "agarwood",
     "oud"
-   ]
+   ],
+   "tipo": "nota"
   },
   "tabaco": {
    "nombre": "Tabaco pimienta",
@@ -222,7 +244,8 @@
    "notas": [
     "tobacco"
    ],
-   "referencia": "Tobacco Absolute · Molton Brown"
+   "referencia": "Tobacco Absolute · Molton Brown",
+   "tipo": "base"
   },
   "cuero": {
    "nombre": "Cuero",
@@ -231,7 +254,8 @@
     "leather",
     "suede",
     "birch"
-   ]
+   ],
+   "tipo": "nota"
   },
   "isoe": {
    "nombre": "Iso E Super",
@@ -243,7 +267,8 @@
     "woodsy notes",
     "guaiac",
     "papyrus"
-   ]
+   ],
+   "tipo": "molecula"
   },
   "citrico": {
    "nombre": "Cítrico (mandarina)",
@@ -260,7 +285,8 @@
     "^orange$",
     "sweet orange",
     "pomelo"
-   ]
+   ],
+   "tipo": "nota"
   },
   "lima": {
    "nombre": "Lima / limón",
@@ -268,7 +294,8 @@
    "notas": [
     "lime",
     "lemon"
-   ]
+   ],
+   "tipo": "nota"
   },
   "grass": {
    "nombre": "Grass",
@@ -277,7 +304,8 @@
     "green notes",
     "grass",
     "galbanum"
-   ]
+   ],
+   "tipo": "nota"
   },
   "violeta": {
    "nombre": "Violeta",
@@ -286,7 +314,8 @@
     "violet",
     "iris",
     "orris"
-   ]
+   ],
+   "tipo": "nota"
   },
   "ddl": {
    "nombre": "Dulce de leche",
@@ -298,7 +327,8 @@
     "toffee",
     "dulce de leche",
     "honey"
-   ]
+   ],
+   "tipo": "nota"
   },
   "ambar": {
    "nombre": "Ámbar",
@@ -306,7 +336,8 @@
    "notas": [
     "amber",
     "ambrox"
-   ]
+   ],
+   "tipo": "nota"
   }
  },
  "kits": {
@@ -338,5 +369,44 @@
    "isoe"
   ]
  },
- "peso_referencia": 0.5
+ "peso_referencia": 0.5,
+ "unidades": {
+  "cata_paraguay": {
+   "nombre": "Cata Paraguay",
+   "kit": "paraguay",
+   "votos": [
+    "encanta",
+    "poquito",
+    "no"
+   ],
+   "recuerdo": true,
+   "sugerido": {
+    "total": 60,
+    "unidad": "ml"
+   },
+   "perfumista": {
+    "total": 60,
+    "unidad": "ml"
+   }
+  },
+  "perfume_bar": {
+   "nombre": "Perfume Bar",
+   "kit": "paraguay",
+   "votos": [
+    "encanta",
+    "poquito",
+    "no"
+   ],
+   "recuerdo": false,
+   "sugerido": {
+    "total": 60,
+    "unidad": "ml"
+   },
+   "perfumista": {
+    "total": 60,
+    "unidad": "gotas"
+   }
+  }
+ },
+ "_nota_unidades": "perfume_bar usa el kit paraguay hasta que se cargue su propio kit. total/unidad se cambian por evento."
 }

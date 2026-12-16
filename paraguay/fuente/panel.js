@@ -173,7 +173,7 @@ function vPrecios(d){
   const c = d.costos || {}, p = d.precios || {}, dol = p.dolar_venta || 0;
   return `<div class="card"><dl class="tec"><dt>Dólar BNA venta</dt><dd>${dol ? '$ ' + dol : '—'} <span class="sub">${esc(p._fecha_dolar_venta ? new Date(p._fecha_dolar_venta).toLocaleString('es-AR') : '')}</span></dd>
     <dt>Guaraníes</dt><dd>${p.guaranies_por_dolar ? Math.round(p.guaranies_por_dolar) + ' por dólar' : '—'}</dd>
-    ${['windsor','edimburgo','cardiff','balmoral'].map(m=>`<dt style="text-transform:capitalize">${m}</dt><dd>${p['maquina_'+m] ? '$ ' + Math.round(p['maquina_'+m]).toLocaleString('es-AR') + ' sin imp. = ' + fmtU(p['maquina_'+m]/dol) + ' · ' + p['maquina_'+m+'_m3'] + ' m³' : '—'}</dd>`).join('')}
+    ${['windsor','edimburgo','cardiff','balmoral'].map(m=>`<dt style="text-transform:capitalize">${m}</dt><dd>${p['maquina_'+m] ? '$ ' + Math.round(p['maquina_'+m]).toLocaleString('es-AR') + ' web' + ((p.maquinas_divisor||1) > 1 ? ' ÷ ' + p.maquinas_divisor : '') + ' = ' + fmtU(p['maquina_'+m]/(p.maquinas_divisor||1)/dol) + ' · ' + p['maquina_'+m+'_m3'] + ' m³' : '—'}</dd>`).join('')}
     <dt>Factor</dt><dd>×${c.factor}</dd><dt>Comisión JM</dt><dd>${Math.round((c.comision_jm||0)*100)} %</dd><dt>Envío a PY</dt><dd>${fmtU(c.envio_py||0)}</dd>
     <dt>Máquina</dt><dd>${Math.round(c.maquina.aroma*100)} % aroma · ${Math.round(c.maquina.mmb*100)} % MMB · resto alcohol</dd><dt>Difusor</dt><dd>${Math.round(c.difusor.aroma*100)} % aroma · ${Math.round(c.difusor.mmb*100)} % MMB · resto alcohol</dd>
     <dt>Jabón</dt><dd>${Math.round(c.jabon.base*100)} % base · ${Math.round(c.jabon.aroma*100)} % aroma · resto agua</dd></dl>
@@ -256,7 +256,7 @@ function presupuestoBase(c, d){
   return out;
 }
 function ctx(){ const d = REM.admin, c = d.costos, p = d.precios || {}, dol = p.dolar_venta || 1625;
-  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:(c.alcohol_usd_l != null ? c.alcohol_usd_l : c.alcohol_ars_l/dol), maq:m=>({ars:p['maquina_'+m]||0, m3:p['maquina_'+m+'_m3']||0}), ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1] : 0; }}; }
+  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:(c.alcohol_usd_l != null ? c.alcohol_usd_l : c.alcohol_ars_l/dol), maq:m=>({ars:(p['maquina_'+m]||0)/(p.maquinas_divisor||1), m3:p['maquina_'+m+'_m3']||0}), div:p.maquinas_divisor||1, ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1] : 0; }}; }
 const NOM_MAQ = {windsor:'Windsor (grande)', edimburgo:'Edimburgo (mediana)', cardiff:'Cardiff (chica)', balmoral:'Balmoral (autos)'};
 function calcLinea(l, X, factor){
   const u = l.usd != null && l.t!=='env' && l.t!=='otro' && l.usdManual ? Number(l.usd) : X.ess(l.esencia);
@@ -356,7 +356,7 @@ async function bajarPresupuesto(){
     if(pr.achuModo==='suma' && T.achu){ t('Gestión comercial', M, 24, 300, DIM, 'left', 0, 0); if(dib){ c.font = '400 24px Montserrat'; c.fillStyle = DIM; c.textAlign = 'right'; c.fillText(fmtU(T.achu), W-M, y + 24); } y += 44; }
     t('TOTAL', M, 26, 600, GOLD, 'left', 0, 0, 5); if(dib){ c.font = '300 52px Montserrat'; c.fillStyle = INK; c.textAlign = 'right'; c.fillText(fmtU(T.total), W-M, y + 44); } y += 64;
     if(T.pyg){ if(dib){ c.font = '300 28px Montserrat'; c.fillStyle = DIM; c.textAlign = 'right'; c.fillText(fmtG(T.pyg), W-M, y + 26); } y += 50; }
-    y += 30; t('Máquinas sin impuestos argentinos · Factura E de exportación · Precios en dólares al tipo de cambio del día · Validez 7 días.', W/2, 19, 300, DIM, 'center', W-2*M, 28);
+    y += 30; t((T.X.div > 1 ? 'Máquinas sin impuestos argentinos · ' : '') + 'Factura E de exportación · Precios en dólares al tipo de cambio del día · Validez 7 días.', W/2, 19, 300, DIM, 'center', W-2*M, 28);
     y += 40; t('Agustín Melazo Díaz', W/2, 24, 400, INK, 'center', 0, 34); t('Licenciado en Biotecnología · Especialista en perfumería personalizada', W/2, 18, 300, DIM, 'center', 0, 30);
     return y + 70; };
   cv.width = W; cv.height = 4000; const H = pasada(false); cv.height = H;

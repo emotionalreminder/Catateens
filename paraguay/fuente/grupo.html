@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B2420">
+<title>Cata en grupo · Emotional Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+main{max-width:1100px}
+.gente{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.per{display:grid;grid-template-columns:minmax(90px,1fr) repeat(4,minmax(54px,74px));gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.per .nm{font-weight:600;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.per .nm small{display:block;font-weight:400;color:var(--dim);font-size:12px}
+.per button{border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:54px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+.per button b{font-size:19px;line-height:1}
+.per button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.per button.no[aria-pressed="true"]{background:#8A3B2E;border-color:#8A3B2E}
+.todos{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.todos button{border:1px dashed var(--line);border-radius:999px;background:transparent;padding:6px 12px;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-weight:500}
+.chip button{border:0;background:var(--line);border-radius:50%;width:26px;height:26px;font-size:13px}
+.addp{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.kits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kits button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-weight:600;text-align:left}
+.kits button small{display:block;font-weight:400;color:var(--dim);font-size:12px}
+.kits button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rk{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rk img,.rk .num{width:44px;height:44px;object-fit:contain;font-size:17px;border-top-width:5px}
+.rk b{font-weight:600;display:block}.rk small{color:var(--dim);font-size:12px}
+.rk .pts{font-size:13px;white-space:nowrap;text-align:right}
+.barra{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.cols{display:grid;gap:14px}
+@media (min-width:820px){
+  .cata2{display:grid;grid-template-columns:minmax(260px,0.9fr) 1.4fr;gap:28px;align-items:start}
+  .cata2 .izq{position:sticky;top:76px}
+  .cols{grid-template-columns:1fr 1fr}
+  .grilla{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="app"></main>
+<div class="fijo" id="fijo" hidden><div class="in" id="fijo-in"></div></div>
+<script>
+/* =====================================================================
+   Cata en grupo (tablet): varias personas de una misma empresa huelen
+   los mismos aromas y cada una vota. Sale el perfil del grupo y, por
+   detrás, la fórmula de grupo (va a la planilla y al panel; no se muestra).
+   ===================================================================== */
+const CONFIG = { PAIS:'Paraguay', SCRIPT_URL:'__SCRIPT_URL__', CLAVE:'ER-py-2026', LS:'er_py_grupo' };
+const IMGS = __IMGS__;
+const LOGOS = __LOGOS__;
+const KIT = __KIT__;
+const PERFUMES = __PERFUMES__;
+/*__MOTOR__*/
+const MAT = __MAT__;
+const MINI = __MINI__;
+const ER = BasePerfumes.crear(MINI.perfumes, MAT);
+
+const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'};
+const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>{ if(MAT.materias[n.id] && MAT.materias[n.id].tipo!=='molecula') NOTAS.push({...n, k:'n_'+n.id, kit:'notas', et:g.et, fam:g.fam, ficha:KIT.T[n.id]||{}}); }));
+const PERFS = PERFUMES.map(p=>({...p, k:'p_'+p.num, kit:'perfumes'}));
+const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'],[0,'✕','No']];
+const MOTOR_VOTO = {3:'encanta', 2:'gusta', 1:'poquito', 0:'no'};
+const PESO_ROSA = {3:1, 2:0.6, 1:0.3};
+const nombreA = a => a.kit==='notas' ? a.n : 'Perfume N° ' + a.num;
+const NOMBRE_MAT = id => (MAT.materias[id]||{}).nombre || id;
+
+/* ======================= utilidades ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const codigo = () => 'G-' + Math.random().toString(36).slice(2,6).toUpperCase();
+function aviso(t){ const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+const nuevo = () => ({id:uid(), cod:codigo(), creado:new Date().toLocaleString('es-PY'), emp:'', ciudad:'Asunción', m2:'', busca:'', gente:[], kits:{perfumes:true, notas:true}, v:{}, com:{}, i:0, paso:'inicio', est:''});
+let G = Object.assign(nuevo(), LS.get(CONFIG.LS, {}));
+const guardar = () => LS.set(CONFIG.LS, G);
+const lista = () => [...(G.kits.perfumes ? PERFS : []), ...(G.kits.notas ? NOTAS : [])];
+const voto = (pid, k) => (G.v[pid]||{})[k];
+
+/* ======================= cálculo del grupo ======================= */
+function puntaje(a){
+  const vs = G.gente.map(p=>voto(p.id, a.k)).filter(v=>v!=null);
+  if(!vs.length) return null;
+  const media = vs.reduce((s,v)=>s+v,0)/vs.length, nos = vs.filter(v=>v===0).length, aman = vs.filter(v=>v===3).length;
+  return {media, n:vs.length, nos, aman, todos:vs.length===G.gente.length};
+}
+function votoGrupo(pt){
+  if(!pt) return null;
+  if(pt.nos*2 >= pt.n) return 0;                 // si la mitad o más dijo que no, no va
+  return pt.media >= 2.5 ? 3 : pt.media >= 1.75 ? 2 : pt.media >= 1 ? 1 : 0;
+}
+function formulaGrupo(){
+  const usa = [];
+  if(G.kits.perfumes) PERFS.forEach(a=>{ let w = 0; G.gente.forEach(p=>{ w += PESO_ROSA[voto(p.id, a.k)] || 0; }); w /= Math.max(1, G.gente.length);
+    const r = ER.perfumes[MINI.tapa[a.num]]; if(w > 0 && r) usa.push({p:r, peso:w}); });
+  const votos = {};
+  NOTAS.forEach(a=>{ const g = votoGrupo(puntaje(a)); if(g!=null) votos[a.id] = {voto:MOTOR_VOTO[g], recuerdo:G.com[a.k]||''}; });
+  return ER.sugerida(ER.perfil(usa, 'paraguay'), votos, {kit:'paraguay'});
+}
+function ranking(kit){
+  return lista().filter(a=>a.kit===kit).map(a=>({a, pt:puntaje(a)})).filter(x=>x.pt).sort((x,y)=>y.pt.media-x.pt.media || y.pt.aman-x.pt.aman);
+}
+function favDe(p){ return lista().filter(a=>voto(p.id, a.k)===3).map(nombreA); }
+function familias(){
+  const c = {};
+  lista().forEach(a=>{ const pt = puntaje(a); if(!pt || pt.media < 2) return; String(a.fam||'').split(/[·\/]/).map(s=>s.trim()).filter(Boolean).forEach(f=>c[f]=(c[f]||0)+pt.media); });
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+}
+
+/* ======================= planilla (con cola si no hay señal) ======================= */
+function filas(){
+  const nombre = G.emp.trim(), fams = familias().join(', ');
+  const fav = kit => ranking(kit).filter(x=>votoGrupo(x.pt)===3).map(x=>x.a.kit==='notas' ? x.a.n : `N° ${x.a.num} ${x.a.n}`).join(', ');
+  const cols = [['ID',G.id],['Código',G.cod],['Fecha',G.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',G.est],['Vendedora','Emotional Reminder'],
+    ['Cliente',nombre],['Ciudad',G.ciudad.trim()],['Tipo','Ambiente'],['Metros cuadrados',G.m2],['Qué busca',G.busca.trim()],
+    ['Cata','Grupo (' + G.gente.length + ' personas)'],['Muestrarios',[G.kits.notas&&'Tapa dorada (23 notas)',G.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
+    ['Notas favoritas',fav('notas')],['Perfumes favoritos',fav('perfumes')],['Familias olfativas',fams],
+    ['Observaciones de la vendedora','Participantes: ' + G.gente.map(p=>p.nom + (p.cargo ? ' (' + p.cargo + ')' : '') + (favDe(p).length ? ' → ♥ ' + favDe(p).slice(0,4).join(', ') : '')).join(' | ')]];
+  try{ const f = formulaGrupo(); if(f.notas.length) cols.push(['Fórmula sugerida', f.notas.map(n=>`${NOMBRE_MAT(n.id)} ${Math.round(n.pct*1000)/10}%`).join(' · ')],
+    ['Fórmula (datos)', JSON.stringify({v:1, n:f.notas.map(n=>[n.id, Math.round(n.pct*10000)/10000, n.rol]), av:f.avisos})]); }catch(e){}
+  cols.push(['Aromas olidos', lista().filter(a=>puntaje(a)).length]);
+  const cliente = {id:G.id, columnas:cols};
+  const detalle = [];
+  G.gente.forEach(p=>lista().forEach(a=>{ const v = voto(p.id, a.k); if(v==null) return;
+    detalle.push({id:G.id+'·'+p.id+'·'+a.k, columnas:[['ID',G.id+'·'+p.id+'·'+a.k],['Código cliente',G.cod],['Cliente',nombre + ' · ' + p.nom],['Fecha',G.creado],['Ciudad',G.ciudad.trim()],
+      ['Tipo de cliente','Grupo'],['Muestrario',a.kit==='notas'?'Tapa dorada':'Tapa rosa'],['N°',a.kit==='notas'?'':a.num],['Aroma',a.n],['Referencia',a.kit==='notas'?'':a.marca],
+      ['Etapa / familia',a.kit==='notas'?ETN[a.et]+' · '+a.fam:a.fam],['Voto',VOTOS.find(x=>x[0]===v)[2]],['Puntos',v],['Emociones',''],['Recuerdo',G.com[a.k]||'']]}); }));
+  return {cliente, detalle};
+}
+function registrar(estado){
+  G.est = estado; guardar();
+  const F = filas(), cola = LS.get(CONFIG.LS+'_cola',[]).filter(r=>r.id!==G.id);
+  cola.push({id:G.id, t:Date.now(), body:{clave:CONFIG.CLAVE, hoja:'Clientes', filas:[F.cliente]}});
+  if(F.detalle.length) cola.push({id:G.id, t:Date.now()+1, body:{clave:CONFIG.CLAVE, hoja:'Detalle por aroma', filas:F.detalle}});
+  LS.set(CONFIG.LS+'_cola', cola); vaciar();
+}
+let enviando = false;
+async function vaciar(){
+  if(enviando || !CONFIG.SCRIPT_URL.startsWith('http')) return; enviando = true;
+  try{ for(const r of LS.get(CONFIG.LS+'_cola',[])){ let ok = false; const body = JSON.stringify(r.body);
+      try{ const j = await (await fetch(CONFIG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})).json(); ok = !!j.ok; }catch(e){}
+      if(!ok){ try{ await fetch(CONFIG.SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}); ok = true; }catch(e){} }
+      if(ok) LS.set(CONFIG.LS+'_cola', LS.get(CONFIG.LS+'_cola',[]).filter(x=>!(x.id===r.id && x.t===r.t))); else break; }
+  } finally { enviando = false; barra(); }
+}
+setInterval(vaciar, 20000); window.addEventListener('online', vaciar);
+
+/* ======================= pantallas ======================= */
+function ir(p){ G.paso = p; guardar(); pintar(); window.scrollTo(0,0); }
+function fijo(html){ const f = $('#fijo'); if(!html){ f.hidden = true; return; } f.hidden = false; $('#fijo-in').innerHTML = html; }
+function barra(){
+  const pend = LS.get(CONFIG.LS+'_cola',[]).length, L = lista(), prog = G.paso==='cata' ? 'Aroma ' + (G.i+1) + ' de ' + L.length : '';
+  $('#top').innerHTML = (G.paso!=='inicio' ? `<button class="back" onclick="atras()" aria-label="Volver">←</button>` : '') +
+    `<img class="logo" src="${LOGOS.er_claro}" alt="ER"><div class="marca"><b>Emotional Reminder</b><small>Cata en grupo${G.emp.trim() ? ' · ' + esc(G.emp.trim()) : ''}</small></div>` +
+    `<div style="text-align:right"><div class="prog">${prog}</div>${pend ? `<div class="pend">${pend} sin enviar</div>` : ''}</div>`;
+}
+function atras(){ if(G.paso==='cata' && G.i>0){ G.i--; guardar(); pintar(); window.scrollTo(0,0); return; } ir({cata:'inicio', indice:'cata', resumen:'cata'}[G.paso] || 'inicio'); }
+const re = () => { const y = window.scrollY; pintar(); window.scrollTo(0,y); };
+
+function vInicio(){
+  const ok = G.emp.trim() && G.gente.length >= 1 && lista().length;
+  fijo(`<button class="btn" ${ok?'':'disabled'} onclick="empezar()">Empezar la cata del grupo</button>`);
+  return `<img class="logo-grande" src="${LOGOS.completo}" alt="Emotional Reminder">
+    <div class="eb">Cata en grupo</div><h1>Una fragancia para todo el equipo</h1>
+    <p class="sub">Cargá a las personas que van a oler. Pasamos los aromas de a uno y cada uno vota. Al final sale el perfil olfativo del grupo.</p>
+    <div class="fld"><label for="emp">Empresa</label><input id="emp" value="${esc(G.emp)}" placeholder="Grupo Cóndor · Mercedes-Benz" oninput="G.emp=this.value;guardar()" onchange="re()"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld"><label for="ci">Ciudad</label><input id="ci" value="${esc(G.ciudad)}" oninput="G.ciudad=this.value;guardar()"></div>
+      <div class="fld"><label for="m2">Metros² <small>(si son varios: 300 + 80)</small></label><input id="m2" value="${esc(G.m2)}" inputmode="text" placeholder="Salón + oficinas" oninput="G.m2=this.value;guardar()"></div></div>
+    <div class="fld"><label for="bu">Qué buscan <small>(opcional)</small></label><input id="bu" value="${esc(G.busca)}" placeholder="Showroom, oficinas, sala de espera…" oninput="G.busca=this.value;guardar()"></div>
+    <h2>Participantes (${G.gente.length})</h2>
+    <div class="addp"><input id="pn" placeholder="Nombre" onkeydown="if(event.key==='Enter')agregar()"><input id="pc" placeholder="Cargo (opcional)" onkeydown="if(event.key==='Enter')agregar()"><button class="btn" style="width:auto;padding:0 18px" onclick="agregar()">Agregar</button></div>
+    <div class="chips">${G.gente.map(p=>`<span class="chip">${esc(p.nom)}${p.cargo ? ` <small style="color:var(--dim)">${esc(p.cargo)}</small>` : ''}<button onclick="quitar('${p.id}')" aria-label="Quitar a ${esc(p.nom)}">✕</button></span>`).join('')}</div>
+    <h2>Muestrarios</h2>
+    <div class="kits"><button aria-pressed="${G.kits.perfumes}" onclick="G.kits.perfumes=!G.kits.perfumes;guardar();re()">Tapa rosa<small>${PERFS.length} perfumes · personalidad</small></button>
+      <button aria-pressed="${G.kits.notas}" onclick="G.kits.notas=!G.kits.notas;guardar();re()">Tapa dorada<small>${NOTAS.length} notas · fórmula</small></button></div>
+    ${G.paso==='inicio' && (G.est || Object.keys(G.v).length) ? `<button class="btn ghost" style="margin-top:18px" onclick="nuevoGrupo()">Empezar otro grupo</button>` : ''}`;
+}
+function agregar(){ const n = $('#pn').value.trim(); if(!n) return; G.gente.push({id:'p'+Date.now().toString(36), nom:n, cargo:$('#pc').value.trim()}); guardar(); re(); setTimeout(()=>$('#pn').focus(), 30); }
+function quitar(id){ const p = G.gente.find(x=>x.id===id); if(Object.keys(G.v[id]||{}).length && !confirm('¿Quitar a ' + p.nom + '? Se borran sus votos.')) return; G.gente = G.gente.filter(x=>x.id!==id); delete G.v[id]; guardar(); re(); }
+function empezar(){ registrar('Empezó'); ir('cata'); }
+function nuevoGrupo(){ if(!confirm('¿Empezar con otro grupo? El anterior ya quedó guardado.')) return; registrar(G.est || 'Terminó'); G = nuevo(); guardar(); pintar(); }
+
+function vCata(){
+  const L = lista(), a = L[G.i]; if(!a){ ir('resumen'); return ''; }
+  const ult = G.i === L.length-1, faltan = G.gente.filter(p=>voto(p.id, a.k)==null).length;
+  fijo(`<button class="btn ghost" onclick="atras()">Atrás</button><button class="btn" onclick="sig()">${ult ? 'Ver el perfil del grupo' : faltan === G.gente.length ? 'Saltear' : 'Siguiente'}</button>`);
+  const vis = a.kit==='notas' ? `<img class="foto" src="${IMGS[a.id]||''}" alt="">` : `<div class="frasco" aria-hidden="true"><div class="tapa"></div><div class="vidrio">${a.num}</div></div>`;
+  return `<div class="cata2"><div class="izq">${vis}<div class="eb">${a.kit==='notas' ? 'Tapa dorada · ' + ETN[a.et] + ' · ' + esc(a.fam) : 'Tapa rosa · ' + esc(a.fam)}</div>
+      <h1>${esc(nombreA(a))}</h1>${a.kit==='notas' ? `<div class="apodo">${esc(a.p)}</div>${a.ficha.desc ? `<div class="desc">${esc(a.ficha.desc)}</div>` : ''}` : ''}</div>
+    <div><h2>¿Qué le parece a cada uno?</h2>
+      <div class="gente">${G.gente.map(p=>{ const v = voto(p.id, a.k); return `<div class="per"><div class="nm">${esc(p.nom)}${p.cargo ? `<small>${esc(p.cargo)}</small>` : ''}</div>
+        ${VOTOS.map(([k,s,t])=>`<button class="${k===0?'no':''}" aria-pressed="${v===k}" aria-label="${esc(p.nom)}: ${t}" onclick="votar('${p.id}',${k})"><b>${s}</b>${t}</button>`).join('')}</div>`; }).join('')}</div>
+      <div class="todos"><span class="sub" style="font-size:12.5px;align-self:center">A todos:</span>${VOTOS.map(([k,s,t])=>`<button onclick="todos(${k})">${s} ${t}</button>`).join('')}</div>
+      <div class="fld" style="margin-top:14px"><label for="com">Comentarios del grupo <small>(qué dijeron, qué les recuerda)</small></label><textarea id="com" rows="2" maxlength="240" oninput="G.com['${a.k}']=this.value;guardar()">${esc(G.com[a.k]||'')}</textarea></div>
+      <button class="btn ghost" style="margin-top:12px" onclick="ir('indice')">Ver todos los aromas</button></div></div>`;
+}
+function votar(pid, k){ const a = lista()[G.i], m = G.v[pid] || (G.v[pid] = {}); if(m[a.k]===k) delete m[a.k]; else m[a.k] = k; guardar(); re(); }
+function todos(k){ const a = lista()[G.i]; G.gente.forEach(p=>{ (G.v[p.id] || (G.v[p.id] = {}))[a.k] = k; }); guardar(); re(); }
+function sig(){ const L = lista(); if(G.i < L.length-1){ G.i++; guardar(); if(G.i % 5 === 0) registrar('En curso'); pintar(); window.scrollTo(0,0); } else { registrar('Terminó la cata'); ir('resumen'); } }
+function vIndice(){
+  fijo(`<button class="btn" onclick="ir('resumen')">Ver el perfil del grupo</button>`);
+  return `<div class="eb">Aromas</div><h1>Todos los aromas</h1><p class="sub">Tocá uno para volver a olerlo o cambiar votos. ✓ = votaron todos.</p>
+    <div class="grilla">${lista().map((a,i)=>{ const pt = puntaje(a); return `<button class="${pt && pt.todos ? 'hecho' : ''}" onclick="G.i=${i};ir('cata')"><span class="v">${pt ? (pt.todos ? '✓' : pt.n + '/' + G.gente.length) : ''}</span>
+      ${a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`}<span class="n">${esc(a.kit==='notas' ? a.n : 'N° ' + a.num)}</span></button>`; }).join('')}</div>`;
+}
+
+function vResumen(){
+  fijo(`<button class="btn ghost" onclick="ir('cata')">Seguir oliendo</button><button class="btn" onclick="registrar('Terminó');aviso('Guardado en la planilla')">Guardar</button>`);
+  const fila = x => { const a = x.a, pt = x.pt, img = a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`;
+    return `<div class="rk">${img}<div><b>${esc(nombreA(a))}</b><small>${pt.aman ? '♥ ' + pt.aman + ' · ' : ''}${pt.nos ? '✕ ' + pt.nos + ' · ' : ''}votaron ${pt.n} de ${G.gente.length}</small>
+      <div class="barra"><i style="width:${Math.round(pt.media/3*100)}%"></i></div></div><div class="pts">${(Math.round(pt.media*10)/10).toString().replace('.',',')} / 3</div></div>`; };
+  const top = kit => ranking(kit).slice(0, 6);
+  const divide = lista().map(a=>({a, pt:puntaje(a)})).filter(x=>x.pt && x.pt.aman && x.pt.nos);
+  const fams = familias();
+  return `<div class="eb">Perfil olfativo del grupo</div><h1>${esc(G.emp.trim())}</h1>
+    <p class="sub">${G.gente.length} personas · ${lista().filter(a=>puntaje(a)).length} aromas evaluados${fams.length ? ' · Familias: ' + esc(fams.join(', ')) : ''}</p>
+    <div class="cols">
+      ${G.kits.notas ? `<div class="card"><div class="eb">Las notas que más gustaron</div>${top('notas').map(fila).join('') || '<p class="sub">Todavía sin votos.</p>'}</div>` : ''}
+      ${G.kits.perfumes ? `<div class="card"><div class="eb">Los perfumes que más gustaron</div>${top('perfumes').map(fila).join('') || '<p class="sub">Todavía sin votos.</p>'}</div>` : ''}
+    </div>
+    ${divide.length ? `<div class="card" style="margin-top:14px"><div class="eb">Dividieron opiniones</div><p style="margin-top:6px">${divide.slice(0,10).map(x=>esc(nombreA(x.a))).join(', ')}${divide.length>10 ? ' y ' + (divide.length-10) + ' más' : ''}</p></div>` : ''}
+    <h2>Cada uno</h2>
+    <div class="cols">${G.gente.map(p=>{ const f = favDe(p); return `<div class="card"><b style="font-weight:600">${esc(p.nom)}</b>${p.cargo ? ` <span class="sub" style="font-size:13px">${esc(p.cargo)}</span>` : ''}
+      <p style="margin-top:4px;font-size:14px">${f.length ? '♥ ' + esc(f.slice(0,6).join(', ')) : '<span class="sub">Sin "me encanta" todavía</span>'}</p></div>`; }).join('')}</div>
+    <p class="metodo" style="font-size:13px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.5">Con estos votos, el método Emotional Reminder cruza los gustos de todo el equipo con la estructura de más de 24.000 perfumes y diseña una fragancia de autor para la marca.</p>`;
+}
+
+const FIRMA = `<div class="firma"><img src="${LOGOS.circular}" alt=""><b>Agustín Melazo Díaz</b>Licenciado en Biotecnología<br>Especialista en perfumería personalizada</div>`;
+function pintar(){
+  if(G.paso!=='inicio' && (!G.emp.trim() || !G.gente.length || !lista().length)) G.paso = 'inicio';
+  if(G.i >= lista().length) G.i = 0;
+  barra();
+  const V = {inicio:vInicio, cata:vCata, indice:vIndice, resumen:vResumen};
+  $('#app').innerHTML = (V[G.paso] || vInicio)() + FIRMA;
+}
+pintar(); vaciar();
+</script>
+</body>
+</html>

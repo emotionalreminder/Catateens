@@ -1,4 +1,4 @@
-# Arma paraguay/index.html (visitas) y paraguay/cata/index.html (catas en evento).
+# Arma paraguay/index.html (visitas), paraguay/cata/index.html (catas en evento) y paraguay/grupo/index.html (cata en grupo, tablet).
 # Uso: cd paraguay/fuente && python3 -I armar.py [URL_DEL_SCRIPT]
 import os, io, sys, json, base64
 from PIL import Image
@@ -53,3 +53,10 @@ if os.path.exists(os.path.join(AQUI, 'cata.html')):
     h2 = comun(open(os.path.join(AQUI, 'cata.html')).read().replace('/*__CSS__*/', css))
     open(os.path.join(AQUI, '..', 'cata', 'index.html'), 'w').write(h2)
     print('cata ok', round(len(h2)/1024), 'KB')
+if os.path.exists(os.path.join(AQUI, 'grupo.html')):
+    os.makedirs(os.path.join(AQUI, '..', 'grupo'), exist_ok=True)
+    import re
+    css = re.search(r'<style>(.*?)</style>', open(os.path.join(AQUI, 'app.html')).read(), re.S).group(1)
+    h3 = comun(open(os.path.join(AQUI, 'grupo.html')).read().replace('/*__CSS__*/', css).replace('__PERFUMES__', open(os.path.join(AQUI, 'perfumes.json')).read()))
+    open(os.path.join(AQUI, '..', 'grupo', 'index.html'), 'w').write(h3)
+    print('grupo ok', round(len(h3)/1024), 'KB')

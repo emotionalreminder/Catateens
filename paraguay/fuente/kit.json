@@ -65,9 +65,9 @@
   },
   {
    "et": "cima",
-   "fam": "Especiada · Aromática",
-   "tit": "Los de autor",
-   "baj": "Ya son perfumes completos: abren, tienen corazón y tienen fondo.",
+   "fam": "Especiada",
+   "tit": "Las especias",
+   "baj": "Ya es un perfume completo: abre picante y baja a tabaco y cuero.",
    "dato": "Un acorde de autor es una fórmula entera metida en un solo frasco.",
    "notas": [
     {
@@ -75,12 +75,6 @@
      "n": "Especias",
      "p": "El fuego",
      "f": 8
-    },
-    {
-     "id": "aromatico",
-     "n": "Aromático",
-     "p": "El viajero",
-     "f": 7
     }
    ]
   },
@@ -135,6 +129,21 @@
      "n": "Azahar",
      "p": "La luminosa",
      "f": 5
+    }
+   ]
+  },
+  {
+   "et": "corazon",
+   "fam": "Aromática",
+   "tit": "Lo aromático",
+   "baj": "Un perfume entero con el corazón en la lavanda y el coco.",
+   "dato": "Las aromáticas son hierbas de cocina: lavanda, salvia, romero. Por eso huelen a limpio y a casa.",
+   "notas": [
+    {
+     "id": "aromatico",
+     "n": "Aromático",
+     "p": "El viajero",
+     "f": 7
     }
    ]
   },
@@ -224,10 +233,10 @@
   },
   {
    "et": "fondo",
-   "fam": "Musky · Moléculas",
+   "fam": "Musky",
    "tit": "Los invisibles",
-   "baj": "Huelen a piel limpia. No se notan cuando están: se notan cuando faltan.",
-   "dato": "Galaxolide e Iso E Super son moléculas: casi no se huelen solas y cambian todo lo demás.",
+   "baj": "Huele a piel limpia. No se nota cuando está: se nota cuando falta.",
+   "dato": "El musk de perfumería ya no sale de ningún animal: es todo de laboratorio.",
    "notas": [
     {
      "id": "musk",
@@ -454,7 +463,7 @@
    "ext": "Fórmula completa de salida a fondo",
    "comp": "Lavanda, pimienta negra, agua de coco, iris, sal, vainilla, incienso",
    "ev": "De salida a fondo",
-   "aporta": "Un perfume entero: lavanda fresca y salada arriba, un corazón cremoso de coco e iris y un fondo de vainilla con incienso. Elegante y distinto.",
+   "aporta": "Un perfume entero que vive en el corazón: lavanda fresca y salada, un centro cremoso de coco e iris y un fondo de vainilla con incienso. Elegante y distinto.",
    "desc": "FRESCO · SALADO · ELEGANTE"
   },
   "galaxolide": {

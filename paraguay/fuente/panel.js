@@ -136,7 +136,7 @@ function vAchuCli(){
   return `<div class="eb">${esc([c.tipo, c.ciudad].filter(Boolean).join(' · '))}</div><h1>${esc(c.nombre)}</h1>
     <div class="card"><dl class="tec">${[['WhatsApp',c.wa],['Espacio',c.m2 && c.m2+' m²'],['Hoy usa',c.usa],['Nota',c.busca],['Estado',c.estado]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
     ${bloqueGustos(c)}
-    <h2>Presupuesto</h2>${pres.length ? pres.map(p=>`<div class="card"><div class="eb">${esc(p['Fecha'])}</div><div style="white-space:pre-line;margin-top:6px">${esc(p['Resumen'])}</div>
+    <h2>Presupuesto</h2>${pres.length ? pres.map(p=>`<div class="card"><div class="eb">${esc(p['Fecha'])}${p['Etapa'] ? ' · Presupuesto ' + esc(p['Etapa'].toLowerCase()) : ''}</div><div style="white-space:pre-line;margin-top:6px">${esc(p['Resumen'])}</div>
       ${p['Total'] ? `<div style="margin-top:10px;font-weight:600">Total: ${esc(p['Total'])}</div>` : `<p class="sub" style="font-size:13px;margin-top:8px">El precio te lo pasa Emotional Reminder.</p>`}</div>`).join('') : '<p class="sub">Todavía no hay presupuesto. Emotional Reminder lo prepara con la cata.</p>'}
     <h2>Visitas</h2>${vis.length ? vis.map(v=>`<div class="card vis"><b>${esc(v['Hora']||'')}</b><div style="text-transform:capitalize">${fechaLarga(v['Fecha'])}<div class="sub" style="font-size:13px;text-transform:none">${esc([v['Lugar'],v['Nota']].filter(Boolean).join(' · '))}</div></div></div>`).join('') : '<p class="sub">Sin visitas.</p>'}
     <button class="btn ghost" style="margin-top:14px" onclick="UI.tab='agenda';guardarUI();ir('achu');setTimeout(()=>{const i=document.getElementById('v_cli');if(i){i.value=${JSON.stringify(c.nombre).replace(/"/g,'&quot;')};i.scrollIntoView({block:'center'});}},50)">Agendar visita</button>`;
@@ -188,18 +188,18 @@ function vAdminCli(){
     <div class="card"><dl class="tec">${[['WhatsApp',c.wa],['Espacio',c.m2 && c.m2+' m²'],['Ambientes',f['Cantidad de ambientes']],['Hoy usa',c.usa],['Busca',c.busca],['Factura',f['Tipo de factura']],['RUC',f['RUC']],['Dir. fiscal',f['Dirección fiscal']],['Obs. de Achu',c.obs],['Estado',c.estado]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
     ${bloqueGustos(c)}
     ${bloqueFormula(c)}
-    ${ult ? `<h2>Presupuesto (${esc(ult['Estado'])})</h2><div class="card"><div style="white-space:pre-line">${esc(ult['Resumen'])}</div><div style="margin-top:8px;font-weight:600">${esc(ult['Total para el cliente']||'')}</div>
+    ${ult ? `<h2>Presupuesto ${esc((ult['Etapa']||'').split(' ')[0].toLowerCase())} (${esc(ult['Estado'])})</h2><div class="card"><div style="white-space:pre-line">${esc(ult['Resumen'])}</div><div style="margin-top:8px;font-weight:600">${esc(ult['Total para el cliente']||'')}</div>
       <div class="sub" style="font-size:13px">Costo ${esc(ult['Costo US$']||'')} · Tu ganancia ${esc(ult['Ganancia ER US$']||'')} · Achu ${esc(ult['Achu US$']||'')}</div></div>` : ''}`;
 }
 
 /* ---------- fórmula sugerida del cliente (solo administración, con costos) ----------
    Las materias primas van al 20 % en alcohol: 160 g de esencia en 800 g = 1 litro. Un gramo de mezcla = 0,2 g de esencia + 1 ml de alcohol.
-   Costos: COSTOS.materias_py en el script (US$ por kg de esencia pura) y COSTOS.alcohol_py_ars_l ($ por litro). */
+   Costos: COSTOS.materias_py en el script (US$ por kg de esencia pura) y COSTOS.alcohol_usd_l (US$ por litro). */
 const TAMANOS = [[15,'Muestra 15 ml'],[18,'Tubito 18 ml'],[30,'30 ml'],[50,'50 ml'],[60,'60 ml'],[100,'100 ml']];
 function formulaDe(c){ try{ const d = JSON.parse((c.fila||{})['Fórmula (datos)'] || 'null'); if(!d || !d.n) return null;
   return {notas:d.n.map(([id,pct,rol])=>({id, pct, rol, nombre:NOMBRE_MAT(id)})), avisos:d.av||[]}; }catch(e){ return null; } }
 function costoGramo(id){ const d = REM.admin, c = d && d.costos || {}, mp = c.materias_py || {}, dol = (d && d.precios || {}).dolar_venta || 1655;
-  if(mp[id]==null) return null; const alc = (c.alcohol_py_ars_l || 7500) / dol; return mp[id] * 0.2 / 1000 + alc * 0.001; }
+  if(mp[id]==null) return null; const alc = c.alcohol_usd_l != null ? c.alcohol_usd_l : (c.alcohol_py_ars_l || 7500) / dol; return mp[id] * 0.2 / 1000 + alc * 0.001; }
 function costoFormula(f, ml){ const g = ER.gramos(f, ml*0.8, ml <= 20 ? 0.1 : 0.5); let tot = 0, falta = false;
   g.forEach(n=>{ const u = costoGramo(n.id); n.costo = u==null ? null : u*n.cantidad; if(u==null) falta = true; else tot += n.costo; }); return {g, tot, falta}; }
 const fmtU2 = x => 'US$ ' + (Math.round(x*100)/100).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -232,11 +232,31 @@ function abrirPresupuesto(k){
   const d = REM.admin, c = clientesDe(d).find(x=>x.k===k), ult = presDe(d, c).slice(-1)[0];
   let datos = null; try{ datos = ult && JSON.parse(ult['Datos'] || 'null'); }catch(e){}
   const pre = c.pre || (CLIENTES.find(x=>nz(x.nombre)===nz(c.nombre))||{}).id;
-  UI.pres = datos || {id:'pr-'+uid(), cli:k, nombre:c.nombre, factor:(d.costos||{}).factor||2.5, achuPct:0.10, achuModo:'sale', mostrarTotal:false, lineas:JSON.parse(JSON.stringify(PRESETS[pre] || [{t:'maq', modelo:'edimburgo', cant:1, espacio:''}, {t:'env', usd:(d.costos||{}).envio_py||300}]))};
+  UI.pres = datos || {id:'pr-'+uid(), cli:k, nombre:c.nombre, factor:(d.costos||{}).factor||2.5, achuPct:0.10, achuModo:'sale', mostrarTotal:false, etapa:'Base', lineas:JSON.parse(JSON.stringify(PRESETS[pre] || presupuestoBase(c, d)))};
   ir('admin_pres');
 }
+/* presupuesto base: por cada espacio (m² × alto de techo = m³) elige la combinación de máquinas más barata que lo cubre,
+   con su recarga, y suma el envío. Es un punto de partida: después lo ajustás y lo aprobás. */
+const MAQ_DEF = {cardiff:100, edimburgo:200, windsor:3000};   // m³ por si la planilla todavía no los tiene (Balmoral es para autos)
+function presupuestoBase(c, d){
+  const co = d.costos || {}, p = d.precios || {}, alto = co.alto_techo || 2.7, e0 = (co.esencias && co.esencias[0] || [''])[0];
+  const espacios = (String(c.m2 || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => Number(x.replace(',', '.'))).filter(x => x > 0);
+  const out = [];
+  espacios.forEach((m2, i) => {
+    const m3 = m2 * alto, nom = espacios.length > 1 ? 'Espacio ' + (i + 1) + ' · ' + m2 + ' m²' : m2 + ' m²';
+    let mejor = null;
+    Object.keys(MAQ_DEF).forEach(k => { const cap = p['maquina_' + k + '_m3'] || MAQ_DEF[k], pr = p['maquina_' + k] || 0, n = Math.ceil(m3 / cap);
+      const costo = pr ? n * pr : n * cap;   // sin precio, la de mayor cobertura gana por menos unidades
+      if(!mejor || costo < mejor.costo) mejor = {k, n, costo}; });
+    out.push({t:'maq', modelo:mejor.k, cant:mejor.n, espacio:nom + ' (' + Math.round(m3) + ' m³)'});
+    out.push({t:'rec', esencia:e0, litros:(mejor.k === 'cardiff' ? 5 : 10) * mejor.n, espacio:nom});
+  });
+  if(!out.length) out.push({t:'maq', modelo:'edimburgo', cant:1, espacio:''}, {t:'rec', esencia:e0, litros:10, espacio:''});
+  out.push({t:'env', usd:co.envio_py || 300});
+  return out;
+}
 function ctx(){ const d = REM.admin, c = d.costos, p = d.precios || {}, dol = p.dolar_venta || 1625;
-  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:c.alcohol_ars_l/dol, maq:m=>({ars:p['maquina_'+m]||0, m3:p['maquina_'+m+'_m3']||0}), ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1] : 0; }}; }
+  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:(c.alcohol_usd_l != null ? c.alcohol_usd_l : c.alcohol_ars_l/dol), maq:m=>({ars:p['maquina_'+m]||0, m3:p['maquina_'+m+'_m3']||0}), ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1] : 0; }}; }
 const NOM_MAQ = {windsor:'Windsor (grande)', edimburgo:'Edimburgo (mediana)', cardiff:'Cardiff (chica)', balmoral:'Balmoral (autos)'};
 function calcLinea(l, X, factor){
   const u = l.usd != null && l.t!=='env' && l.t!=='otro' && l.usdManual ? Number(l.usd) : X.ess(l.esencia);
@@ -272,12 +292,14 @@ function vPres(){
     if(l.t==='env') campos = `<label>US$${num(i,'usd',l.usd||0)}</label>`;
     if(l.t==='pam') campos = `${sel(i,'ml',TAMANOS.map(([m,t])=>[String(m),t]),String(l.ml))}<label>Cant.${num(i,'cant',l.cant||1)}</label><label>Envase US$${num(i,'envase',l.envase||0,0.01)}</label>${!l.f ? '<span class="sub">Sumalo desde la fórmula del cliente</span>' : ''}`;
     if(l.t==='otro') campos = `${txt(i,'desc',l.desc,'Descripción')}<label>Costo US$${num(i,'costo',l.costo||0,0.01)}</label><label>Precio US$${num(i,'precio',l.precio||0,0.01)}</label>`;
+    if(['rec','dif','jab','per'].includes(l.t) && !ess.find(e=>e[0]===l.esencia)) campos += `<p class="aviso" style="margin:6px 0 0">«${esc(l.esencia)}» ya no está en la lista de esencias: elegí otra.</p>`;
     return `<div class="card linea"><div class="lt"><b>${esc((TIPOS_LINEA.find(t=>t[0]===l.t)||[])[1])}</b><button class="mini" onclick="UI.pres.lineas.splice(${i},1);pintarPres()" aria-label="Quitar">✕</button></div>
       <div class="campos">${campos}</div><div class="lr"><span>Costo ${fmtU(x.costo)}</span><span>Precio <b>${fmtU(x.precio)}</b></span>${x.jm ? `<span>Comisión JM ${fmtU(x.jm)}</span>` : ''}</div></div>`; };
   return `<div class="eb">Presupuesto</div><h1>${esc(pr.nombre)}</h1>
     <div class="card"><dl class="tec"><dt>Dólar</dt><dd>BNA venta $ ${X.dol}</dd><dt>Factor</dt><dd><input type="number" step="0.1" value="${pr.factor}" style="width:80px" onchange="UI.pres.factor=Number(this.value);pintarPres()"></dd>
       <dt>${esc(CONFIG.VENDEDORA)}</dt><dd><input type="number" step="1" value="${Math.round(pr.achuPct*100)}" style="width:70px" onchange="UI.pres.achuPct=Number(this.value)/100;pintarPres()"> %
         <select onchange="UI.pres.achuModo=this.value;pintarPres()"><option value="sale" ${pr.achuModo==='sale'?'selected':''}>sale de mi ganancia</option><option value="suma" ${pr.achuModo==='suma'?'selected':''}>se suma al precio</option></select></dd>
+      <dt>Etapa</dt><dd><select onchange="UI.pres.etapa=this.value"><option value="Base" ${pr.etapa!=='Final'?'selected':''}>Presupuesto base (estimado)</option><option value="Final" ${pr.etapa==='Final'?'selected':''}>Presupuesto final (aprobado)</option></select></dd>
       <dt>Achu ve</dt><dd><label style="font-size:14px"><input type="checkbox" ${pr.mostrarTotal?'checked':''} onchange="UI.pres.mostrarTotal=this.checked"> el total final (nunca los costos)</label></dd></dl></div>
     <div id="lineas">${T.ls.map(linea).join('')}</div>
     <div class="fld"><select id="nueva" onchange="if(this.value){agregarLinea(this.value);this.value=''}"><option value="">+ Agregar producto…</option>${TIPOS_LINEA.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
@@ -294,7 +316,7 @@ function agregarLinea(t){ const c = REM.admin.costos, e0 = c.esencias[0][0];
 function guardarPres(estado){
   const pr = UI.pres, T = totales(pr), d = REM.admin, ahora = new Date().toLocaleString('es-PY');
   const resumen = T.ls.map(x=>'• ' + x.txt).join('\n');
-  const o = {'Cliente':pr.nombre, 'Clave cliente':pr.cli, 'Fecha':ahora, 'Estado':estado, 'Mostrar total a Achu':pr.mostrarTotal ? 'Sí' : 'No',
+  const o = {'Cliente':pr.nombre, 'Clave cliente':pr.cli, 'Fecha':ahora, 'Estado':estado, 'Etapa':pr.etapa==='Final' ? 'Final (aprobado)' : 'Base (estimado)', 'Mostrar total a Achu':pr.mostrarTotal ? 'Sí' : 'No',
     'Total para el cliente':fmtU(T.total) + (T.pyg ? ' · ' + fmtG(T.pyg) : ''), 'Total US$':Math.round(T.total*100)/100, 'Costo US$':Math.round(T.costo*100)/100,
     'Comisión JM US$':Math.round(T.jm*100)/100, 'Achu US$':Math.round(T.achu*100)/100, 'Ganancia ER US$':Math.round(T.gan*100)/100, 'Dólar':T.X.dol, 'Factor':pr.factor,
     'Resumen':resumen, 'Datos':JSON.stringify(pr)};
@@ -318,6 +340,7 @@ async function bajarPresupuesto(){
     t('EMOTIONAL REMINDER · AROMA PARA TUS ESPACIOS', W/2, 20, 600, GOLD, 'center', 0, 34, 5);
     t('Propuesta para ' + pr.nombre, W/2, 54, 200, INK, 'center', W-2*M, 66);
     t(new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}), W/2, 22, 300, DIM, 'center', 0, 40);
+    if(pr.etapa !== 'Final') t('Presupuesto estimado · sujeto a confirmación', W/2, 20, 400, GOLD, 'center', 0, 36, 2);
     y += 20;
     T.ls.forEach(x=>{ const l = x.l, y0 = y; if(dib){ c.strokeStyle = 'rgba(201,164,92,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(M, y); c.lineTo(W-M, y); c.stroke(); } y += 24;
       let tx = M;

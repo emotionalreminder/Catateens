@@ -1356,6 +1356,7 @@ function vPrecios(d){
   return `<div class="card"><dl class="tec"><dt>Dólar BNA venta</dt><dd>${dol ? '$ ' + dol : '—'} <span class="sub">${esc(p._fecha_dolar_venta ? new Date(p._fecha_dolar_venta).toLocaleString('es-AR') : '')}</span></dd>
     <dt>Guaraníes</dt><dd>${p.guaranies_por_dolar ? Math.round(p.guaranies_por_dolar) + ' por dólar' : '—'}</dd>
     ${['windsor','edimburgo','cardiff','balmoral'].map(m=>`<dt style="text-transform:capitalize">${m}</dt><dd>${p['maquina_'+m] ? '$ ' + Math.round(p['maquina_'+m]).toLocaleString('es-AR') + ' web' + ((p.maquinas_divisor||1) > 1 ? ' ÷ ' + p.maquinas_divisor : '') + ' = ' + fmtU(p['maquina_'+m]/(p.maquinas_divisor||1)/dol) + ' · ' + p['maquina_'+m+'_m3'] + ' m³' : '—'}</dd>`).join('')}
+    <dt>Esencias</dt><dd>${(p.esencias_iva||1) > 1 ? 'con IVA (×' + p.esencias_iva + ')' : 'sin IVA (Acordes, efectivo)'}</dd><dt>Máquinas</dt><dd>${(p.maquinas_divisor||1) > 1 ? 'precio web ÷ ' + p.maquinas_divisor : 'precio web'}</dd>
     <dt>Factor</dt><dd>×${c.factor}</dd><dt>Comisión JM</dt><dd>${Math.round((c.comision_jm||0)*100)} %</dd><dt>Envío a PY</dt><dd>${fmtU(c.envio_py||0)}</dd>
     <dt>Máquina</dt><dd>${Math.round(c.maquina.aroma*100)} % aroma · ${Math.round(c.maquina.mmb*100)} % MMB · resto alcohol</dd><dt>Difusor</dt><dd>${Math.round(c.difusor.aroma*100)} % aroma · ${Math.round(c.difusor.mmb*100)} % MMB · resto alcohol</dd>
     <dt>Jabón</dt><dd>${Math.round(c.jabon.base*100)} % base · ${Math.round(c.jabon.aroma*100)} % aroma · resto agua</dd></dl>
@@ -1381,7 +1382,7 @@ const TAMANOS = [[15,'Muestra 15 ml'],[18,'Tubito 18 ml'],[30,'30 ml'],[50,'50 m
 function formulaDe(c){ try{ const d = JSON.parse((c.fila||{})['Fórmula (datos)'] || 'null'); if(!d || !d.n) return null;
   return {notas:d.n.map(([id,pct,rol])=>({id, pct, rol, nombre:NOMBRE_MAT(id)})), avisos:d.av||[]}; }catch(e){ return null; } }
 function costoGramo(id){ const d = REM.admin, c = d && d.costos || {}, mp = c.materias_py || {}, dol = (d && d.precios || {}).dolar_venta || 1655;
-  if(mp[id]==null) return null; const alc = c.alcohol_usd_l != null ? c.alcohol_usd_l : (c.alcohol_py_ars_l || 7500) / dol; return mp[id] * 0.2 / 1000 + alc * 0.001; }
+  if(mp[id]==null) return null; const iva = (d && d.precios || {}).esencias_iva || 1; const alc = c.alcohol_usd_l != null ? c.alcohol_usd_l : (c.alcohol_py_ars_l || 7500) / dol; return mp[id] * iva * 0.2 / 1000 + alc * 0.001; }
 function costoFormula(f, ml){ const g = ER.gramos(f, ml*0.8, ml <= 20 ? 0.1 : 0.5); let tot = 0, falta = false;
   g.forEach(n=>{ const u = costoGramo(n.id); n.costo = u==null ? null : u*n.cantidad; if(u==null) falta = true; else tot += n.costo; }); return {g, tot, falta}; }
 const fmtU2 = x => 'US$ ' + (Math.round(x*100)/100).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1438,7 +1439,7 @@ function presupuestoBase(c, d){
   return out;
 }
 function ctx(){ const d = REM.admin, c = d.costos, p = d.precios || {}, dol = p.dolar_venta || 1625;
-  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:(c.alcohol_usd_l != null ? c.alcohol_usd_l : c.alcohol_ars_l/dol), maq:m=>({ars:(p['maquina_'+m]||0)/(p.maquinas_divisor||1), m3:p['maquina_'+m+'_m3']||0}), div:p.maquinas_divisor||1, ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1] : 0; }}; }
+  return {c, dol, pyg:p.guaranies_por_dolar || 0, alc:(c.alcohol_usd_l != null ? c.alcohol_usd_l : c.alcohol_ars_l/dol), maq:m=>({ars:(p['maquina_'+m]||0)/(p.maquinas_divisor||1), m3:p['maquina_'+m+'_m3']||0}), div:p.maquinas_divisor||1, ess:n=>{ const e = c.esencias.find(x=>x[0]===n); return e ? e[1]*(p.esencias_iva||1) : 0; }}; }
 const NOM_MAQ = {windsor:'Windsor (grande)', edimburgo:'Edimburgo (mediana)', cardiff:'Cardiff (chica)', balmoral:'Balmoral (autos)'};
 function calcLinea(l, X, factor){
   const u = l.usd != null && l.t!=='env' && l.t!=='otro' && l.usdManual ? Number(l.usd) : X.ess(l.esencia);

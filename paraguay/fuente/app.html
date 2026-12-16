@@ -154,7 +154,7 @@ const CLIENTES = [
         ['p_20','Rosa especiada y terrosa: la más compatible'],['p_9','Pomelo y jengibre en la salida'],['p_22','Rosa oscura con azafrán y oud'],['p_4','Jengibre y bergamota sobre tabaco'],['p_21','Jengibre y bergamota, más fresco']]}
 ];
 const CLI = Object.fromEntries(CLIENTES.map(c=>[c.id,c]));
-const KIT = __KIT__;          /* tapa dorada: las 25 materias primas del kit Paraguay (23 aromas + 2 moléculas) */
+const KIT = __KIT__;          /* tapa dorada: los 23 aromas del kit Paraguay (Iso E Super y Galaxolide no van: casi no huelen; el motor los suma como fijadores) */
 const PERFUMES = __PERFUMES__;  /* los 23 perfumes de tapa rosa */
 const FRA = __FRA__;
 /* ======================= motor de fórmulas (base-perfumes/match.js) ======================= */
@@ -187,8 +187,8 @@ const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'
 const EMOCIONES = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
 const TIPOS = [['ambiente','🏠','Ambiente'],['piel','✋','Perfume de piel'],['evento','🎉','Evento']];
 
-/* lista de aromas: primero las 25 notas de tapa dorada (por grupo, de salida a fondo) y después los 23 perfumes */
-const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>NOTAS.push({...n, k:'n_'+n.id, kit:'notas', et:g.et, fam:g.fam, grupo:g.tit, ficha:KIT.T[n.id]||{}, famKey:KIT.F[n.id]})));
+/* lista de aromas: primero las 23 notas de tapa dorada (por grupo, de salida a fondo) y después los 23 perfumes */
+const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>(MAT.materias[n.id]||{}).tipo!=="molecula" && NOTAS.push({...n, k:'n_'+n.id, kit:'notas', et:g.et, fam:g.fam, grupo:g.tit, ficha:KIT.T[n.id]||{}, famKey:KIT.F[n.id]})));
 const PERFS = PERFUMES.map(p=>({...p, k:'p_'+p.num, kit:'perfumes'}));
 const TODOS = NOTAS.concat(PERFS); const POR = Object.fromEntries(TODOS.map(a=>[a.k,a]));
 const nombreA = a => a.kit==='notas' ? a.n : 'Perfume N° ' + a.num;
@@ -234,7 +234,7 @@ function filaCliente(){
   const cols = [['ID',P.id],['Código',P.cod],['Fecha',P.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',P.est],['Vendedora',CONFIG.VENDEDORA],
     ['Cliente',P.nom.trim()],['WhatsApp',P.wa.trim()],['Ciudad',P.ciudad.trim()],['Tipo',(TIPOS.find(t=>t[0]===P.tipo)||[])[2]||''],
     ['Metros cuadrados',P.m2],['Cantidad de ambientes',P.ambientes],['Tipo de evento',P.evento],['Cantidad de personas',P.personas],['Qué busca',P.busca.trim()],
-    ['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],['Cata',P.sug ? 'Sugerida (' + (CLI[P.sug]||{}).nombre + ')' + (P.libre ? ' + libre' : '') : 'Libre'],['Muestrarios',[P.kits.notas&&'Tapa dorada (25 notas)',P.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
+    ['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],['Cata',P.sug ? 'Sugerida (' + (CLI[P.sug]||{}).nombre + ')' + (P.libre ? ' + libre' : '') : 'Libre'],['Muestrarios',[P.kits.notas&&'Tapa dorada (23 notas)',P.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
     ['Notas favoritas',favoritos('notas').map(a=>a.n).join(', ')],['Perfumes favoritos',favoritos('perfumes').map(a=>`N° ${a.num} ${a.n}`).join(', ')],
     ['Emociones principales',emocionesTop().slice(0,3).join(', ')],['Familias olfativas',fams],['Observaciones de la vendedora',P.obs.trim()],['País',P.pais||''],['Moneda',P.moneda||''],['Tipo de factura',P.factura||''],['RUC',P.ruc||''],['Dirección fiscal',P.dirFiscal||''],['Dispositivo',P.dev]];
   try{ const f = formulaVisita(); if(f.notas.length) cols.push(['Fórmula sugerida', textoFormula(f)], ['Fórmula (datos)', JSON.stringify({v:1, n:f.notas.map(n=>[n.id, Math.round(n.pct*10000)/10000, n.rol]), av:f.avisos})]); }catch(e){}
@@ -341,7 +341,7 @@ function vCliente(){
     <div class="fld"><label>Perfumes que usa o le gustan <small>(opcional)</small></label>
       ${P.perf.map((v,i)=>`<div class="ac"><input id="pf${i}" value="${esc(v)}" autocomplete="off" placeholder="Perfume ${i+1}" aria-label="Perfume ${i+1}" oninput="tipear(${i},this.value)" onblur="setTimeout(()=>cerrarAc(${i}),200)"><div class="acl" id="acl${i}"></div></div>`).join('')}</div>
     <div class="fld"><label>Muestrarios que va a oler</label><div class="chips">
-      <button aria-pressed="${P.kits.notas}" onclick="P.kits.notas=!P.kits.notas;guardar();pintar()">25 notas (tapa dorada)</button>
+      <button aria-pressed="${P.kits.notas}" onclick="P.kits.notas=!P.kits.notas;guardar();pintar()">23 notas (tapa dorada)</button>
       <button aria-pressed="${P.kits.perfumes}" onclick="P.kits.perfumes=!P.kits.perfumes;guardar();pintar()">23 perfumes (tapa rosa)</button></div></div>`;
 }
 function chk(){ const b = $('#go'); if(b) b.disabled = !listoCliente(); barraTop(); }
@@ -395,7 +395,7 @@ function vIndice(){
   const bloque = (tit, l) => l.length ? `<h2>${tit}</h2><div class="grilla">${l.map(a=>`<button class="${P.v[a.k]!=null?'hecho':''}" onclick="P.i=${L.indexOf(a)};ir('cata')">
       <span class="v">${marca(a)}</span>${a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`}<span class="n">${esc(a.kit==='notas'?a.n:'N° '+a.num)}</span></button>`).join('')}</div>` : '';
   return `<div class="eb">Aromas</div><h1>Todos los aromas</h1><p class="sub">Tocá uno para olerlo o cambiar el voto.</p>
-    ${bloque('Tapa dorada · 25 notas', L.filter(a=>a.kit==='notas'))}${bloque('Perfumes tapa rosa', L.filter(a=>a.kit==='perfumes'))}`;
+    ${bloque('Tapa dorada · 23 notas', L.filter(a=>a.kit==='notas'))}${bloque('Perfumes tapa rosa', L.filter(a=>a.kit==='perfumes'))}`;
 }
 
 /* ---------- 3 · resumen ---------- */
@@ -469,7 +469,7 @@ async function dibujarFicha(){
     titulo('Perfil');
     dato('Emociones', emo.join(' · ')); dato('Familias', fams.map(k=>FAMN[k]).join(' · '));
     dato('Olió', `${L.filter(a=>P.v[a.k]!=null).length} de ${L.length} aromas · ♥ ${L.filter(a=>P.v[a.k]===3).length} · ✦ ${L.filter(a=>P.v[a.k]===2).length} · ◦ ${L.filter(a=>P.v[a.k]===1).length}`);
-    grupo('notas', 'Tapa dorada (25 notas)'); grupo('perfumes', 'Perfumes tapa rosa');
+    grupo('notas', 'Tapa dorada (23 notas)'); grupo('perfumes', 'Perfumes tapa rosa');
     /* fórmula sugerida: solo para el perfumista (la muestra se prepara después, nunca delante del cliente) */
     let F = null; try{ F = formulaVisita(); }catch(e){}
     if(F && F.notas.length){

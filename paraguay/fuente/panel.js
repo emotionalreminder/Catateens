@@ -8,7 +8,7 @@ const guardarUI = () => LS.set(CONFIG.LS+'_ui', {tab:UI.tab, cli:UI.cli, atab:UI
 const claveAdmin = () => { try{ return sessionStorage.getItem('er_py_admin') || ''; }catch(e){ return ''; } };
 const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const fechaLarga = iso => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('es-AR', {weekday:'long', day:'numeric', month:'long'}); };
-const fmtU = x => 'US$ ' + (Math.round(x*100)/100).toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:0});
+const fmtU = x => 'US$ ' + (Math.round(x*100)/100).toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:Math.abs(x) < 10 ? 2 : 0});
 const fmtG = x => '₲ ' + Math.round(x).toLocaleString('es-PY');
 
 /* envío genérico a la planilla (usa la misma cola que la cata: si no hay señal, sale después) */
@@ -187,12 +187,41 @@ function vAdminCli(){
   return `<div class="eb">${esc([c.tipo, c.ciudad, c.fecha].filter(Boolean).join(' · '))}</div><h1>${esc(c.nombre)}</h1>
     <div class="card"><dl class="tec">${[['WhatsApp',c.wa],['Espacio',c.m2 && c.m2+' m²'],['Ambientes',f['Cantidad de ambientes']],['Hoy usa',c.usa],['Busca',c.busca],['Factura',f['Tipo de factura']],['RUC',f['RUC']],['Dir. fiscal',f['Dirección fiscal']],['Obs. de Achu',c.obs],['Estado',c.estado]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
     ${bloqueGustos(c)}
+    ${bloqueFormula(c)}
     ${ult ? `<h2>Presupuesto (${esc(ult['Estado'])})</h2><div class="card"><div style="white-space:pre-line">${esc(ult['Resumen'])}</div><div style="margin-top:8px;font-weight:600">${esc(ult['Total para el cliente']||'')}</div>
       <div class="sub" style="font-size:13px">Costo ${esc(ult['Costo US$']||'')} · Tu ganancia ${esc(ult['Ganancia ER US$']||'')} · Achu ${esc(ult['Achu US$']||'')}</div></div>` : ''}`;
 }
 
+/* ---------- fórmula sugerida del cliente (solo administración, con costos) ----------
+   Las materias primas van al 20 % en alcohol: 160 g de esencia en 800 g = 1 litro. Un gramo de mezcla = 0,2 g de esencia + 1 ml de alcohol.
+   Costos: COSTOS.materias_py en el script (US$ por kg de esencia pura) y COSTOS.alcohol_py_ars_l ($ por litro). */
+const TAMANOS = [[15,'Muestra 15 ml'],[18,'Tubito 18 ml'],[30,'30 ml'],[50,'50 ml'],[60,'60 ml'],[100,'100 ml']];
+function formulaDe(c){ try{ const d = JSON.parse((c.fila||{})['Fórmula (datos)'] || 'null'); if(!d || !d.n) return null;
+  return {notas:d.n.map(([id,pct,rol])=>({id, pct, rol, nombre:NOMBRE_MAT(id)})), avisos:d.av||[]}; }catch(e){ return null; } }
+function costoGramo(id){ const d = REM.admin, c = d && d.costos || {}, mp = c.materias_py || {}, dol = (d && d.precios || {}).dolar_venta || 1655;
+  if(mp[id]==null) return null; const alc = (c.alcohol_py_ars_l || 7500) / dol; return mp[id] * 0.2 / 1000 + alc * 0.001; }
+function costoFormula(f, ml){ const g = ER.gramos(f, ml*0.8, ml <= 20 ? 0.1 : 0.5); let tot = 0, falta = false;
+  g.forEach(n=>{ const u = costoGramo(n.id); n.costo = u==null ? null : u*n.cantidad; if(u==null) falta = true; else tot += n.costo; }); return {g, tot, falta}; }
+const fmtU2 = x => 'US$ ' + (Math.round(x*100)/100).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
+function bloqueFormula(c){
+  const f = formulaDe(c); if(!f) return c.fila && c.fila['Fórmula sugerida'] ? `<h2>Fórmula sugerida</h2><p>${esc(c.fila['Fórmula sugerida'])}</p>` : '';
+  const ml = UI.fml || 15, R = costoFormula(f, ml);
+  return `<h2>Fórmula sugerida</h2><div class="card">
+    <div class="chips" style="margin-bottom:10px">${TAMANOS.map(([m,t])=>`<button aria-pressed="${ml===m}" onclick="UI.fml=${m};pintarPres()">${t}</button>`).join('')}</div>
+    <table class="ftab"><tr><th>Materia prima</th><th>%</th><th>Gramos</th><th>Costo</th></tr>
+    ${R.g.map(n=>{ const m = MAT.materias[n.id]||{}; return `<tr><td><b>${esc(n.nombre)}</b><br><small>${esc(ROL_TXT[n.rol]||'')}${m.referencia ? ' · ' + esc(m.referencia) : ''}</small></td>
+      <td>${Math.round(n.pct*1000)/10}</td><td><b>${n.cantidad}</b></td><td>${n.costo==null ? '—' : fmtU2(n.costo)}</td></tr>`; }).join('')}
+    <tr class="ft-tot"><td>Total ${ml} ml</td><td>100</td><td>${Math.round(ml*0.8*10)/10} g</td><td>${R.falta ? 'faltan costos' : fmtU2(R.tot)}</td></tr></table>
+    ${f.avisos.map(a=>`<p class="sub" style="font-size:13px;margin-top:6px">· ${esc(a)}</p>`).join('')}
+    ${R.falta ? `<p class="aviso" style="margin-top:8px">Faltan los costos de las materias primas en el script (COSTOS.materias_py).</p>` : ''}
+    <p class="sub" style="font-size:12px;margin-top:8px">Costo del líquido, sin envase. Materias primas al 20 % en alcohol: ${ml} ml = ${Math.round(ml*0.8*10)/10} g.</p>
+    <button class="btn ghost" onclick="agregarPam('${esc(c.k)}', ${ml})">+ Sumar al presupuesto (${ml} ml)</button></div>`;
+}
+function agregarPam(k, ml){ const c = clientesDe(REM.admin).find(x=>x.k===k), f = formulaDe(c); if(!f) return;
+  const nuevo = !presDe(REM.admin, c).length; abrirPresupuesto(k); if(nuevo) UI.pres.lineas = []; UI.pres.lineas.push({t:'pam', ml, cant:1, envase:0, f:f.notas.map(n=>[n.id, n.pct, n.rol])}); pintarPres(); }
+
 /* ---------- armador de presupuestos ---------- */
-const TIPOS_LINEA = [['maq','Máquina'],['rec','Recarga para máquina'],['dif','Difusor de varillas'],['jab','Jabón de manos'],['per','Perfume 100 ml'],['env','Envío a Paraguay'],['otro','Otro']];
+const TIPOS_LINEA = [['pam','Perfume a medida (fórmula)'],['maq','Máquina'],['rec','Recarga para máquina'],['dif','Difusor de varillas'],['jab','Jabón de manos'],['per','Perfume 100 ml'],['env','Envío a Paraguay'],['otro','Otro']];
 const PRESETS = {
   susana: [{t:'maq', modelo:'edimburgo', cant:1, espacio:'Casa · 115 m²'}, {t:'maq', modelo:'edimburgo', cant:1, espacio:'Quincho · 60 m²'}, {t:'maq', modelo:'edimburgo', cant:1, espacio:'Oficina del esposo'},
     {t:'rec', espacio:'Casa', esencia:'Acorde Marino M (Bruma de mar)', litros:10}, {t:'rec', espacio:'Quincho', esencia:'Rose Prick (Tom Ford)', litros:10}, {t:'rec', espacio:'Oficina del esposo', esencia:'Oud Wood (Tom Ford)', litros:10},
@@ -217,6 +246,8 @@ function calcLinea(l, X, factor){
   if(l.t==='dif'){ const k = liq(X.c.difusor)*l.litros + (l.varillas||0)*X.c.varillas_pack_usd; return {costo:k, precio:k*factor, jm:0, txt:`Difusor ${l.litros} L · ${l.esencia}${l.varillas ? ' · ' + l.varillas*100 + ' varillas' : ''}${l.espacio ? ' · ' + l.espacio : ''}`}; }
   if(l.t==='jab'){ const k = (X.c.jabon.base*X.c.jabon.base_usd_kg + X.c.jabon.aroma*u)*l.litros; return {costo:k, precio:k*factor, jm:0, txt:`Jabón de manos ${l.litros} L · ${l.esencia}`}; }
   if(l.t==='per'){ const n = l.cant||1; return {costo:n*X.c.perfume100.costo_ars/X.dol, precio:n*X.c.perfume100.precio_ars/X.dol, jm:0, txt:`${n} × Perfume 100 ml · ${l.esencia}${l.extra ? ' · ' + l.extra : ''}`}; }
+  if(l.t==='pam'){ const f = {notas:(l.f||[]).map(([id,pct,rol])=>({id, pct, rol})), avisos:[]}, R = costoFormula(f, Number(l.ml)||15), n = l.cant||1;
+    const k = (R.tot + (Number(l.envase)||0)) * n; return {costo:k, precio:k*factor, jm:0, txt:`${n} × Perfume a medida ${l.ml} ml${f.notas.length ? ' (' + f.notas.map(x=>NOMBRE_MAT(x.id)).join(', ') + ')' : ''}${R.falta ? ' · faltan costos' : ''}`}; }
   if(l.t==='env') return {costo:Number(l.usd)||0, precio:Number(l.usd)||0, jm:0, txt:'Envío a Paraguay'};
   return {costo:Number(l.costo)||0, precio:Number(l.precio)||0, jm:0, txt:l.desc||'Otro'};
 }
@@ -239,6 +270,7 @@ function vPres(){
     if(['rec','dif','jab'].includes(l.t)) campos = `${sel(i,'esencia',essOps,l.esencia)}<label>Litros${num(i,'litros',l.litros||10)}</label>${l.t==='dif' ? `<label>Paq. varillas${num(i,'varillas',l.varillas||0)}</label>` : ''}${l.t!=='jab' ? txt(i,'espacio',l.espacio,'Espacio') : ''}`;
     if(l.t==='per') campos = `${sel(i,'esencia',essOps,l.esencia)}<label>Cant.${num(i,'cant',l.cant||1)}</label>${txt(i,'extra',l.extra,'Cofre de cedro / bolsa')}`;
     if(l.t==='env') campos = `<label>US$${num(i,'usd',l.usd||0)}</label>`;
+    if(l.t==='pam') campos = `${sel(i,'ml',TAMANOS.map(([m,t])=>[String(m),t]),String(l.ml))}<label>Cant.${num(i,'cant',l.cant||1)}</label><label>Envase US$${num(i,'envase',l.envase||0,0.01)}</label>${!l.f ? '<span class="sub">Sumalo desde la fórmula del cliente</span>' : ''}`;
     if(l.t==='otro') campos = `${txt(i,'desc',l.desc,'Descripción')}<label>Costo US$${num(i,'costo',l.costo||0,0.01)}</label><label>Precio US$${num(i,'precio',l.precio||0,0.01)}</label>`;
     return `<div class="card linea"><div class="lt"><b>${esc((TIPOS_LINEA.find(t=>t[0]===l.t)||[])[1])}</b><button class="mini" onclick="UI.pres.lineas.splice(${i},1);pintarPres()" aria-label="Quitar">✕</button></div>
       <div class="campos">${campos}</div><div class="lr"><span>Costo ${fmtU(x.costo)}</span><span>Precio <b>${fmtU(x.precio)}</b></span>${x.jm ? `<span>Comisión JM ${fmtU(x.jm)}</span>` : ''}</div></div>`; };
@@ -257,7 +289,7 @@ function vPres(){
 }
 function pintarPres(){ const y = window.scrollY; pintar(); window.scrollTo(0, y); }
 function agregarLinea(t){ const c = REM.admin.costos, e0 = c.esencias[0][0];
-  const base = {maq:{modelo:'edimburgo', cant:1, espacio:''}, rec:{esencia:e0, litros:10, espacio:''}, dif:{esencia:e0, litros:5, varillas:1, espacio:''}, jab:{esencia:e0, litros:5}, per:{esencia:e0, cant:1, extra:'cofre de cedro'}, env:{usd:c.envio_py}, otro:{desc:'', costo:0, precio:0}}[t];
+  const base = {pam:{ml:15, cant:1, envase:0}, maq:{modelo:'edimburgo', cant:1, espacio:''}, rec:{esencia:e0, litros:10, espacio:''}, dif:{esencia:e0, litros:5, varillas:1, espacio:''}, jab:{esencia:e0, litros:5}, per:{esencia:e0, cant:1, extra:'cofre de cedro'}, env:{usd:c.envio_py}, otro:{desc:'', costo:0, precio:0}}[t];
   UI.pres.lineas.push(Object.assign({t}, base)); pintarPres(); }
 function guardarPres(estado){
   const pr = UI.pres, T = totales(pr), d = REM.admin, ahora = new Date().toLocaleString('es-PY');

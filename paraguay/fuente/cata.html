@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B2420">
+<title>Cata de perfumería · Emotional Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+.rec-l{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rec-i{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.rec-i img{width:56px;height:56px;object-fit:contain}
+.rec-i b{font-weight:600;display:block}.rec-i small{color:var(--dim);font-size:12px}
+.rec-i .g{font-size:26px;font-weight:300;white-space:nowrap}.rec-i .g span{font-size:14px;color:var(--dim);margin-left:2px}
+.rec-et{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--acc);font-weight:600;margin:16px 0 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:14px;padding-top:10px;font-weight:600}
+.total b{font-size:26px;font-weight:300}
+.metodo{font-size:13px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.5}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs2 button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 8px;font-weight:600;font-size:14px}
+.tabs2 button small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
+.tabs2 button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs2 button[aria-pressed="true"] small{color:#D9C9AE}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="app"></main>
+<div class="fijo" id="fijo" hidden><div class="in" id="fijo-in"></div></div>
+<script>
+/* ======================= CONFIGURACIÓN ======================= */
+const CONFIG = {
+  PAIS: 'Paraguay',
+  SCRIPT_URL: '__SCRIPT_URL__',
+  CLAVE: 'ER-py-2026',
+  LS: 'er_py_evento',
+  ML: 60,            /* tamaño del perfume */
+  DENS: 0.8,         /* las materias primas están al 20 % en alcohol: 60 ml × 0,8 = 48 g */
+  PASO: 0.5          /* gramos: de a medio gramo en la balanza */
+};
+const EVENTO = new URLSearchParams(location.search).get('evento') || '';
+const IMGS = __IMGS__;
+const LOGOS = __LOGOS__;
+const KIT = __KIT__;
+/*__MOTOR__*/
+const MAT = __MAT__;
+const MINI = __MINI__;
+let ER = BasePerfumes.crear(MINI.perfumes, MAT), ER_FULL = false;
+fetch('../../base-perfumes/perfumes.json').then(r=>r.json()).then(b=>{ ER = BasePerfumes.crear(b, MAT); ER_FULL = true; }).catch(()=>{});
+
+/* las 23 notas de la cata (las dos moléculas no se huelen solas: entran en la fórmula si hacen falta) */
+const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'}, ETK = {cima:'s', corazon:'c', fondo:'f'}, ETL = {s:'Salida', c:'Corazón', f:'Fondo'};
+const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>{ if(MAT.materias[n.id] && MAT.materias[n.id].tipo!=='molecula') NOTAS.push({...n, et:g.et, fam:g.fam, ficha:KIT.T[n.id]||{}}); }));
+const VOTOS = [['encanta','♥','Me encanta'],['gusta','✦','Me gusta'],['poquito','◦','Un poquito'],['no','✕','No me gusta']];
+const EMOCIONES = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
+const NOMBRE = id => { const n = NOTAS.find(a=>a.id===id); return n ? n.n : (MAT.materias[id]||{}).nombre || id; };
+const ROL = {base:'Acorde de autor', acorde:'Acorde de autor', nota:'Nota', fijador:'Molécula fijadora'};
+
+/* ======================= utilidades ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+function aviso(t){ const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+const nuevo = () => ({id:uid(), creado:new Date().toLocaleString('es-PY'), nom:'', wa:'', perf:['','',''], v:{}, emo:{}, rec:{}, i:0, paso:'inicio', modo:'sugerido', nombreP:'', siente:'', est:''});
+let P = Object.assign(nuevo(), LS.get(CONFIG.LS, {}));
+const guardar = () => LS.set(CONFIG.LS, P);
+
+/* ======================= fórmula ======================= */
+function usados(){ return P.perf.filter(x=>x&&x.trim()).map(t=>ER.buscar(t, 1)[0]).filter(Boolean); }
+function votosMotor(){ const o = {}; NOTAS.forEach(a=>{ if(P.v[a.id]) o[a.id] = {voto:P.v[a.id], recuerdo:P.rec[a.id]||''}; }); return o; }
+const TOTAL = () => Math.round(CONFIG.ML*CONFIG.DENS*10)/10;
+function receta(){
+  if(P.modo==='perfumista'){ const f = ER.perfumista(votosMotor(), {kit:'paraguay', total:TOTAL(), unidadMedida:'g'});
+    const notas = ER.gramos({notas:f.notas}, TOTAL(), CONFIG.PASO); return {notas, avisos:f.consejos, modo:'perfumista'}; }
+  const f = ER.sugerida(ER.perfil(usados(), 'paraguay'), votosMotor(), {kit:'paraguay'});
+  return {notas:ER.gramos(f, TOTAL(), CONFIG.PASO), avisos:f.avisos, modo:'sugerido'};
+}
+const textoReceta = r => r.notas.map(n=>`${NOMBRE(n.id)} ${n.cantidad} g`).join(' · ');
+
+/* ======================= planilla (con cola si no hay señal) ======================= */
+function fila(estado){
+  const r = receta(), cuenta = k => NOTAS.filter(a=>P.v[a.id]===k).length;
+  const lista = k => NOTAS.filter(a=>P.v[a.id]===k).map(a=>a.n).join(', ');
+  const emo = {}; Object.values(P.emo).forEach(l=>l.forEach(e=>emo[e]=(emo[e]||0)+1));
+  return {id:P.id, columnas:[['ID',P.id],['Evento',EVENTO],['Fecha',P.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',estado],
+    ['Nombre',P.nom.trim()],['WhatsApp',P.wa.trim()],['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],
+    ['Me encanta',lista('encanta')],['Me gusta',lista('gusta')],['Un poquito',lista('poquito')],['No me gusta',lista('no')],
+    ['Emociones principales',Object.entries(emo).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')],
+    ['Recuerdos',NOTAS.filter(a=>P.rec[a.id]).map(a=>a.n+': '+P.rec[a.id]).join(' | ')],
+    ['Modo',r.modo==='perfumista'?'Ser perfumista':'Sugerido'],['Fórmula (gramos)',textoReceta(r)],['Total',TOTAL()+' g ('+CONFIG.ML+' ml)'],
+    ['Nombre del perfume',P.nombreP.trim()],['Qué le hace sentir',P.siente.trim()],['Olió',NOTAS.filter(a=>P.v[a.id]).length+' de '+NOTAS.length+' · ♥ '+cuenta('encanta')]]};
+}
+function registrar(estado){
+  P.est = estado; guardar();
+  const cola = LS.get(CONFIG.LS+'_cola',[]).filter(r=>r.id!==P.id); cola.push({id:P.id, t:Date.now(), body:{clave:CONFIG.CLAVE, hoja:'Catas', filas:[fila(estado)]}});
+  LS.set(CONFIG.LS+'_cola', cola); vaciar();
+}
+let enviando = false;
+async function vaciar(){
+  if(enviando || !CONFIG.SCRIPT_URL.startsWith('http')) return; enviando = true;
+  try{ for(const r of LS.get(CONFIG.LS+'_cola',[])){ let ok = false; const body = JSON.stringify(r.body);
+      try{ const j = await (await fetch(CONFIG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})).json(); ok = !!j.ok; }catch(e){}
+      if(!ok){ try{ await fetch(CONFIG.SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}); ok = true; }catch(e){} }
+      if(ok) LS.set(CONFIG.LS+'_cola', LS.get(CONFIG.LS+'_cola',[]).filter(x=>!(x.id===r.id && x.t===r.t))); else break; }
+  } finally { enviando = false; barra(); }
+}
+setInterval(vaciar, 20000); window.addEventListener('online', vaciar);
+
+/* ======================= pantallas ======================= */
+function ir(p){ P.paso = p; guardar(); pintar(); window.scrollTo(0,0); }
+function fijo(html){ const f = $('#fijo'); if(!html){ f.hidden = true; return; } f.hidden = false; $('#fijo-in').innerHTML = html; }
+function barra(){
+  const pend = LS.get(CONFIG.LS+'_cola',[]).length, prog = P.paso==='cata' ? 'Nota ' + (P.i+1) + ' de ' + NOTAS.length : '';
+  $('#top').innerHTML = (P.paso!=='inicio' ? `<button class="back" onclick="atras()" aria-label="Volver">←</button>` : '') +
+    `<img class="logo" src="${LOGOS.er_claro}" alt="ER"><div class="marca"><b>Emotional Reminder</b><small>Cata de perfumería${EVENTO ? ' · ' + esc(EVENTO) : ' · ' + CONFIG.PAIS}${P.nom.trim() ? ' · ' + esc(P.nom.trim()) : ''}</small></div>` +
+    `<div style="text-align:right"><div class="prog">${prog}</div>${pend ? `<div class="pend">${pend} sin enviar</div>` : ''}</div>`;
+}
+function atras(){ if(P.paso==='cata' && P.i>0){ P.i--; guardar(); pintar(); window.scrollTo(0,0); return; } ir({cata:'inicio', receta:'cata', fin:'receta', indice:'cata'}[P.paso] || 'inicio'); }
+
+function vInicio(){
+  const ok = P.nom.trim();
+  fijo(`<button class="btn" ${ok?'':'disabled'} id="go" onclick="registrar('Empezó');ir('cata')">Empezar la cata</button>`);
+  return `<img class="logo-grande" src="${LOGOS.completo}" alt="Emotional Reminder">
+    <div class="eb">Cata de perfumería</div><h1>Vas a crear tu propio perfume</h1>
+    <p class="sub">Olé las ${NOTAS.length} notas, una por una, y decinos qué te pasa con cada una. Con eso calculamos tu fórmula de ${CONFIG.ML} ml, en gramos, para que la pesés vos.</p>
+    <div class="fld"><label for="nom">Tu nombre</label><input id="nom" value="${esc(P.nom)}" autocomplete="off" oninput="P.nom=this.value;guardar();document.getElementById('go').disabled=!this.value.trim()"></div>
+    <div class="fld"><label for="wa">WhatsApp <small>(opcional, para mandarte tu fórmula)</small></label><input id="wa" type="tel" inputmode="tel" value="${esc(P.wa)}" placeholder="+595 9xx xxx xxx" oninput="P.wa=this.value;guardar()"></div>
+    <div class="fld"><label>Perfumes que usás o te gustan <small>(opcional)</small></label>
+      ${P.perf.map((v,i)=>`<div class="ac"><input id="pf${i}" value="${esc(v)}" autocomplete="off" placeholder="Perfume ${i+1}" oninput="tipear(${i},this.value)" onblur="setTimeout(()=>{const l=$('#acl${i}');if(l)l.style.display='none'},200)"><div class="acl" id="acl${i}"></div></div>`).join('')}</div>`;
+}
+function tipear(i, val){ P.perf[i] = val; guardar(); const l = $('#acl'+i); if(!ER_FULL || val.trim().length < 2){ l.style.display='none'; return; }
+  const r = ER.buscar(val, 6); l.innerHTML = r.map(p=>`<button type="button" onmousedown="event.preventDefault()" onclick="elegir(${i},this.dataset.v)" data-v="${esc(p.nombre+' '+p.marca)}"><b>${esc(p.nombre)}</b> <span>${esc(p.marca)}</span></button>`).join('');
+  l.style.display = r.length ? 'block' : 'none'; }
+function elegir(i, v){ P.perf[i] = v; guardar(); $('#pf'+i).value = v; $('#acl'+i).style.display = 'none'; }
+
+function vCata(){
+  const a = NOTAS[P.i]; if(!a){ ir('receta'); return ''; }
+  const v = P.v[a.id], emo = P.emo[a.id] || [], ult = P.i === NOTAS.length-1;
+  fijo(`<button class="btn ghost" onclick="atras()">Atrás</button><button class="btn" onclick="sig()">${ult ? 'Ver mi fórmula' : v ? 'Siguiente' : 'Saltear'}</button>`);
+  return `<img class="foto" src="${IMGS[a.id]||''}" alt=""><div class="eb">${ETN[a.et]} · ${esc(a.fam)}</div><h1>${esc(a.n)}</h1>
+    <div class="apodo">${esc(a.p)}</div>
+    ${a.ficha.desc ? `<div class="desc">${esc(a.ficha.desc)}</div>` : ''}
+    ${a.ficha.aporta ? `<details class="mas"><summary>Qué aporta</summary><div class="in"><p style="font-size:14px">${esc(a.ficha.aporta)}</p></div></details>` : ''}
+    <h2>¿Qué te pareció?</h2>
+    <div class="votos" role="group" aria-label="¿Qué te pareció?">${VOTOS.map(([k,s,t])=>`<button aria-pressed="${v===k}" onclick="votar('${k}')"><b>${s}</b>${t}</button>`).join('')}</div>
+    <h2>¿Qué te hace sentir? ¿Qué te recuerda?</h2>
+    <div class="emos">${EMOCIONES.map(e=>`<button aria-pressed="${emo.includes(e)}" onclick="emocion('${e}')">${e}</button>`).join('')}</div>
+    <div class="fld"><label for="rec">Me recuerda a…</label><textarea id="rec" rows="2" maxlength="160" placeholder="Un lugar, una persona, un momento…" oninput="P.rec['${a.id}']=this.value;guardar()">${esc(P.rec[a.id]||'')}</textarea></div>
+    <button class="btn ghost" style="margin-top:16px" onclick="ir('indice')">Ver todas las notas</button>`;
+}
+function votar(k){ P.v[NOTAS[P.i].id] = k; guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
+function emocion(e){ const id = NOTAS[P.i].id, l = P.emo[id] || (P.emo[id] = []); const i = l.indexOf(e); if(i<0) l.push(e); else l.splice(i,1); guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
+function sig(){ if(P.i < NOTAS.length-1){ P.i++; guardar(); pintar(); window.scrollTo(0,0); } else { registrar('Terminó la cata'); ir('receta'); } }
+function vIndice(){
+  fijo(`<button class="btn" onclick="ir('receta')">Ver mi fórmula</button>`);
+  const marca = a => { const v = VOTOS.find(x=>x[0]===P.v[a.id]); return v ? v[1] : ''; };
+  return `<div class="eb">Notas</div><h1>Todas las notas</h1><p class="sub">Tocá una para olerla o cambiar tu voto.</p>
+    <div class="grilla">${NOTAS.map((a,i)=>`<button class="${P.v[a.id]?'hecho':''}" onclick="P.i=${i};ir('cata')"><span class="v">${marca(a)}</span><img src="${IMGS[a.id]||''}" alt=""><span class="n">${esc(a.n)}</span></button>`).join('')}</div>`;
+}
+
+function vReceta(){
+  const r = receta(), hechos = NOTAS.filter(a=>P.v[a.id]).length;
+  fijo(`<button class="btn" onclick="registrar('Fórmula');ir('fin')">Ya pesé mi perfume</button>`);
+  const fila = n => { const img = IMGS[n.id] || ''; return `<div class="rec-i">${img ? `<img src="${img}" alt="">` : '<span></span>'}<div><b>${esc(NOMBRE(n.id))}</b><small>${esc(ROL[n.rol]||'Nota')}${n.voto ? ' · ' + esc((VOTOS.find(x=>x[0]===n.voto)||[])[2]||'') : ''}</small></div><div class="g">${String(n.cantidad).replace('.',',')}<span>g</span></div></div>`; };
+  const porEt = ['s','c','f'].map(e=>[e, r.notas.filter(n=>ETK[(NOTAS.find(a=>a.id===n.id)||{}).et]===e || (!NOTAS.find(a=>a.id===n.id) && (MAT.materias[n.id]||{}).etapa===e))]).filter(x=>x[1].length);
+  return `<div class="eb">Tu fórmula · ${CONFIG.ML} ml</div><h1>${esc(P.nom.trim().split(' ')[0] || 'Tu')}${P.nom.trim() ? ', este es tu perfume' : ' perfume'}</h1>
+    <div class="tabs2"><button aria-pressed="${P.modo==='sugerido'}" onclick="P.modo='sugerido';guardar();pintar()">Fórmula sugerida<small>La calcula el método</small></button>
+      <button aria-pressed="${P.modo==='perfumista'}" onclick="P.modo='perfumista';guardar();pintar()">Ser perfumista<small>Solo lo que te gustó</small></button></div>
+    ${hechos < NOTAS.length ? `<p class="sub" style="font-size:14px">Votaste ${hechos} de ${NOTAS.length} notas. <a href="#" onclick="ir('indice');return false">Ver las que faltan</a></p>` : ''}
+    ${!r.notas.length ? `<div class="aviso">Votá al menos una nota con "Me encanta" o "Me gusta" para armar la fórmula.</div>` : ''}
+    ${P.modo==='sugerido' ? '' : r.avisos.map(t=>`<div class="aviso" style="margin-top:8px">${esc(t)}</div>`).join('')}
+    ${porEt.map(([e,l])=>`<div class="rec-et">${ETL[e]}</div><div class="rec-l">${l.map(fila).join('')}</div>`).join('')}
+    ${r.notas.length ? `<div class="total"><span>Total en la balanza</span><b>${String(TOTAL()).replace('.',',')} g</b></div>` : ''}
+    <p class="sub" style="font-size:13px;margin-top:8px">${P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a medio gramo hasta que sea tuyo. El total tiene que dar ' + String(TOTAL()).replace('.',',') + ' g.'}</p>
+    <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
+}
+function vFin(){
+  fijo(`<button class="btn dark" onclick="otra()">Siguiente persona</button>`);
+  return `<div class="eb">Tu perfume</div><h1>¿Cómo se llama?</h1>
+    <div class="fld"><label for="np">Nombre de tu perfume</label><input id="np" value="${esc(P.nombreP)}" oninput="P.nombreP=this.value;guardar()" placeholder="Como quieras llamarlo"></div>
+    <div class="fld"><label for="si">Olelo en tu piel. ¿Qué te hace sentir? ¿Qué te recuerda?</label><textarea id="si" rows="4" oninput="P.siente=this.value;guardar()" placeholder="Contanos con tus palabras…">${esc(P.siente)}</textarea></div>
+    <button class="btn" onclick="registrar('Terminó');aviso('¡Gracias! Quedó guardado')">Guardar</button>
+    <div class="card" style="margin-top:16px"><div class="eb">Tu fórmula</div><p style="margin-top:6px">${esc(textoReceta(receta()))}</p></div>`;
+}
+function otra(){ if(!confirm('¿Empezar con la siguiente persona? Lo tuyo ya quedó guardado.')) return; registrar('Terminó'); P = nuevo(); guardar(); pintar(); window.scrollTo(0,0); }
+
+const FIRMA = `<div class="firma"><img src="${LOGOS.circular}" alt=""><b>Agustín Melazo Díaz</b>Licenciado en Biotecnología<br>Especialista en perfumería personalizada</div>`;
+function pintar(){
+  if(P.paso!=='inicio' && !P.nom.trim()) P.paso = 'inicio';
+  barra();
+  const V = {inicio:vInicio, cata:vCata, indice:vIndice, receta:vReceta, fin:vFin};
+  $('#app').innerHTML = (V[P.paso] || vInicio)() + FIRMA;
+}
+pintar(); vaciar();
+</script>
+</body>
+</html>

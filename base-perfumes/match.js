@@ -81,16 +81,19 @@
     }
 
     /* PASO 1 · Análisis de los perfumes que usa */
+    /* lista: perfumes, o {p, peso} para pesar cada uno (ej. tapa rosa: encanta 1 · gusta 0.6 · poquito 0.3) */
     function perfil(lista, kit) {
       kit = kitDe(kit);
       const tot = {}, et = { s: 0, c: 0, f: 0 }, cobertura = [], mol = {};
-      const n = lista.length || 1;
-      for (const p of lista) {
+      const items = lista.map(x => x && x.p ? x : { p: x, peso: 1 }).filter(x => x.p && x.peso > 0);
+      const n = items.reduce((a, x) => a + x.peso, 0) || 1;
+      for (const { p, peso } of items) {
         const v = vector(p, kit);
         cobertura.push(v.cub);
-        for (const k in v.acc) tot[k] = (tot[k] || 0) + v.acc[k] / n;
-        for (const k in v.mol) mol[k] = (mol[k] || 0) + v.mol[k] / n;
+        for (const k in v.acc) tot[k] = (tot[k] || 0) + v.acc[k] * peso / n;
+        for (const k in v.mol) mol[k] = (mol[k] || 0) + v.mol[k] * peso / n;
       }
+      lista = items.map(x => x.p);
       for (const k in tot) et[M[k].etapa] += tot[k];
       const materias = Object.fromEntries(Object.entries(tot).sort((a, b) => b[1] - a[1]));
       return { materias, etapas: et, cobertura, moleculas: mol, perfumes: lista.map(p => p.nombre + ' · ' + p.marca) };
@@ -118,7 +121,7 @@
       const kit = kitDe(op.kit || U.kit), maxE = op.maxPorEtapa || 3, wP = op.pesoPerfil ?? 0.5;
       const TOPE = { nota: op.topeNota ?? 0.25, base: op.topeBase ?? 0.5, molecula: 0.12 };
       const LIM = op.limites || { s: [0.15, 0.40], c: [0.20, 0.45], f: [0.30, 0.55] };
-      const BONO = { encanta: 1, poquito: 0.4 };
+      const BONO = { encanta: 1, gusta: 0.7, poquito: 0.4 };
       const vt = k => votoDe(votos, k);
       const hayVotos = kit.some(k => vt(k));
       const avisos = [];
@@ -156,7 +159,7 @@
         const vb = vector(BASES[b].perfume, kit, false).acc;
         let c = coseno(T, vb);
         for (const k in vb) if (vt(k) === 'no') c -= vb[k];           // trae algo que dijo que no
-        c += vt(b) === 'encanta' ? 0.25 : vt(b) === 'poquito' ? 0.1 : 0;
+        c += vt(b) === 'encanta' ? 0.25 : vt(b) === 'gusta' ? 0.17 : vt(b) === 'poquito' ? 0.1 : 0;
         c += (pf.materias[b] || 0) * 0.5;                              // usa ese perfume o se le parece mucho
         compat[b] = { c, vb };
       }
@@ -188,6 +191,7 @@
       for (const k of notasSueltas) {
         let r = Math.max(0, Tn[k] - (aporte[k] || 0));
         if (vt(k) === 'encanta') r = Math.max(r, 0.5 * Tn[k]);
+        if (vt(k) === 'gusta') r = Math.max(r, 0.35 * Tn[k]);
         if (vt(k) === 'poquito') r = Math.max(r, 0.25 * Tn[k]);
         if (r > 0.005) R[k] = r;
       }
@@ -281,7 +285,7 @@
     function perfumista(votos = {}, op = {}) {
       const U = unidad(op.unidad), cfg = U.perfumista || {};
       const kit = kitDe(op.kit || U.kit), total = op.total ?? cfg.total ?? 60, un = op.unidadMedida || cfg.unidad || 'ml';
-      const W = { encanta: 2, poquito: 1 };
+      const W = { encanta: 2, gusta: 1 };   // ser perfumista: solo lo que le encantó y le gustó
       const et0 = { s: 0.3, c: 0.35, f: 0.35 };
       const lista = kit.filter(k => W[votoDe(votos, k)]);
       const porEtapa = { s: [], c: [], f: [] };
@@ -315,7 +319,21 @@
       return { ...n, cantidad: (un || f.unidad) === 'gotas' ? Math.max(1, Math.round(c)) : Math.round(c * 10) / 10 };
     });
 
-    return { perfumes: P, materias: M, kits: KITS, unidades: conf.unidades || {}, buscar, perfil, sugerida,
+    /* Pasar a gramos (o gotas) redondeando a 'paso' y que la suma dé justo el total. Ej: 60 ml × 0,8 = 48 g */
+    function gramos(f, total, paso = 0.5) {
+      const ns = f.notas.map(n => ({ ...n, exacto: n.pct * total }));
+      ns.forEach(n => n.cantidad = Math.max(paso, Math.round(n.exacto / paso) * paso));
+      let dif = Math.round((total - ns.reduce((a, n) => a + n.cantidad, 0)) / paso);
+      const orden = [...ns].sort((a, b) => b.exacto - a.exacto);
+      for (let i = 0; dif !== 0 && i < 200; i++) {
+        const n = orden[i % orden.length];
+        if (dif > 0) { n.cantidad += paso; dif--; } else if (n.cantidad > paso) { n.cantidad -= paso; dif++; }
+      }
+      ns.forEach(n => { n.cantidad = Math.round(n.cantidad * 100) / 100; delete n.exacto; });
+      return ns;
+    }
+
+    return { perfumes: P, gramos, materias: M, kits: KITS, unidades: conf.unidades || {}, buscar, perfil, sugerida,
       formula: sugerida, perfumista, cantidades };
   }
 

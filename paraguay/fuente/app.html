@@ -118,6 +118,9 @@ dl.tec dt{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:calc(100% - 32px);text-align:center;}
 .aviso{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FBEDE4;color:#7A3B1E;font-size:14px;}
 .ok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#E5F1E9;color:#1F5136;font-size:14px;}
+.ftab{width:100%;border-collapse:collapse;font-size:14px}.ftab th{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);text-align:right;font-weight:600;padding:4px}
+.ftab th:first-child,.ftab td:first-child{text-align:left}.ftab td{padding:7px 4px;border-top:1px solid var(--soft);text-align:right;vertical-align:top}.ftab small{color:var(--dim);font-size:11px}
+.ftab tr.ft-tot td{border-top:2px solid var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -145,15 +148,38 @@ const CLIENTES = [
    busca:'Aromatizar dos salones: uno de 115 m² y otro de 60 m². Hoy usa Black Pearls de Baobab Collection.',
    usa:'Black Pearls · Baobab Collection',
    perfil:'Salida fresca de pomelo y jengibre, corazón de rosa negra y un fondo terroso y sofisticado. Buscamos una rosa especiada y profunda con salida cítrica.',
-   sug:[['n_citrico','Lo más cercano al pomelo: cítrico jugoso con cuerpo'],['n_lima','La faceta ácida y chispeante del pomelo'],['n_grosellas','La rosa negra suele ir con cassis: da el tono oscuro y frutal'],
-        ['n_rosas','El corazón del aroma'],['n_violeta','Oscurece la rosa, le da lo "negro"'],['n_tabaco','Abre con jengibre y tiene cuerpo especiado'],
+   sug:[['n_bergamota','La salida cítrica: lo más cercano al pomelo del kit'],['n_grosellas','La rosa negra suele ir con cassis: da el tono oscuro y frutal'],
+        ['n_rosas','El corazón del aroma'],['n_especias','Pimienta y especias: la rosa negra especiada'],['n_tabaco','Abre con jengibre y tiene cuerpo especiado'],
         ['n_vetiver','Lo terroso y sofisticado'],['n_cuero','Profundidad oscura'],
         ['p_20','Rosa especiada y terrosa: la más compatible'],['p_9','Pomelo y jengibre en la salida'],['p_22','Rosa oscura con azafrán y oud'],['p_4','Jengibre y bergamota sobre tabaco'],['p_21','Jengibre y bergamota, más fresco']]}
 ];
 const CLI = Object.fromEntries(CLIENTES.map(c=>[c.id,c]));
-const KIT = __KIT__;          /* las 27 notas: grupos y fichas técnicas */
+const KIT = __KIT__;          /* tapa dorada: las 25 materias primas del kit Paraguay (23 aromas + 2 moléculas) */
 const PERFUMES = __PERFUMES__;  /* los 23 perfumes de tapa rosa */
 const FRA = __FRA__;
+/* ======================= motor de fórmulas (base-perfumes/match.js) ======================= */
+/*__MOTOR__*/
+const MAT = __MAT__;          /* materias primas, conversiones y kit Paraguay */
+const MINI = __MINI__;        /* notas de los 23 de tapa rosa y de las bases (perfumes terminados) */
+const ER_MINI = BasePerfumes.crear(MINI.perfumes, MAT);
+let ER = ER_MINI, ER_FULL = false;
+/* la base completa (24.000 perfumes) se carga aparte: sirve para los "perfumes que usa" */
+fetch('../base-perfumes/perfumes.json').then(r=>r.json()).then(b=>{ ER = BasePerfumes.crear(b, MAT); ER_FULL = true; }).catch(()=>{});
+const VOTO_MOTOR = {3:'encanta', 2:'gusta', 1:'poquito', 0:'no'};
+const PESO_ROSA = {3:1, 2:0.6, 1:0.3};
+/* PASO 1 + 2 + 3: perfumes que usa y tapa rosa que le gustaron + votos de tapa dorada → fórmula sugerida */
+function formulaVisita(){
+  const usa = [];
+  P.perf.filter(x=>x&&x.trim()).forEach(t=>{ const r = ER.buscar(t.replace(' · ',' '), 1)[0]; if(r) usa.push({p:r, peso:1}); });
+  PERFS.forEach(a=>{ const w = PESO_ROSA[P.v[a.k]]; if(!w) return; const r = ER_MINI.perfumes[MINI.tapa[a.num]]; if(r) usa.push({p:r, peso:w}); });
+  const votos = {}; NOTAS.forEach(a=>{ const v = P.v[a.k]; if(v!=null) votos[a.id] = {voto:VOTO_MOTOR[v], recuerdo:P.rec[a.k]||''}; });
+  const pf = ER.perfil(usa, 'paraguay'), f = ER.sugerida(pf, votos, {kit:'paraguay'});
+  f.usa = usa.map(x=>x.p.nombre + (x.peso<1 ? ' (' + Math.round(x.peso*100) + '%)' : ''));
+  return f;
+}
+const NOMBRE_MAT = id => (MAT.materias[id]||{}).nombre || id;
+const ROL_TXT = {base:'base', acorde:'acorde', nota:'nota', fijador:'fijador'};
+function textoFormula(f){ return f.notas.map(n=>`${NOMBRE_MAT(n.id)} ${Math.round(n.pct*1000)/10}%`).join(' · '); }
 
 const FAMN = {citrica:'Cítrica', frutal:'Frutal', ozonica:'Ozónica', green:'Verde', floral:'Floral', aromatico:'Aromática', especiado:'Especiada', amaderado:'Amaderada', oriental:'Oriental', cuero:'Cuero', gourmand:'Gourmand', musky:'Almizclada', ambar:'Ámbar'};
 const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'};
@@ -161,7 +187,7 @@ const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'
 const EMOCIONES = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
 const TIPOS = [['ambiente','🏠','Ambiente'],['piel','✋','Perfume de piel'],['evento','🎉','Evento']];
 
-/* lista de aromas: primero las 27 notas (por grupo, de salida a fondo) y después los 23 perfumes */
+/* lista de aromas: primero las 25 notas de tapa dorada (por grupo, de salida a fondo) y después los 23 perfumes */
 const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>NOTAS.push({...n, k:'n_'+n.id, kit:'notas', et:g.et, fam:g.fam, grupo:g.tit, ficha:KIT.T[n.id]||{}, famKey:KIT.F[n.id]})));
 const PERFS = PERFUMES.map(p=>({...p, k:'p_'+p.num, kit:'perfumes'}));
 const TODOS = NOTAS.concat(PERFS); const POR = Object.fromEntries(TODOS.map(a=>[a.k,a]));
@@ -208,16 +234,17 @@ function filaCliente(){
   const cols = [['ID',P.id],['Código',P.cod],['Fecha',P.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',P.est],['Vendedora',CONFIG.VENDEDORA],
     ['Cliente',P.nom.trim()],['WhatsApp',P.wa.trim()],['Ciudad',P.ciudad.trim()],['Tipo',(TIPOS.find(t=>t[0]===P.tipo)||[])[2]||''],
     ['Metros cuadrados',P.m2],['Cantidad de ambientes',P.ambientes],['Tipo de evento',P.evento],['Cantidad de personas',P.personas],['Qué busca',P.busca.trim()],
-    ['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],['Cata',P.sug ? 'Sugerida (' + (CLI[P.sug]||{}).nombre + ')' + (P.libre ? ' + libre' : '') : 'Libre'],['Muestrarios',[P.kits.notas&&'27 notas',P.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
+    ['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],['Cata',P.sug ? 'Sugerida (' + (CLI[P.sug]||{}).nombre + ')' + (P.libre ? ' + libre' : '') : 'Libre'],['Muestrarios',[P.kits.notas&&'Tapa dorada (25 notas)',P.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
     ['Notas favoritas',favoritos('notas').map(a=>a.n).join(', ')],['Perfumes favoritos',favoritos('perfumes').map(a=>`N° ${a.num} ${a.n}`).join(', ')],
     ['Emociones principales',emocionesTop().slice(0,3).join(', ')],['Familias olfativas',fams],['Observaciones de la vendedora',P.obs.trim()],['País',P.pais||''],['Moneda',P.moneda||''],['Tipo de factura',P.factura||''],['RUC',P.ruc||''],['Dirección fiscal',P.dirFiscal||''],['Dispositivo',P.dev]];
+  try{ const f = formulaVisita(); if(f.notas.length) cols.push(['Fórmula sugerida', textoFormula(f)], ['Fórmula (datos)', JSON.stringify({v:1, n:f.notas.map(n=>[n.id, Math.round(n.pct*10000)/10000, n.rol]), av:f.avisos})]); }catch(e){}
   cols.push(['Aromas olidos', lista().filter(a=>P.v[a.k]!=null).length], ['Me encanta', lista().filter(a=>P.v[a.k]===3).length], ['No me gusta', lista().filter(a=>P.v[a.k]===0).length]);
   /* el detalle de cada aroma va en la pestaña "Detalle por aroma" (una fila por aroma), que es la que sirve para analizar */
   return {id:P.id, columnas:cols};
 }
 function filasDetalle(){
   return lista().filter(a=>P.v[a.k]!=null || (P.emo[a.k]||[]).length || P.rec[a.k]).map(a=>({id:P.id+'·'+a.k, columnas:[
-    ['ID',P.id+'·'+a.k],['Código cliente',P.cod],['Cliente',P.nom.trim()],['Fecha',P.creado],['Ciudad',P.ciudad.trim()],['Tipo de cliente',(TIPOS.find(t=>t[0]===P.tipo)||[])[2]||''],['Muestrario',a.kit==='notas'?'27 notas':'Tapa rosa'],
+    ['ID',P.id+'·'+a.k],['Código cliente',P.cod],['Cliente',P.nom.trim()],['Fecha',P.creado],['Ciudad',P.ciudad.trim()],['Tipo de cliente',(TIPOS.find(t=>t[0]===P.tipo)||[])[2]||''],['Muestrario',a.kit==='notas'?'Tapa dorada':'Tapa rosa'],
     ['N°',a.kit==='notas'?'':a.num],['Aroma',a.n],['Referencia',a.kit==='notas'?'':a.marca],['Etapa / familia',a.kit==='notas'?ETN[a.et]+' · '+a.fam:a.fam],
     ['Voto',P.v[a.k]==null?'':VOTOS.find(x=>x[0]===P.v[a.k])[2]],['Puntos',P.v[a.k]==null?'':P.v[a.k]],['Emociones',(P.emo[a.k]||[]).join(', ')],['Recuerdo',P.rec[a.k]||'']]}));
 }
@@ -253,7 +280,7 @@ function atras(){
 }
 function barraTop(){
   const L = lista(), pend = LS.get(CONFIG.LS+'_cola',[]).length;
-  const prog = P.paso==='cata' && L[P.i] && P.sug ? (P.libre && P.i >= sugeridos().length ? 'Libre · ' + (P.i+1) + ' de ' + L.length : 'Sugerida · ' + (P.i+1) + ' de ' + sugeridos().length) : P.paso==='cata' && L[P.i] ? (L[P.i].kit==='notas' ? 'Nota ' + (NOTAS.indexOf(L[P.i])+1) + ' de 27' : 'Perfume ' + L[P.i].num + ' de 23') : '';
+  const prog = P.paso==='cata' && L[P.i] && P.sug ? (P.libre && P.i >= sugeridos().length ? 'Libre · ' + (P.i+1) + ' de ' + L.length : 'Sugerida · ' + (P.i+1) + ' de ' + sugeridos().length) : P.paso==='cata' && L[P.i] ? (L[P.i].kit==='notas' ? 'Nota ' + (NOTAS.indexOf(L[P.i])+1) + ' de ' + NOTAS.length : 'Perfume ' + L[P.i].num + ' de 23') : '';
   $('#top').innerHTML = (P.paso!=='cliente' ? `<button class="back" onclick="atras()" aria-label="Volver">←</button>` : '') +
     `<img class="logo" src="${LOGOS.er_claro}" alt="ER"><div class="marca"><b>Emotional Reminder</b><small>Cata sensorial · ${esc(CONFIG.PAIS)}${P.nom.trim() ? ' · ' + esc(P.nom.trim()) : ''}</small></div>` +
     `<div style="text-align:right"><div class="prog">${prog}</div>${pend ? `<div class="pend">${pend} sin enviar</div>` : ''}</div>`;
@@ -314,7 +341,7 @@ function vCliente(){
     <div class="fld"><label>Perfumes que usa o le gustan <small>(opcional)</small></label>
       ${P.perf.map((v,i)=>`<div class="ac"><input id="pf${i}" value="${esc(v)}" autocomplete="off" placeholder="Perfume ${i+1}" aria-label="Perfume ${i+1}" oninput="tipear(${i},this.value)" onblur="setTimeout(()=>cerrarAc(${i}),200)"><div class="acl" id="acl${i}"></div></div>`).join('')}</div>
     <div class="fld"><label>Muestrarios que va a oler</label><div class="chips">
-      <button aria-pressed="${P.kits.notas}" onclick="P.kits.notas=!P.kits.notas;guardar();pintar()">27 notas</button>
+      <button aria-pressed="${P.kits.notas}" onclick="P.kits.notas=!P.kits.notas;guardar();pintar()">25 notas (tapa dorada)</button>
       <button aria-pressed="${P.kits.perfumes}" onclick="P.kits.perfumes=!P.kits.perfumes;guardar();pintar()">23 perfumes (tapa rosa)</button></div></div>`;
 }
 function chk(){ const b = $('#go'); if(b) b.disabled = !listoCliente(); barraTop(); }
@@ -368,7 +395,7 @@ function vIndice(){
   const bloque = (tit, l) => l.length ? `<h2>${tit}</h2><div class="grilla">${l.map(a=>`<button class="${P.v[a.k]!=null?'hecho':''}" onclick="P.i=${L.indexOf(a)};ir('cata')">
       <span class="v">${marca(a)}</span>${a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`}<span class="n">${esc(a.kit==='notas'?a.n:'N° '+a.num)}</span></button>`).join('')}</div>` : '';
   return `<div class="eb">Aromas</div><h1>Todos los aromas</h1><p class="sub">Tocá uno para olerlo o cambiar el voto.</p>
-    ${bloque('27 notas', L.filter(a=>a.kit==='notas'))}${bloque('Perfumes tapa rosa', L.filter(a=>a.kit==='perfumes'))}`;
+    ${bloque('Tapa dorada · 25 notas', L.filter(a=>a.kit==='notas'))}${bloque('Perfumes tapa rosa', L.filter(a=>a.kit==='perfumes'))}`;
 }
 
 /* ---------- 3 · resumen ---------- */
@@ -442,7 +469,18 @@ async function dibujarFicha(){
     titulo('Perfil');
     dato('Emociones', emo.join(' · ')); dato('Familias', fams.map(k=>FAMN[k]).join(' · '));
     dato('Olió', `${L.filter(a=>P.v[a.k]!=null).length} de ${L.length} aromas · ♥ ${L.filter(a=>P.v[a.k]===3).length} · ✦ ${L.filter(a=>P.v[a.k]===2).length} · ◦ ${L.filter(a=>P.v[a.k]===1).length}`);
-    grupo('notas', 'Notas (27)'); grupo('perfumes', 'Perfumes tapa rosa');
+    grupo('notas', 'Tapa dorada (25 notas)'); grupo('perfumes', 'Perfumes tapa rosa');
+    /* fórmula sugerida: solo para el perfumista (la muestra se prepara después, nunca delante del cliente) */
+    let F = null; try{ F = formulaVisita(); }catch(e){}
+    if(F && F.notas.length){
+      titulo('Fórmula sugerida · muestra 15 ml = 12 g');
+      const g = ER.gramos(F, 12, 0.1), g100 = ER.gramos(F, 80, 0.5);
+      g.forEach((n, i)=>{ const m = MAT.materias[n.id] || {};
+        txt(`${n.cantidad.toFixed(1)} g   ${NOMBRE_MAT(n.id)}  ·  ${ROL_TXT[n.rol]}${m.referencia ? ' (' + m.referencia + ')' : ''}  ·  ${Math.round(n.pct*100)} %  ·  100 ml: ${g100[i].cantidad} g`, M, 23, n.rol==='nota' ? 400 : 600, '#2B2420', W - 2*M, 34); });
+      F.avisos.forEach(t=>txt('· ' + t, M, 19, 400, '#7A6E62', W - 2*M, 28));
+      if(F.usa.length) txt('Perfumes considerados: ' + F.usa.join(', '), M, 19, 400, '#7A6E62', W - 2*M, 28);
+      txt('Materias primas al 20 % en alcohol (160 g en 800 g). 60 ml = 48 g · 100 ml = 80 g.', M, 19, 400, '#A99C8E', W - 2*M, 28);
+    }
     if(P.obs.trim()){ titulo('Observaciones de ' + CONFIG.VENDEDORA); txt(P.obs.trim(), M, 24, 400, '#2B2420', W - 2*M, 34); }
     y += 40; if(dibuja){ c.strokeStyle = '#B08A4E'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(M, y); c.lineTo(M + 120, y); c.stroke(); } y += 18;
     txt('Agustín Melazo Díaz', M, 24, 500, '#2B2420', W - 2*M, 32);

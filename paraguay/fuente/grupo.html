@@ -34,12 +34,30 @@ main{max-width:1100px}
 .rk .pts{font-size:13px;white-space:nowrap;text-align:right}
 .barra{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
 .cols{display:grid;gap:14px}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modos button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;font-weight:600;text-align:left}
+.modos button small{display:block;font-weight:400;color:var(--dim);font-size:12.5px;margin-top:2px}
+.modos button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}.modos button[aria-pressed="true"] small{color:#D9C9AE}
+.panel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.panel button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px 10px;font-size:13px;text-align:center;position:relative;line-height:1.2}
+.panel button img{width:100%;aspect-ratio:1;object-fit:contain;display:block;margin-bottom:4px}
+.panel button .num{margin-bottom:4px}
+.panel button b{font-weight:600;display:block}
+.panel button small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.panel button .marca{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:16px;color:#fff}
+.panel button.v3{border-color:var(--ink);background:#fff}.panel button.v3 .marca{display:flex;background:var(--ink)}
+.panel button.v2{border-color:var(--acc)}.panel button.v2 .marca{display:flex;background:var(--acc)}
+.panel button.v0{opacity:.45}.panel button.v0 .marca{display:flex;background:#8A3B2E}
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--dim);margin-top:6px}
+.etq{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--acc);font-weight:600;margin:16px 0 0}
 @media (min-width:820px){
   .cata2{display:grid;grid-template-columns:minmax(260px,0.9fr) 1.4fr;gap:28px;align-items:start}
   .cata2 .izq{position:sticky;top:76px}
   .cols{grid-template-columns:1fr 1fr}
   .grilla{grid-template-columns:repeat(6,1fr)}
+  .panel{grid-template-columns:repeat(6,1fr)}
 }
+@media (min-width:600px) and (max-width:819px){ .panel{grid-template-columns:repeat(4,1fr)} }
 </style>
 </head>
 <body>
@@ -61,10 +79,18 @@ const PERFUMES = __PERFUMES__;
 const MAT = __MAT__;
 const MINI = __MINI__;
 const ER = BasePerfumes.crear(MINI.perfumes, MAT);
+/* cartelitos provisorios (?cartel=dic2026): la pantalla muestra la etiqueta del gotero; planilla y fórmula, la materia real */
+const CARTELES = {
+  dic2026: {menta:'Grass', vetiver:'Chipre', cedro:'Base Woody', oriental:'Ámbar', tonka:'Base Gourmand', galaxolide:'Musk', isoe:'Wood',
+    vainilla:'Vainilla y Praliné', cuero:'Cuero y Azafrán', sandalo:'Sándalo e Iris', rosas:'Rosa y Especias', azahar:'Acorde Cítrico'}
+};
+const CARTEL = CARTELES[new URLSearchParams(location.search).get('cartel')] || {};
 
 const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'};
 const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>{ if(MAT.materias[n.id] && MAT.materias[n.id].tipo!=='molecula') NOTAS.push({...n, k:'n_'+n.id, kit:'notas', et:g.et, fam:g.fam, ficha:KIT.T[n.id]||{}}); }));
+NOTAS.forEach(a=>{ if(CARTEL[a.id]){ a.real = a.n; a.n = CARTEL[a.id]; } });
 const PERFS = PERFUMES.map(p=>({...p, k:'p_'+p.num, kit:'perfumes'}));
+const REAL = a => a.real || a.n;
 const VOTOS = [[3,'♥','Me encanta'],[2,'✦','Me gusta'],[1,'◦','Un poquito'],[0,'✕','No']];
 const MOTOR_VOTO = {3:'encanta', 2:'gusta', 1:'poquito', 0:'no'};
 const PESO_ROSA = {3:1, 2:0.6, 1:0.3};
@@ -78,14 +104,16 @@ const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 const codigo = () => 'G-' + Math.random().toString(36).slice(2,6).toUpperCase();
 function aviso(t){ const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-const nuevo = () => ({id:uid(), cod:codigo(), creado:new Date().toLocaleString('es-PY'), emp:'', ciudad:'Asunción', m2:'', busca:'', gente:[], kits:{perfumes:true, notas:true}, v:{}, com:{}, i:0, paso:'inicio', est:''});
+const nuevo = () => ({id:uid(), cod:codigo(), creado:new Date().toLocaleString('es-PY'), emp:'', ciudad:'Asunción', m2:'', busca:'', gente:[], kits:{perfumes:false, notas:true}, modo:'rapido', gv:{}, nota:'', v:{}, com:{}, i:0, paso:'inicio', est:''});
 let G = Object.assign(nuevo(), LS.get(CONFIG.LS, {}));
+const rapido = () => G.modo === 'rapido';
 const guardar = () => LS.set(CONFIG.LS, G);
 const lista = () => [...(G.kits.perfumes ? PERFS : []), ...(G.kits.notas ? NOTAS : [])];
 const voto = (pid, k) => (G.v[pid]||{})[k];
 
 /* ======================= cálculo del grupo ======================= */
 function puntaje(a){
+  if(rapido()){ const v = G.gv[a.k]; return v==null ? null : {media:v, n:1, nos:v===0?1:0, aman:v===3?1:0, todos:true}; }
   const vs = G.gente.map(p=>voto(p.id, a.k)).filter(v=>v!=null);
   if(!vs.length) return null;
   const media = vs.reduce((s,v)=>s+v,0)/vs.length, nos = vs.filter(v=>v===0).length, aman = vs.filter(v=>v===3).length;
@@ -99,6 +127,7 @@ function votoGrupo(pt){
 function formulaGrupo(){
   const usa = [];
   if(G.kits.perfumes) PERFS.forEach(a=>{ let w = 0; G.gente.forEach(p=>{ w += PESO_ROSA[voto(p.id, a.k)] || 0; }); w /= Math.max(1, G.gente.length);
+    if(rapido()) w = PESO_ROSA[G.gv[a.k]] || 0;
     const r = ER.perfumes[MINI.tapa[a.num]]; if(w > 0 && r) usa.push({p:r, peso:w}); });
   const votos = {};
   NOTAS.forEach(a=>{ const g = votoGrupo(puntaje(a)); if(g!=null) votos[a.id] = {voto:MOTOR_VOTO[g], recuerdo:G.com[a.k]||''}; });
@@ -117,20 +146,27 @@ function familias(){
 /* ======================= planilla (con cola si no hay señal) ======================= */
 function filas(){
   const nombre = G.emp.trim(), fams = familias().join(', ');
-  const fav = kit => ranking(kit).filter(x=>votoGrupo(x.pt)===3).map(x=>x.a.kit==='notas' ? x.a.n : `N° ${x.a.num} ${x.a.n}`).join(', ');
+  const fav = kit => ranking(kit).filter(x=>votoGrupo(x.pt)===3).map(x=>x.a.kit==='notas' ? REAL(x.a) : `N° ${x.a.num} ${x.a.n}`).join(', ');
+  const gus = kit => ranking(kit).filter(x=>votoGrupo(x.pt)===2).map(x=>x.a.kit==='notas' ? REAL(x.a) : `N° ${x.a.num} ${x.a.n}`).join(', ');
+  const nos = kit => ranking(kit).filter(x=>votoGrupo(x.pt)===0).map(x=>x.a.kit==='notas' ? REAL(x.a) : `N° ${x.a.num} ${x.a.n}`).join(', ');
   const cols = [['ID',G.id],['Código',G.cod],['Fecha',G.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',G.est],['Vendedora','Emotional Reminder'],
     ['Cliente',nombre],['Ciudad',G.ciudad.trim()],['Tipo','Ambiente'],['Metros cuadrados',G.m2],['Qué busca',G.busca.trim()],
-    ['Cata','Grupo (' + G.gente.length + ' personas)'],['Muestrarios',[G.kits.notas&&'Tapa dorada (23 notas)',G.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
+    ['Cata', rapido() ? 'Grupo · panel rápido' + (G.gente.length ? ' (' + G.gente.length + ' personas)' : '') : 'Grupo (' + G.gente.length + ' personas)'],['Muestrarios',[G.kits.notas&&'Tapa dorada (23 notas)',G.kits.perfumes&&'Tapa rosa'].filter(Boolean).join(' + ')],
     ['Notas favoritas',fav('notas')],['Perfumes favoritos',fav('perfumes')],['Familias olfativas',fams],
-    ['Observaciones de la vendedora','Participantes: ' + G.gente.map(p=>p.nom + (p.cargo ? ' (' + p.cargo + ')' : '') + (favDe(p).length ? ' → ♥ ' + favDe(p).slice(0,4).join(', ') : '')).join(' | ')]];
+    ['Observaciones de la vendedora', [G.gente.length ? 'Participantes: ' + G.gente.map(p=>p.nom + (p.cargo ? ' (' + p.cargo + ')' : '') + (!rapido() && favDe(p).length ? ' → ♥ ' + favDe(p).slice(0,4).join(', ') : '')).join(' | ') : '',
+      rapido() && gus('notas') ? 'También gustaron: ' + gus('notas') : '', rapido() && nos('notas') ? 'No: ' + nos('notas') : '', G.nota.trim() ? 'Notas: ' + G.nota.trim() : ''].filter(Boolean).join(' · ')]];
   try{ const f = formulaGrupo(); if(f.notas.length) cols.push(['Fórmula sugerida', f.notas.map(n=>`${NOMBRE_MAT(n.id)} ${Math.round(n.pct*1000)/10}%`).join(' · ')],
     ['Fórmula (datos)', JSON.stringify({v:1, n:f.notas.map(n=>[n.id, Math.round(n.pct*10000)/10000, n.rol]), av:f.avisos})]); }catch(e){}
   cols.push(['Aromas olidos', lista().filter(a=>puntaje(a)).length]);
   const cliente = {id:G.id, columnas:cols};
   const detalle = [];
-  G.gente.forEach(p=>lista().forEach(a=>{ const v = voto(p.id, a.k); if(v==null) return;
+  if(rapido()) lista().forEach(a=>{ const v = G.gv[a.k]; if(v==null) return;
+    detalle.push({id:G.id+'·g·'+a.k, columnas:[['ID',G.id+'·g·'+a.k],['Código cliente',G.cod],['Cliente',nombre + ' · grupo'],['Fecha',G.creado],['Ciudad',G.ciudad.trim()],
+      ['Tipo de cliente','Grupo (panel rápido)'],['Muestrario',a.kit==='notas'?'Tapa dorada':'Tapa rosa'],['N°',a.kit==='notas'?'':a.num],['Aroma',REAL(a)],['Referencia',a.kit==='notas'?(a.real ? 'cartel: ' + a.n : ''):a.marca],
+      ['Etapa / familia',a.kit==='notas'?ETN[a.et]+' · '+a.fam:a.fam],['Voto',VOTOS.find(x=>x[0]===v)[2]],['Puntos',v],['Emociones',''],['Recuerdo','']]}); });
+  if(!rapido()) G.gente.forEach(p=>lista().forEach(a=>{ const v = voto(p.id, a.k); if(v==null) return;
     detalle.push({id:G.id+'·'+p.id+'·'+a.k, columnas:[['ID',G.id+'·'+p.id+'·'+a.k],['Código cliente',G.cod],['Cliente',nombre + ' · ' + p.nom],['Fecha',G.creado],['Ciudad',G.ciudad.trim()],
-      ['Tipo de cliente','Grupo'],['Muestrario',a.kit==='notas'?'Tapa dorada':'Tapa rosa'],['N°',a.kit==='notas'?'':a.num],['Aroma',a.n],['Referencia',a.kit==='notas'?'':a.marca],
+      ['Tipo de cliente','Grupo'],['Muestrario',a.kit==='notas'?'Tapa dorada':'Tapa rosa'],['N°',a.kit==='notas'?'':a.num],['Aroma',REAL(a)],['Referencia',a.kit==='notas'?(a.real ? 'cartel: ' + a.n : ''):a.marca],
       ['Etapa / familia',a.kit==='notas'?ETN[a.et]+' · '+a.fam:a.fam],['Voto',VOTOS.find(x=>x[0]===v)[2]],['Puntos',v],['Emociones',''],['Recuerdo',G.com[a.k]||'']]}); }));
   return {cliente, detalle};
 }
@@ -161,21 +197,23 @@ function barra(){
     `<img class="logo" src="${LOGOS.er_claro}" alt="ER"><div class="marca"><b>Emotional Reminder</b><small>Cata en grupo${G.emp.trim() ? ' · ' + esc(G.emp.trim()) : ''}</small></div>` +
     `<div style="text-align:right"><div class="prog">${prog}</div>${pend ? `<div class="pend">${pend} sin enviar</div>` : ''}</div>`;
 }
-function atras(){ if(G.paso==='cata' && G.i>0){ G.i--; guardar(); pintar(); window.scrollTo(0,0); return; } ir({cata:'inicio', indice:'cata', resumen:'cata'}[G.paso] || 'inicio'); }
+function atras(){ if(G.paso==='cata' && G.i>0){ G.i--; guardar(); pintar(); window.scrollTo(0,0); return; } ir({cata:'inicio', panel:'inicio', indice:'cata', resumen: rapido() ? 'panel' : 'cata'}[G.paso] || 'inicio'); }
 const re = () => { const y = window.scrollY; pintar(); window.scrollTo(0,y); };
 
 function vInicio(){
-  const ok = G.emp.trim() && G.gente.length >= 1 && lista().length;
-  fijo(`<button class="btn" ${ok?'':'disabled'} onclick="empezar()">Empezar la cata del grupo</button>`);
+  const ok = G.emp.trim() && (rapido() || G.gente.length >= 1) && lista().length;
+  fijo(`<button class="btn" ${ok?'':'disabled'} id="go" onclick="empezar()">${rapido() ? 'Abrir el panel de aromas' : 'Empezar la cata del grupo'}</button>`);
   return `<img class="logo-grande" src="${LOGOS.completo}" alt="Emotional Reminder">
     <div class="eb">Cata en grupo</div><h1>Una fragancia para todo el equipo</h1>
     <p class="sub">Cargá a las personas que van a oler. Pasamos los aromas de a uno y cada uno vota. Al final sale el perfil olfativo del grupo.</p>
-    <div class="fld"><label for="emp">Empresa</label><input id="emp" value="${esc(G.emp)}" placeholder="Grupo Cóndor · Mercedes-Benz" oninput="G.emp=this.value;guardar()" onchange="re()"></div>
+    <div class="modos"><button aria-pressed="${rapido()}" onclick="G.modo='rapido';guardar();re()">⚡ Rápida<small>Huelen todos y marcás en un panel lo que eligió el grupo</small></button>
+      <button aria-pressed="${!rapido()}" onclick="G.modo='persona';guardar();re()">Por persona<small>Cada uno vota cada aroma</small></button></div>
+    <div class="fld"><label for="emp">Empresa</label><input id="emp" value="${esc(G.emp)}" placeholder="Palmanova · Constructora" oninput="G.emp=this.value;guardar();const b=document.getElementById('go');if(b)b.disabled=!(this.value.trim() && (rapido()||G.gente.length) && lista().length)"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="fld"><label for="ci">Ciudad</label><input id="ci" value="${esc(G.ciudad)}" oninput="G.ciudad=this.value;guardar()"></div>
       <div class="fld"><label for="m2">Metros² <small>(si son varios: 300 + 80)</small></label><input id="m2" value="${esc(G.m2)}" inputmode="text" placeholder="Salón + oficinas" oninput="G.m2=this.value;guardar()"></div></div>
     <div class="fld"><label for="bu">Qué buscan <small>(opcional)</small></label><input id="bu" value="${esc(G.busca)}" placeholder="Showroom, oficinas, sala de espera…" oninput="G.busca=this.value;guardar()"></div>
-    <h2>Participantes (${G.gente.length})</h2>
+    <h2>Participantes (${G.gente.length})${rapido() ? ' <small style="font-weight:400;color:var(--dim);font-size:13px;letter-spacing:0;text-transform:none">opcional</small>' : ''}</h2>
     <div class="addp"><input id="pn" placeholder="Nombre" onkeydown="if(event.key==='Enter')agregar()"><input id="pc" placeholder="Cargo (opcional)" onkeydown="if(event.key==='Enter')agregar()"><button class="btn" style="width:auto;padding:0 18px" onclick="agregar()">Agregar</button></div>
     <div class="chips">${G.gente.map(p=>`<span class="chip">${esc(p.nom)}${p.cargo ? ` <small style="color:var(--dim)">${esc(p.cargo)}</small>` : ''}<button onclick="quitar('${p.id}')" aria-label="Quitar a ${esc(p.nom)}">✕</button></span>`).join('')}</div>
     <h2>Muestrarios</h2>
@@ -185,7 +223,7 @@ function vInicio(){
 }
 function agregar(){ const n = $('#pn').value.trim(); if(!n) return; G.gente.push({id:'p'+Date.now().toString(36), nom:n, cargo:$('#pc').value.trim()}); guardar(); re(); setTimeout(()=>$('#pn').focus(), 30); }
 function quitar(id){ const p = G.gente.find(x=>x.id===id); if(Object.keys(G.v[id]||{}).length && !confirm('¿Quitar a ' + p.nom + '? Se borran sus votos.')) return; G.gente = G.gente.filter(x=>x.id!==id); delete G.v[id]; guardar(); re(); }
-function empezar(){ registrar('Empezó'); ir('cata'); }
+function empezar(){ registrar('Empezó'); ir(rapido() ? 'panel' : 'cata'); }
 function nuevoGrupo(){ if(!confirm('¿Empezar con otro grupo? El anterior ya quedó guardado.')) return; registrar(G.est || 'Terminó'); G = nuevo(); guardar(); pintar(); }
 
 function vCata(){
@@ -212,33 +250,52 @@ function vIndice(){
       ${a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`}<span class="n">${esc(a.kit==='notas' ? a.n : 'N° ' + a.num)}</span></button>`; }).join('')}</div>`;
 }
 
+const MARCA = {3:'♥', 2:'✦', 0:'✕'};
+function vPanel(){
+  const L = lista(), cuenta = v => L.filter(a=>G.gv[a.k]===v).length;
+  fijo(`<button class="btn" onclick="registrar('Terminó la cata');ir('resumen')">Ver el resultado (♥ ${cuenta(3)})</button>`);
+  const tile = a => { const v = G.gv[a.k];
+    return `<button class="${v!=null ? 'v'+v : ''}" onclick="marcar('${a.k}')" aria-label="${esc(nombreA(a))}"><span class="marca">${v!=null ? MARCA[v] : ''}</span>
+      ${a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`}<b>${esc(a.kit==='notas' ? a.n : 'N° ' + a.num)}</b>${a.kit==='notas' ? `<small>${ETN[a.et]}</small>` : ''}</button>`; };
+  const bloques = [];
+  if(G.kits.notas) ['cima','corazon','fondo'].forEach(e=>bloques.push(`<div class="etq">${ETN[e]}</div><div class="panel">${NOTAS.filter(a=>a.et===e).map(tile).join('')}</div>`));
+  if(G.kits.perfumes) bloques.push(`<div class="etq">Tapa rosa</div><div class="panel">${PERFS.map(tile).join('')}</div>`);
+  return `<div class="eb">Panel del grupo · ${esc(G.emp.trim())}</div><h1>¿Cuáles eligieron?</h1>
+    <p class="sub">Hacelos oler y tocá cada aroma: <b>1 toque ♥ elegido</b> · 2 toques ✦ gustó · 3 toques ✕ no · 4 toques lo borra.</p>
+    <div class="leyenda"><span>♥ ${cuenta(3)} elegidos</span><span>✦ ${cuenta(2)} gustaron</span><span>✕ ${cuenta(0)} no</span></div>
+    ${bloques.join('')}
+    <div class="fld" style="margin-top:16px"><label for="nt">Notas de la reunión <small>(qué dijeron, para qué espacio, qué buscan)</small></label><textarea id="nt" rows="3" oninput="G.nota=this.value;guardar()">${esc(G.nota)}</textarea></div>`;
+}
+function marcar(k){ const sig = {undefined:3, 3:2, 2:0, 0:undefined}[G.gv[k]]; if(sig===undefined) delete G.gv[k]; else G.gv[k] = sig; guardar(); re(); }
+
 function vResumen(){
-  fijo(`<button class="btn ghost" onclick="ir('cata')">Seguir oliendo</button><button class="btn" onclick="registrar('Terminó');aviso('Guardado en la planilla')">Guardar</button>`);
+  fijo(`<button class="btn ghost" onclick="ir(rapido() ? 'panel' : 'cata')">${rapido() ? 'Volver al panel' : 'Seguir oliendo'}</button><button class="btn" onclick="registrar('Terminó');aviso('Guardado en la planilla')">Guardar</button>`);
   const fila = x => { const a = x.a, pt = x.pt, img = a.kit==='notas' ? `<img src="${IMGS[a.id]||''}" alt="">` : `<span class="num">${a.num}</span>`;
+    if(rapido()) return `<div class="rk">${img}<div><b>${esc(nombreA(a))}</b><small>${a.kit==='notas' ? ETN[a.et] + ' · ' + esc(a.fam) : esc(a.fam)}</small></div><div class="pts" style="font-size:18px">${MARCA[pt.media]}</div></div>`;
     return `<div class="rk">${img}<div><b>${esc(nombreA(a))}</b><small>${pt.aman ? '♥ ' + pt.aman + ' · ' : ''}${pt.nos ? '✕ ' + pt.nos + ' · ' : ''}votaron ${pt.n} de ${G.gente.length}</small>
       <div class="barra"><i style="width:${Math.round(pt.media/3*100)}%"></i></div></div><div class="pts">${(Math.round(pt.media*10)/10).toString().replace('.',',')} / 3</div></div>`; };
-  const top = kit => ranking(kit).slice(0, 6);
+  const top = kit => rapido() ? ranking(kit).filter(x=>x.pt.media>=2) : ranking(kit).slice(0, 6);
   const divide = lista().map(a=>({a, pt:puntaje(a)})).filter(x=>x.pt && x.pt.aman && x.pt.nos);
   const fams = familias();
   return `<div class="eb">Perfil olfativo del grupo</div><h1>${esc(G.emp.trim())}</h1>
-    <p class="sub">${G.gente.length} personas · ${lista().filter(a=>puntaje(a)).length} aromas evaluados${fams.length ? ' · Familias: ' + esc(fams.join(', ')) : ''}</p>
+    <p class="sub">${G.gente.length ? G.gente.length + ' personas · ' : ''}${lista().filter(a=>puntaje(a)).length} aromas evaluados${fams.length ? ' · Familias: ' + esc(fams.join(', ')) : ''}</p>
     <div class="cols">
       ${G.kits.notas ? `<div class="card"><div class="eb">Las notas que más gustaron</div>${top('notas').map(fila).join('') || '<p class="sub">Todavía sin votos.</p>'}</div>` : ''}
       ${G.kits.perfumes ? `<div class="card"><div class="eb">Los perfumes que más gustaron</div>${top('perfumes').map(fila).join('') || '<p class="sub">Todavía sin votos.</p>'}</div>` : ''}
     </div>
-    ${divide.length ? `<div class="card" style="margin-top:14px"><div class="eb">Dividieron opiniones</div><p style="margin-top:6px">${divide.slice(0,10).map(x=>esc(nombreA(x.a))).join(', ')}${divide.length>10 ? ' y ' + (divide.length-10) + ' más' : ''}</p></div>` : ''}
-    <h2>Cada uno</h2>
-    <div class="cols">${G.gente.map(p=>{ const f = favDe(p); return `<div class="card"><b style="font-weight:600">${esc(p.nom)}</b>${p.cargo ? ` <span class="sub" style="font-size:13px">${esc(p.cargo)}</span>` : ''}
+    ${!rapido() && divide.length ? `<div class="card" style="margin-top:14px"><div class="eb">Dividieron opiniones</div><p style="margin-top:6px">${divide.slice(0,10).map(x=>esc(nombreA(x.a))).join(', ')}${divide.length>10 ? ' y ' + (divide.length-10) + ' más' : ''}</p></div>` : ''}
+    ${rapido() ? (G.gente.length ? `<p class="sub" style="margin-top:14px">Participaron: ${esc(G.gente.map(p=>p.nom).join(', '))}</p>` : '') : `<h2>Cada uno</h2>`}
+    <div class="cols">${(rapido() ? [] : G.gente).map(p=>{ const f = favDe(p); return `<div class="card"><b style="font-weight:600">${esc(p.nom)}</b>${p.cargo ? ` <span class="sub" style="font-size:13px">${esc(p.cargo)}</span>` : ''}
       <p style="margin-top:4px;font-size:14px">${f.length ? '♥ ' + esc(f.slice(0,6).join(', ')) : '<span class="sub">Sin "me encanta" todavía</span>'}</p></div>`; }).join('')}</div>
     <p class="metodo" style="font-size:13px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.5">Con estos votos, el método Emotional Reminder cruza los gustos de todo el equipo con la estructura de más de 24.000 perfumes y diseña una fragancia de autor para la marca.</p>`;
 }
 
 const FIRMA = `<div class="firma"><img src="${LOGOS.circular}" alt=""><b>Agustín Melazo Díaz</b>Licenciado en Biotecnología<br>Especialista en perfumería personalizada</div>`;
 function pintar(){
-  if(G.paso!=='inicio' && (!G.emp.trim() || !G.gente.length || !lista().length)) G.paso = 'inicio';
+  if(G.paso!=='inicio' && (!G.emp.trim() || (!rapido() && !G.gente.length) || !lista().length)) G.paso = 'inicio';
   if(G.i >= lista().length) G.i = 0;
   barra();
-  const V = {inicio:vInicio, cata:vCata, indice:vIndice, resumen:vResumen};
+  const V = {inicio:vInicio, cata:vCata, indice:vIndice, panel:vPanel, resumen:vResumen};
   $('#app').innerHTML = (V[G.paso] || vInicio)() + FIRMA;
 }
 pintar(); vaciar();

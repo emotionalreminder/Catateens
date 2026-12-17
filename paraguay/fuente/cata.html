@@ -40,7 +40,14 @@ const CONFIG = {
   DENS: 0.8,         /* las materias primas están al 20 % en alcohol: 60 ml × 0,8 = 48 g */
   PASO: 0.5          /* gramos: de a medio gramo en la balanza */
 };
-const EVENTO = new URLSearchParams(location.search).get('evento') || '';
+const Q = new URLSearchParams(location.search);
+const EVENTO = Q.get('evento') || '';
+/* cartelitos provisorios: cuando un gotero tiene otra etiqueta, la app muestra la etiqueta (la fórmula y la planilla siguen con la materia real).
+   Se activa con ?cartel=<nombre> en el link. */
+const CARTELES = {
+  dic2026: {menta:'Grass', vetiver:'Chipre', cedro:'Base Woody', oriental:'Ámbar', tonka:'Base Gourmand', galaxolide:'Musk', isoe:'Wood'}
+};
+const CARTEL = CARTELES[Q.get('cartel')] || {};
 const IMGS = __IMGS__;
 const LOGOS = __LOGOS__;
 const KIT = __KIT__;
@@ -55,7 +62,9 @@ const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'}, ETK = {cima:'s',
 const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>{ if(MAT.materias[n.id] && MAT.materias[n.id].tipo!=='molecula') NOTAS.push({...n, et:g.et, fam:g.fam, ficha:KIT.T[n.id]||{}}); }));
 const VOTOS = [['encanta','♥','Me encanta'],['gusta','✦','Me gusta'],['poquito','◦','Un poquito'],['no','✕','No me gusta']];
 const EMOCIONES = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
-const NOMBRE = id => { const n = NOTAS.find(a=>a.id===id); return n ? n.n : (MAT.materias[id]||{}).nombre || id; };
+NOTAS.forEach(a=>{ if(CARTEL[a.id]){ a.real = a.n; a.n = CARTEL[a.id]; } });
+const REAL = id => { const n = NOTAS.find(a=>a.id===id); return n ? (n.real || n.n) : (MAT.materias[id]||{}).nombre || id; };
+const NOMBRE = id => CARTEL[id] || REAL(id);   // lo que dice el gotero
 const ROL = {base:'Acorde de autor', acorde:'Acorde de autor', nota:'Nota', fijador:'Molécula fijadora'};
 
 /* ======================= utilidades ======================= */
@@ -79,18 +88,19 @@ function receta(){
   return {notas:ER.gramos(f, TOTAL(), CONFIG.PASO), avisos:f.avisos, modo:'sugerido'};
 }
 const textoReceta = r => r.notas.map(n=>`${NOMBRE(n.id)} ${n.cantidad} g`).join(' · ');
+const textoRecetaReal = r => r.notas.map(n=>`${REAL(n.id)}${CARTEL[n.id] ? ' («' + CARTEL[n.id] + '»)' : ''} ${n.cantidad} g`).join(' · ');
 
 /* ======================= planilla (con cola si no hay señal) ======================= */
 function fila(estado){
   const r = receta(), cuenta = k => NOTAS.filter(a=>P.v[a.id]===k).length;
-  const lista = k => NOTAS.filter(a=>P.v[a.id]===k).map(a=>a.n).join(', ');
+  const lista = k => NOTAS.filter(a=>P.v[a.id]===k).map(a=>a.real||a.n).join(', ');
   const emo = {}; Object.values(P.emo).forEach(l=>l.forEach(e=>emo[e]=(emo[e]||0)+1));
   return {id:P.id, columnas:[['ID',P.id],['Evento',EVENTO],['Fecha',P.creado],['Última actualización',new Date().toLocaleString('es-PY')],['Estado',estado],
     ['Nombre',P.nom.trim()],['WhatsApp',P.wa.trim()],['Perfumes que usa',P.perf.filter(x=>x&&x.trim()).join(' | ')],
     ['Me encanta',lista('encanta')],['Me gusta',lista('gusta')],['Un poquito',lista('poquito')],['No me gusta',lista('no')],
     ['Emociones principales',Object.entries(emo).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')],
-    ['Recuerdos',NOTAS.filter(a=>P.rec[a.id]).map(a=>a.n+': '+P.rec[a.id]).join(' | ')],
-    ['Modo',r.modo==='perfumista'?'Ser perfumista':'Sugerido'],['Fórmula (gramos)',textoReceta(r)],['Total',TOTAL()+' g ('+CONFIG.ML+' ml)'],
+    ['Recuerdos',NOTAS.filter(a=>P.rec[a.id]).map(a=>(a.real||a.n)+': '+P.rec[a.id]).join(' | ')],
+    ['Modo',r.modo==='perfumista'?'Ser perfumista':'Sugerido'],['Fórmula (gramos)',textoRecetaReal(r)],['Total',TOTAL()+' g ('+CONFIG.ML+' ml)'],
     ['Nombre del perfume',P.nombreP.trim()],['Qué le hace sentir',P.siente.trim()],['Olió',NOTAS.filter(a=>P.v[a.id]).length+' de '+NOTAS.length+' · ♥ '+cuenta('encanta')]]};
 }
 function registrar(estado){

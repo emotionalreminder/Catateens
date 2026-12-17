@@ -45,7 +45,8 @@ const EVENTO = Q.get('evento') || '';
 /* cartelitos provisorios: cuando un gotero tiene otra etiqueta, la app muestra la etiqueta (la fórmula y la planilla siguen con la materia real).
    Se activa con ?cartel=<nombre> en el link. */
 const CARTELES = {
-  dic2026: {menta:'Grass', vetiver:'Chipre', cedro:'Base Woody', oriental:'Ámbar', tonka:'Base Gourmand', galaxolide:'Musk', isoe:'Wood'}
+  dic2026: {menta:'Grass', vetiver:'Chipre', cedro:'Base Woody', oriental:'Ámbar', tonka:'Base Gourmand', galaxolide:'Musk', isoe:'Wood',
+    vainilla:'Vainilla y Praliné', cuero:'Cuero y Azafrán', sandalo:'Sándalo e Iris', rosas:'Rosa y Especias', azahar:'Acorde Cítrico'}
 };
 const CARTEL = CARTELES[Q.get('cartel')] || {};
 const IMGS = __IMGS__;

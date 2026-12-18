@@ -334,7 +334,9 @@
     }
 
     return { perfumes: P, gramos, materias: M, kits: KITS, unidades: conf.unidades || {}, buscar, perfil, sugerida,
-      formula: sugerida, perfumista, cantidades };
+      formula: sugerida, perfumista, cantidades,
+      // para el motor de autor (autor.js): vector de un perfume, bases (perfumes convertidos) y tipo de cada materia
+      vector, bases: BASES, tipo, kitDe };
   }
 
   async function cargar(ruta = '') {

@@ -132,6 +132,9 @@ dl.tec dt{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:14px;padding-top:10px;font-weight:600}
 .total b{font-size:26px;font-weight:300}
 .metodo{font-size:13px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.5}
+.experto{background:#2B2420;color:#F6F1E7;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:14px;line-height:1.5}
+.experto .eb{color:#D9C9AE}.experto p{margin:6px 0 0}.experto summary{margin-top:8px;font-weight:600;cursor:pointer}
+.experto ul{margin:6px 0 0 18px;padding:0}.experto li{margin:3px 0}
 .tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .tabs2 button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 8px;font-weight:600;font-size:14px}
 .tabs2 button small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
@@ -162,12 +165,7 @@ const CONFIG = {
   ML: 60,            /* tamaño del perfume */
   DENS: 0.8,         /* las materias primas están al 20 % en alcohol: 60 ml × 0,8 = 48 g */
   PASO: 0.1,         /* de a 0,1 g: así pesa la balanza y así se edita */
-  /* fórmula prolija: menos de MIN_G no se nota y sale; como mucho MAX_NOTAS (sin contar las moléculas).
-     Lo que sale lo cubren Iso E Super («Wood») y Galaxolide («Musk»), que siempre entran entre su mínimo y su máximo. */
-  MIN_G: 2,
-  MAX_NOTAS: 8,
-  TOPE_NOTA: 0.25,   /* una nota o un acorde no pasa del 25 % (12 g en 48 g); las bases sí pueden */
-  MOL: {isoe:{min:3, max:7}, galaxolide:{min:3, max:6}}
+  /* el razonamiento para formular está en base-perfumes/autor.js (motor de autor, sirve para todas las catas) */
 };
 const Q = new URLSearchParams(location.search);
 const EVENTO = Q.get('evento') || '';
@@ -517,7 +515,9 @@ const KIT = {"B": [{"et": "cima", "fam": "Cítrica · Aromática", "tit": "Lo fr
     }
 
     return { perfumes: P, gramos, materias: M, kits: KITS, unidades: conf.unidades || {}, buscar, perfil, sugerida,
-      formula: sugerida, perfumista, cantidades };
+      formula: sugerida, perfumista, cantidades,
+      // para el motor de autor (autor.js): vector de un perfume, bases (perfumes convertidos) y tipo de cada materia
+      vector, bases: BASES, tipo, kitDe };
   }
 
   async function cargar(ruta = '') {
@@ -532,6 +532,232 @@ const KIT = {"B": [{"et": "cima", "fam": "Cítrica · Aromática", "tit": "Lo fr
   else raiz.BasePerfumes = api;
 })(this);
 
+/* Motor de autor · Emotional Reminder
+ * Arma una fórmula de perfume de autor con lo que pasó en la cata: votos, recuerdos, emociones y perfumes que usa.
+ * Sirve para cualquier cata: los datos del kit (fuerza, familia, compañeros, emociones) se pasan al llamarlo.
+ *
+ *   const f = Autor.formular(ER, {
+ *     kit: 'paraguay',                       // o lista de ids
+ *     votos: {id: {voto, recuerdo, emociones:[...]}},   // voto: encanta | gusta | poquito | no
+ *     usa: [perfumes de ER.buscar],          // perfumes que usa
+ *     fuerza: {id: 1..10}, familia: {id: 'floral'|...}, emociones: {Emoción: [ids]}, companeros: {id: [ids]},
+ *     total: 48, paso: 0.1, nombre: id => texto
+ *   })
+ *   → {notas:[{id, rol, voto, cantidad, pct}], porque:[texto], emociones:[top], familias:[top]}
+ *
+ * El razonamiento, paso por paso, está en los comentarios de formular().
+ */
+(function (raiz) {
+  const REGLAS = {
+    voto: { encanta: 1, gusta: 0.5, poquito: 0.12 },  // encanta pesa el doble que gusta; poquito casi nada
+    recuerdo: 0.3,            // una nota con recuerdo pesa más: tiene impacto emocional
+    emocion: 0.35,            // cuánto empujan sus emociones a las materias que las transmiten
+    perfumes: 0.35,           // lo que se repite en los perfumes que usa
+    familia: 0.15,            // las familias que más usa
+    maxPorEtapa: 3,           // notas sueltas por etapa
+    maxComponentes: 12,       // contando bases y moléculas: menos es más
+    minG: 1,                  // por debajo de 1 g no se pesa
+    columna: [0.30, 0.45],    // base que le ENCANTÓ y es la más compatible: es la columna del perfume
+    acorde: [0.08, 0.15],     // otra base que le encantó o le gustó: entra chica, como acorde
+    compatMin: 0.25,          // compatibilidad mínima para ser columna
+    compatAcorde: 0.15,       // compatibilidad mínima para entrar chica, como acorde
+    etapas: { s: [0.15, 0.35], c: [0.25, 0.45], f: [0.30, 0.50] },
+    tope: f => 0.22 - 0.013 * f,        // tope de cada materia según su fuerza: cereza (9) ≈ 5 g de 48; peonía (3) ≈ 8,7 g
+    peso: f => Math.pow(5 / f, 0.7),    // a igual gusto, una materia fuerte recibe menos gramos
+    mol: { isoe: 0.15, galaxolide: 0.125 }  // máximo de cada molécula (7 g y 6 g en 48 g)
+  };
+
+  function formular(ER, o) {
+    const R = Object.assign({}, REGLAS, o.reglas || {});
+    const M = ER.materias, tipo = ER.tipo, kit = ER.kitDe(o.kit);
+    const total = o.total || 48, paso = o.paso || 0.1, NOM = o.nombre || (k => M[k].nombre);
+    const F = o.fuerza || {}, FAM = o.familia || {}, EMO = o.emociones || {}, COMP = o.companeros || {};
+    const fz = k => F[k] || 5, et = k => M[k].etapa;
+    const votos = o.votos || {}, vt = k => (votos[k] || {}).voto || null;
+    const gusto = k => vt(k) === 'encanta' || vt(k) === 'gusta';
+    const sirve = k => vt(k) !== 'no';
+    const porque = [];
+
+    /* 1 · PERSONALIDAD. Cada materia junta puntos por:
+     *   su voto (encanta 1 · gusta 0,5 · poquito 0,12), si le trajo un recuerdo,
+     *   las emociones que eligió (cada emoción empuja a las materias que la transmiten),
+     *   y lo que se repite en los perfumes que usa (materias y familias aromáticas). */
+    const pf = ER.perfil(o.usa || [], kit);
+    const maxPf = Math.max(1e-6, ...kit.map(k => pf.materias[k] || 0));
+    const fams = {};
+    for (const k of kit) if (FAM[k]) fams[FAM[k]] = (fams[FAM[k]] || 0) + (pf.materias[k] || 0);
+    const topFam = Object.entries(fams).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+    const E = {};
+    for (const k of kit) if (gusto(k)) for (const e of (votos[k].emociones || [])) E[e] = (E[e] || 0) + (vt(k) === 'encanta' ? 1 : 0.6);
+    const sumE = Object.values(E).reduce((a, b) => a + b, 0);
+    const topEmo = Object.entries(E).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    const A = {};
+    for (const k of kit) {
+      if (!sirve(k) || tipo(k) === 'molecula') continue;
+      let a = R.voto[vt(k)] || 0;
+      if (gusto(k) && (votos[k].recuerdo || '').trim()) a += R.recuerdo;
+      if (sumE) a += R.emocion * Object.entries(E).reduce((s, [e, n]) => s + ((EMO[e] || []).includes(k) ? n : 0), 0) / sumE;
+      a += R.perfumes * (pf.materias[k] || 0) / maxPf;
+      if (topFam.includes(FAM[k])) a += R.familia;
+      if (a > 0.05) A[k] = a;
+    }
+    if (topFam.length && (o.usa || []).length) porque.push('Sus perfumes van a lo ' + topFam.join(' y lo ') + '.');
+    if (topEmo.length) porque.push('Emociones que más eligió: ' + topEmo.join(', ') + '.');
+    const loQueGusta = kit.filter(k => gusto(k));
+    if (!loQueGusta.length && !(o.usa || []).length) return { notas: [], porque: ['Votá al menos una nota con Me encanta o Me gusta.'], emociones: topEmo, familias: topFam };
+
+    /* 2 · BASES (perfumes terminados del kit).
+     *   Compatibilidad = cuánto se parece la base a su personalidad, menos lo que trae que dijo que no.
+     *   Columna (30–45 %): SOLO la base que le encantó y es la más compatible de las que le encantaron.
+     *   Acorde (8–15 %): otra base que le encantó o le gustó, si es compatible. Como mucho 2 bases. */
+    const coseno = (a, b) => { let ab = 0, aa = 0, bb = 0;
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || 0, y = b[k] || 0; ab += x * y; aa += x * x; bb += y * y; }
+      return aa && bb ? ab / Math.sqrt(aa * bb) : 0; };
+    const comp = {};
+    for (const b of kit) {
+      if (tipo(b) !== 'base' || !sirve(b) || !ER.bases[b]) continue;
+      const v = ER.vector(ER.bases[b].perfume, kit, true);   // la base cuenta con su propio carácter (Base Musky = almizcle) más sus notas
+      let c = coseno(A, v.acc);
+      for (const k in v.acc) if (vt(k) === 'no') c -= v.acc[k];
+      c += (pf.materias[b] || 0) * 0.5;
+      comp[b] = { c, acc: v.acc, mol: v.mol, etapas: ER.bases[b].etapas };
+    }
+    const enc = Object.keys(comp).filter(b => vt(b) === 'encanta').sort((a, b) => comp[b].c - comp[a].c);
+    const bases = [];
+    if (enc.length && comp[enc[0]].c >= R.compatMin) {
+      const b = enc[0], c = Math.min(1, comp[b].c);
+      bases.push({ id: b, rol: 'columna', pct: R.columna[0] + (R.columna[1] - R.columna[0]) * c });
+      porque.push(NOM(b) + ' es la columna: le encantó y es la base más compatible con ella (' + Math.round(comp[b].c * 100) + ' %).');
+    }
+    const otras = Object.keys(comp).filter(b => gusto(b) && !bases.some(x => x.id === b) && comp[b].c >= R.compatAcorde)
+      .sort((a, b) => (R.voto[vt(b)] + comp[b].c) - (R.voto[vt(a)] + comp[a].c));
+    for (const b of otras) {
+      if (bases.length >= 2) break;
+      const c = Math.min(1, comp[b].c);
+      bases.push({ id: b, rol: 'acorde', pct: R.acorde[0] + (R.acorde[1] - R.acorde[0]) * c });
+      porque.push(NOM(b) + ' entra chica, como acorde (le ' + (vt(b) === 'encanta' ? 'encantó' : 'gustó') + ').');
+    }
+    for (const b of Object.keys(comp)) if (gusto(b) && !bases.some(x => x.id === b))
+      porque.push(NOM(b) + ' no entra: ' + (comp[b].c < R.compatAcorde ? 'no es compatible con el resto de lo que eligió.' : 'ya hay dos bases.'));
+    const partBase = bases.reduce((a, x) => a + x.pct, 0);
+    const etBase = { s: 0, c: 0, f: 0 };
+    for (const x of bases) for (const e in etBase) etBase[e] += x.pct * comp[x.id].etapas[e];
+
+    /* 3 · NOTAS SUELTAS: hasta 3 por etapa, las de más puntos entre las que le encantaron o le gustaron.
+     *   Si una etapa queda vacía (y la base no la cubre), entra la mejor de "un poquito" o la que mejor teje con sus emociones. */
+    const notas = {};
+    for (const e of ['s', 'c', 'f']) {
+      notas[e] = kit.filter(k => tipo(k) === 'nota' && et(k) === e && gusto(k) && A[k]).sort((a, b) => A[b] - A[a]).slice(0, R.maxPorEtapa);
+      if (!notas[e].length && etBase[e] < 0.08) {
+        const k = kit.filter(k => tipo(k) === 'nota' && et(k) === e && sirve(k) && A[k]).sort((a, b) => A[b] - A[a])[0];
+        if (k) { notas[e] = [k]; porque.push('Faltaba ' + { s: 'salida', c: 'corazón', f: 'fondo' }[e] + ': entra ' + NOM(k) + ' (la que mejor teje con lo que eligió).'); }
+      }
+    }
+
+    /* 4 · MOLÉCULAS: Iso E Super y Galaxolide unen las notas sueltas.
+     *   Cuanta más base (que muchas veces ya las trae), menos hacen falta; con muchas notas sueltas, más. */
+    const nSueltas = notas.s.length + notas.c.length + notas.f.length;
+    const yaTrae = bases.reduce((a, x) => a + x.pct * ((comp[x.id].mol.isoe || 0) + (comp[x.id].mol.galaxolide || 0)), 0);
+    let partMol = Math.max(0, Math.min(0.25, 0.05 + 0.018 * nSueltas - 0.3 * partBase - yaTrae));
+    const mols = kit.filter(k => tipo(k) === 'molecula' && sirve(k));
+    const afMol = k => (pf.moleculas[k] || 0) + 0.1 + Object.keys(A).filter(x => (k === 'isoe' ? ['amaderado', 'cuero', 'oriental', 'especiado', 'aromatico'] : ['floral', 'frutal', 'citrica', 'ozonica', 'musky', 'gourmand']).includes(FAM[x])).reduce((a, x) => a + A[x], 0);
+    const molPct = {};
+    if (partMol * total >= 2 && mols.length) {
+      const ord = [...mols].sort((a, b) => afMol(b) - afMol(a)), s = ord.reduce((a, k) => a + afMol(k), 0);
+      for (const k of ord) molPct[k] = Math.min(R.mol[k] || 0.12, partMol * afMol(k) / s);
+      for (const k of ord) if (molPct[k] * total < 1.5) { delete molPct[k]; }  // si a una le toca muy poco, va solo la otra
+      if (!Object.keys(molPct).length) molPct[ord[0]] = Math.min(R.mol[ord[0]] || 0.12, partMol);
+      partMol = Object.values(molPct).reduce((a, b) => a + b, 0);
+    } else partMol = 0;
+
+    /* 5 · PROPORCIONES por etapa según lo que eligió (salida 15–35 %, corazón 25–45 %, fondo 30–50 %),
+     *   menos lo que ya ponen la base y las moléculas (van al fondo). */
+    let obj = { s: 0, c: 0, f: 0 };
+    for (const k in A) if (tipo(k) === 'nota') obj[et(k)] += A[k];
+    if (!(obj.s + obj.c + obj.f)) obj = { s: .3, c: .35, f: .35 };
+    { const s = obj.s + obj.c + obj.f; for (const e in obj) obj[e] = Math.min(R.etapas[e][1], Math.max(R.etapas[e][0], obj[e] / s)); }
+    { const s = obj.s + obj.c + obj.f; for (const e in obj) obj[e] /= s; }
+    const libre = 1 - partBase - partMol, nec = {};
+    for (const e of ['s', 'c', 'f']) nec[e] = notas[e].length ? Math.max(0.02, obj[e] - etBase[e] - (e === 'f' ? partMol : 0)) : 0;
+    { const s = nec.s + nec.c + nec.f; for (const e in nec) nec[e] = s ? nec[e] / s * libre : 0; }
+
+    /* 6 · GRAMOS POR FUERZA: dentro de cada etapa, más puntos = más gramos, pero una materia fuerte recibe menos.
+     *   Cada materia tiene un tope según su fuerza (cereza ≈ 5 g). Lo que no entra por el tope va a sus compañeros:
+     *   materias que la realzan sin empalagar (cereza → grosellas, bergamota, rosas…), mejor si le gustaron. */
+    const items = bases.map(x => ({ id: x.id, rol: x.rol === 'columna' ? 'base' : 'acorde', pct: x.pct }));
+    const tope = k => tipo(k) === 'base' ? 1 : Math.max(0.04, R.tope(fz(k)));
+    const add = (k, p, rol) => { let x = items.find(i => i.id === k); if (!x) { x = { id: k, rol, pct: 0 }; items.push(x); } x.pct += p; return x; };
+    let sobra = 0;
+    for (const e of ['s', 'c', 'f']) {
+      const w = k => A[k] * R.peso(fz(k)), sw = notas[e].reduce((a, k) => a + w(k), 0) || 1;
+      for (const k of notas[e]) {
+        let p = nec[e] * w(k) / sw;
+        if (p > tope(k)) {
+          let ex = p - tope(k); p = tope(k);
+          const cs = (COMP[k] || []).filter(c => kit.includes(c) && sirve(c) && tipo(c) !== 'molecula' && vt(c) !== 'poquito').sort((a, b) => (A[b] || 0) - (A[a] || 0)).slice(0, 2);
+          const usados = [];
+          for (const c of cs) {
+            const ya = (items.find(i => i.id === c) || { pct: 0 }).pct;
+            const lugar = Math.max(0, tope(c) - ya), dar = Math.min(lugar, ex / (cs.length - usados.length));
+            if (dar * total >= 1.5) { add(c, dar, 'nota'); ex -= dar; usados.push(c); }
+          }
+          if (usados.length) porque.push(NOM(k) + (fz(k) >= 7 ? ' es fuerte: se queda en ' : ' llega a su máximo, ') + fmt(tope(k) * total) + ' g, y la realza' + (usados.length > 1 ? 'n ' : ' ') + usados.map(NOM).join(' y ') + '.');
+          sobra += ex;
+        }
+        add(k, p, 'nota');
+      }
+    }
+    for (const k in molPct) add(k, molPct[k], 'fijador');
+    for (const x of items) if (x.pct > tope(x.id)) x.pct = tope(x.id);   // un compañero que además era nota suya no pasa su tope
+
+    /* 7 · LO QUE SOBRA (por topes) va a las moléculas hasta su máximo y después a las bases y notas con lugar. */
+    const sinMol = [];   // moléculas que salieron por quedar muy chicas: no vuelven
+    const llenar = () => {
+      let falta = 1 - items.reduce((a, x) => a + x.pct, 0);
+      for (const k of mols) { if (falta <= 1e-6) break; const x = items.find(i => i.id === k) || (!sinMol.includes(k) && partBase < 0.3 && !items.some(i => tipo(i.id) === 'molecula') ? add(k, 0, 'fijador') : null); if (!x) continue;
+        const d = Math.min(falta, (R.mol[k] || 0.12) - x.pct); if (d > 0) { x.pct += d; falta -= d; } }
+      for (let it = 0; it < 5 && falta > 1e-6; it++) {
+        const lib = items.filter(x => tipo(x.id) !== 'molecula' && x.pct < tope(x.id) - 1e-6), s = lib.reduce((a, x) => a + x.pct, 0);
+        if (!s) break;
+        for (const x of lib) { const d = Math.min(tope(x.id) - x.pct, falta * x.pct / s); x.pct += d; }
+        falta = 1 - items.reduce((a, x) => a + x.pct, 0);
+      }
+      if (falta > 1e-6) { const s = items.reduce((a, x) => a + x.pct, 0); for (const x of items) x.pct += falta * x.pct / s; }
+    };
+    llenar();
+
+    /* 8 · MENOS ES MÁS: como mucho 12 componentes; las más chicas salen y su lugar se reparte. */
+    while (items.length > R.maxComponentes) {
+      const x = items.filter(i => i.rol === 'nota').sort((a, b) => a.pct - b.pct)[0]; if (!x) break;
+      items.splice(items.indexOf(x), 1); llenar();
+    }
+
+    /* una molécula con menos de 1,5 g no aporta: sale y su lugar se reparte */
+    for (const x of items.filter(i => tipo(i.id) === 'molecula' && i.pct * total < 1.5)) { sinMol.push(x.id); items.splice(items.indexOf(x), 1); llenar(); }
+
+    /* 9 · GRAMOS de a 0,1 g, ninguno por debajo de 1 g, y la suma da justo el total. */
+    const S = Math.round(1 / paso), T = Math.round(total * S), MIN = R.minG * S;
+    items.forEach(x => { x.ex = x.pct * T; x.u = Math.max(MIN, Math.floor(x.ex)); });
+    let dif = T - items.reduce((a, x) => a + x.u, 0);
+    for (let i = 0; dif !== 0 && i < 10000; i++) {
+      if (dif > 0) { items.sort((a, b) => (b.ex - b.u) - (a.ex - a.u))[0].u++; dif--; }
+      else { const x = items.filter(i => i.u > MIN).sort((a, b) => (a.ex - a.u) - (b.ex - b.u))[0]; if (!x) break; x.u--; dif++; }
+    }
+    const ms = items.filter(x => tipo(x.id) === 'molecula');
+    porque.push(ms.length ? 'Moléculas: ' + ms.map(x => NOM(x.id) + ' ' + fmt(x.u / S) + ' g').join(' y ') + (partBase >= 0.3 ? ' (poco: la base ya une).' : ' para unir las notas sueltas y llenar lo que no entra por los topes.')
+      : 'Sin moléculas: la base ya une la fórmula.');
+    const ord = x => ({ base: 0, acorde: 1, nota: 2, fijador: 3 })[x.rol] * 10 + { s: 0, c: 1, f: 2 }[et(x.id)];
+    return {
+      notas: items.sort((a, b) => ord(a) - ord(b)).map(x => ({ id: x.id, rol: x.rol, voto: vt(x.id) || '', pct: x.u / T, cantidad: x.u / S })),
+      porque, emociones: topEmo, familias: topFam
+    };
+  }
+  const fmt = x => String(Math.round(x * 10) / 10).replace('.', ',');
+
+  const Autor = { formular, REGLAS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Autor; else raiz.Autor = Autor;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 const MAT = {"materias": {"bergamota": {"nombre": "Bergamota", "etapa": "s", "notas": ["bergamot"], "tipo": "nota"}, "pera": {"nombre": "Pera", "etapa": "s", "notas": ["pear"], "tipo": "nota"}, "cereza": {"nombre": "Cereza", "etapa": "s", "notas": ["cherry"], "tipo": "nota"}, "grosellas": {"nombre": "Grosellas", "etapa": "s", "notas": ["currant", "cassis", "red berries", "raspberry", "blackberry", "berries", "blueberry"], "tipo": "nota"}, "bruma": {"nombre": "Bruma de mar", "etapa": "s", "notas": ["sea notes", "marine", "sea salt", "^salt$", "ozon", "water notes", "aquatic", "calone", "sea water", "seaweed"], "tipo": "nota"}, "menta": {"nombre": "Menta", "etapa": "s", "notas": ["mint"], "tipo": "nota"}, "especias": {"nombre": "Especias", "etapa": "s", "notas": ["cinnamon", "cardamom", "nutmeg", "clove", "ginger", "pepper", "spices", "saffron", "paprika", "elemi", "coriander", "cumin"], "referencia": "Spicebomb · Viktor & Rolf", "tipo": "base"}, "aromatico": {"nombre": "Aromático", "etapa": "c", "notas": ["lavend", "sage", "rosemary", "basil", "artemisia", "juniper", "geranium", "thyme", "aromatic", "cypress", "coconut"], "referencia": "Asad Zanzibar · Lattafa", "tipo": "base"}, "azahar": {"nombre": "Azahar", "etapa": "c", "notas": ["orange blossom", "neroli", "orange flower", "petitgrain"], "tipo": "nota"}, "nardo": {"nombre": "Nardo", "etapa": "c", "notas": ["tuberose"], "tipo": "nota"}, "rosas": {"nombre": "Rosas", "etapa": "c", "notas": ["rose"], "tipo": "nota"}, "peonia": {"nombre": "Peonía", "etapa": "c", "notas": ["peony", "freesia", "lily-of-the-valley", "magnolia"], "tipo": "nota"}, "jazmin": {"nombre": "Jazmín", "etapa": "c", "notas": ["jasmin"], "tipo": "nota"}, "higo": {"nombre": "Flor de Higo", "etapa": "c", "notas": ["fig"], "tipo": "nota"}, "musk": {"nombre": "Base Musky", "etapa": "f", "notas": ["musk"], "referencia": "Light Blue Summer Vibes · Dolce & Gabbana", "tipo": "base"}, "galaxolide": {"nombre": "Galaxolide", "etapa": "f", "notas": ["musk"], "tipo": "molecula"}, "sandalo": {"nombre": "Sándalo", "etapa": "f", "notas": ["sandalwood"], "tipo": "nota"}, "cedro": {"nombre": "Cedro", "etapa": "f", "notas": ["cedar"], "tipo": "nota"}, "vetiver": {"nombre": "Vetiver", "etapa": "f", "notas": ["vetiver", "patchouli"], "tipo": "nota"}, "tonka": {"nombre": "Tonka", "etapa": "f", "notas": ["tonka", "coumarin", "almond"], "tipo": "nota"}, "vainilla": {"nombre": "Vainilla", "etapa": "f", "notas": ["vanil"], "tipo": "nota"}, "oriental": {"nombre": "Oriental (Nag Champa)", "etapa": "f", "notas": ["incense", "olibanum", "frankincense", "benzoin", "champaca", "frangipani", "plumeria", "myrrh", "labdanum", "resin", "opoponax", "styrax", "balsam", "agarwood", "oud"], "tipo": "nota"}, "tabaco": {"nombre": "Tabaco pimienta", "etapa": "f", "notas": ["tobacco"], "referencia": "Tobacco Absolute · Molton Brown", "tipo": "base"}, "cuero": {"nombre": "Cuero", "etapa": "f", "notas": ["leather", "suede", "birch"], "tipo": "nota"}, "isoe": {"nombre": "Iso E Super", "etapa": "f", "notas": ["iso e super", "cashmere wood", "woody notes", "woodsy notes", "guaiac", "papyrus"], "tipo": "molecula"}, "citrico": {"nombre": "Cítrico (mandarina)", "etapa": "s", "notas": ["mandarin", "tangerine", "clementine", "citrus", "grapefruit", "yuzu", "bitter orange", "blood orange", "^orange$", "sweet orange", "pomelo"], "tipo": "nota"}, "lima": {"nombre": "Lima / limón", "etapa": "s", "notas": ["lime", "lemon"], "tipo": "nota"}, "grass": {"nombre": "Grass", "etapa": "s", "notas": ["green notes", "grass", "galbanum"], "tipo": "nota"}, "violeta": {"nombre": "Violeta", "etapa": "c", "notas": ["violet", "iris", "orris"], "tipo": "nota"}, "ddl": {"nombre": "Dulce de leche", "etapa": "f", "notas": ["caramel", "praline", "milk", "toffee", "dulce de leche", "honey"], "tipo": "nota"}, "ambar": {"nombre": "Ámbar", "etapa": "f", "notas": ["amber", "ambrox"], "tipo": "nota"}}, "kits": {"paraguay": ["bergamota", "pera", "cereza", "grosellas", "bruma", "menta", "especias", "aromatico", "azahar", "nardo", "rosas", "peonia", "jazmin", "higo", "musk", "galaxolide", "sandalo", "cedro", "vetiver", "tonka", "vainilla", "oriental", "tabaco", "cuero", "isoe"]}, "peso_referencia": 0.5, "unidades": {"cata_paraguay": {"nombre": "Cata Paraguay", "kit": "paraguay", "votos": ["encanta", "poquito", "no"], "recuerdo": true, "sugerido": {"total": 60, "unidad": "ml"}, "perfumista": {"total": 60, "unidad": "ml"}}, "perfume_bar": {"nombre": "Perfume Bar", "kit": "paraguay", "votos": ["encanta", "poquito", "no"], "recuerdo": false, "sugerido": {"total": 60, "unidad": "ml"}, "perfumista": {"total": 60, "unidad": "gotas"}}}, "_nota_unidades": "perfume_bar usa el kit paraguay hasta que se cargue su propio kit. total/unidad se cambian por evento."};
 const MINI = {"perfumes": [["Scandal", "Jean Paul Gaultier", ["blood orange", "mandarin orange"], ["honey", "gardenia", "orange blossom", "jasmine", "peach"], ["beeswax", "caramel", "patchouli", "licorice"]], ["Libre", "Yves Saint Laurent", ["lavender", "mandarin orange", "black currant", "petitgrain"], ["lavender", "orange blossom", "jasmine"], ["madagascar vanilla", "musk", "cedar", "ambergris"]], ["212 Sexy", "Carolina Herrera", ["pink pepper", "mandarin orange", "bergamot"], ["cotton candy", "gardenia", "flowers", "pelargonium", "rose"], ["vanilla", "musk", "sandalwood", "caramel", "violet", "patchouli"]], ["Tobacco Absolute", "Molton Brown", ["bergamot", "grapefruit", "elemi"], ["cedar", "palisander rosewood", "nutmeg"], ["tobacco", "peru balsam", "leather"]], ["Oud Wood", "Tom Ford", ["rosewood", "cardamom", "chinese pepper"], ["agarwood (oud)", "sandalwood", "vetiver"], ["tonka bean", "vanilla", "amber"]], ["Sauvage", "Dior", ["calabrian bergamot", "pepper"], ["sichuan pepper", "lavender", "pink pepper", "vetiver", "patchouli", "geranium", "elemi"], ["ambroxan", "cedar", "labdanum"]], ["Alien", "Mugler", ["jasmine sambac"], ["cashmeran"], ["amber"]], ["Invictus Intense", "Paco Rabanne", ["orange blossom", "black pepper"], ["whiskey", "laurels"], ["amber", "ambergris", "salt"]], ["Bleu de Chanel Eau de Parfum", "Chanel", ["grapefruit", "lemon", "mint", "pink pepper", "bergamot", "aldehydes", "coriander"], ["ginger", "nutmeg", "jasmine", "melon"], ["incense", "amber", "cedar", "sandalwood", "patchouli", "amberwood", "labdanum"]], ["Invictus", "Paco Rabanne", ["sea notes", "grapefruit", "mandarin orange"], ["bay leaf", "jasmine"], ["ambergris", "guaiac wood", "oakmoss", "patchouli"]], ["Tobacco Vanille", "Tom Ford", ["tobacco leaf", "spicy notes"], ["vanilla", "cacao", "tonka bean", "tobacco blossom"], ["dried fruits", "woody notes"]], ["Scandal pour Homme", "Jean Paul Gaultier", ["mandarin orange", "clary sage"], ["caramel", "tonka bean"], ["vetiver"]], ["Fame", "Paco Rabanne", ["mango", "bergamot"], ["jasmine", "olibanum"], ["vanilla", "sandalwood"]], ["Santal 33", "Le Labo", ["violet", "cardamom"], ["iris", "ambrox", "papyrus"], ["australian sandalwood", "cedar", "leather"]], ["Erba Pura", "Xerjoff", ["sicilian orange", "calabrian bergamot", "sicilian lemon"], ["fruits"], ["white musk", "madagascar vanilla", "amber"]], ["Black Orchid", "Tom Ford", ["truffle", "gardenia", "black currant", "ylang-ylang", "jasmine", "bergamot", "mandarin orange", "amalfi lemon"], ["orchid", "spices", "gardenia", "fruity notes", "ylang-ylang", "jasmine", "lotus"], ["mexican chocolate", "patchouli", "vanille", "incense", "amber", "sandalwood", "vetiver", "white musk"]], ["Tuscan Leather", "Tom Ford", ["raspberry", "saffron", "thyme"], ["olibanum", "jasmine"], ["leather", "suede", "woody notes", "amber"]], ["La Vie Est Belle", "Lancôme", ["black currant", "pear"], ["iris", "jasmine", "orange blossom"], ["praline", "vanilla", "patchouli", "tonka bean"]], ["Mandarino di Amalfi", "Tom Ford", ["lemon", "grapefruit", "mint", "basil", "tarragon", "black currant"], ["orange blossom", "jasmine", "clary sage", "shiso", "coriander", "black pepper"], ["musk", "vetiver", "labdanum", "civet", "amber"]], ["Rose Prick", "Tom Ford", ["sichuan pepper", "turmeric"], ["may rose", "bulgarian rose", "turkish rose"], ["patchouli", "tonka bean"]], ["Y Eau de Parfum", "Yves Saint Laurent", ["apple", "ginger", "bergamot"], ["sage", "juniper berries", "geranium"], ["amberwood", "tonka bean", "cedar", "vetiver", "olibanum"]], ["Arabians Tonka", "Montale", ["saffron", "bergamot"], ["agarwood (oud)", "bulgarian rose"], ["tonka bean", "sugar cane", "amber", "white musk", "oakmoss"]], ["Lost Cherry", "Tom Ford", ["bitter almond", "black cherry", "cherry liqueur"], ["sour cherry", "plum", "turkish rose", "jasmine sambac"], ["vanilla", "tonka bean", "cinnamon", "peru balsam", "benzoin", "sandalwood", "cloves", "cedar", "patchouli", "vetiver"]], ["Spicebomb", "Viktor & Rolf", ["pink pepper", "elemi", "bergamot", "grapefruit"], ["cinnamon", "saffron", "paprika"], ["tobacco", "leather", "vetiver"]], ["Asad Zanzibar", "Lattafa", ["lavender", "black pepper"], ["coconut water", "iris", "salt"], ["vanilla", "incense"]], ["Light Blue Summer Vibes", "Dolce & Gabbana", ["calabrian bergamot"], ["peach"], ["cedar"]]], "tapa": {"1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "6": 5, "7": 6, "8": 7, "9": 8, "10": 9, "11": 10, "12": 11, "13": 12, "14": 13, "15": 14, "16": 15, "17": 16, "18": 17, "19": 18, "20": 19, "21": 20, "22": 21, "23": 22}};
 let ER = BasePerfumes.crear(MINI.perfumes, MAT), ER_FULL = false;
@@ -541,11 +767,35 @@ fetch('../../base-perfumes/perfumes.json').then(r=>r.json()).then(b=>{ ER = Base
 const ETN = {cima:'Salida', corazon:'Corazón', fondo:'Fondo'}, ETK = {cima:'s', corazon:'c', fondo:'f'}, ETL = {s:'Salida', c:'Corazón', f:'Fondo'};
 const NOTAS = []; KIT.B.forEach(g=>g.notas.forEach(n=>{ if(MAT.materias[n.id] && MAT.materias[n.id].tipo!=='molecula') NOTAS.push({...n, et:g.et, fam:g.fam, ficha:KIT.T[n.id]||{}}); }));
 const VOTOS = [['encanta','♥','Me encanta'],['gusta','✦','Me gusta'],['poquito','◦','Un poquito'],['no','✕','No me gusta']];
-const EMOCIONES = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
+const EMOCIONES_VIEJAS = ['Alegría','Calma','Energía','Nostalgia','Sensualidad','Elegancia','Infancia','Hogar','Viaje','Naturaleza','Limpieza','Misterio','Frescura','Romance','Poder','Lujo'];
 NOTAS.forEach(a=>{ if(CARTEL[a.id]){ a.real = a.n; a.n = CARTEL[a.id]; } });
 const REAL = id => { const n = NOTAS.find(a=>a.id===id); return n ? (n.real || n.n) : (MAT.materias[id]||{}).nombre || id; };
 const NOMBRE = id => CARTEL[id] || REAL(id);   // lo que dice el gotero
-const ROL = {base:'Acorde de autor', acorde:'Acorde de autor', nota:'Nota', fijador:'Molécula fijadora'};
+const ROL = {base:'Base · columna del perfume', acorde:'Base · acorde', nota:'Nota', fijador:'Molécula fijadora'};
+/* banco de emociones: pocas, y cada una teje con las materias que la transmiten (el motor las usa para elegir y repartir) */
+const EMO = {
+  'Alegría':['bergamota','cereza','pera','grosellas','azahar','peonia'],
+  'Calma':['aromatico','sandalo','musk','higo','peonia','cedro','galaxolide'],
+  'Energía':['bergamota','menta','especias','grosellas','bruma'],
+  'Nostalgia':['vainilla','azahar','higo','tonka','rosas','cedro'],
+  'Sensualidad':['jazmin','nardo','vainilla','oriental','cuero','tonka'],
+  'Elegancia':['rosas','sandalo','vetiver','cuero','nardo','isoe'],
+  'Hogar':['vainilla','tonka','musk','higo','azahar','cedro'],
+  'Naturaleza':['menta','vetiver','cedro','higo','bruma','aromatico'],
+  'Frescura':['bergamota','menta','bruma','pera','azahar','galaxolide'],
+  'Misterio':['oriental','tabaco','cuero','vetiver','especias','nardo']
+};
+/* a cada nota se le preguntan solo las emociones que puede transmitir (4 a 6) */
+const EMOCIONES_DE = id => { const l = Object.keys(EMO).filter(e=>EMO[e].includes(id));
+  return l.length >= 4 ? l : l.concat(['Alegría','Calma','Hogar','Elegancia','Frescura','Nostalgia'].filter(e=>!l.includes(e))).slice(0, 4); };
+/* compañeros: realzan una materia fuerte sin empalagar (cereza no pasa de ~5 g: el resto lo ponen sus compañeros) */
+const COMPANEROS = {cereza:['grosellas','bergamota','rosas','peonia'], pera:['bergamota','azahar','peonia','higo'], grosellas:['bergamota','peonia','rosas'],
+  menta:['bergamota','aromatico','bruma'], bergamota:['azahar','menta','bruma'], bruma:['bergamota','higo'], nardo:['jazmin','azahar','peonia'],
+  jazmin:['azahar','nardo','peonia'], rosas:['peonia','grosellas','sandalo'], peonia:['rosas','azahar'], higo:['peonia','bruma','cedro'],
+  azahar:['bergamota','jazmin','peonia'], vainilla:['sandalo','tonka'], tonka:['sandalo','cedro'], oriental:['sandalo','cedro','vainilla'],
+  cuero:['cedro','vetiver','tabaco'], vetiver:['cedro','sandalo','bergamota'], sandalo:['cedro'], cedro:['sandalo','vetiver']};
+const FUERZA = {}; KIT.B.forEach(g=>g.notas.forEach(n=>FUERZA[n.id] = n.f));
+const FAMILIA = KIT.F;
 
 /* ======================= utilidades ======================= */
 const $ = s => document.querySelector(s);
@@ -553,7 +803,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 function aviso(t){ const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-const nuevo = () => ({id:uid(), creado:new Date().toLocaleString('es-PY'), nom:'', wa:'', perf:['','',''], v:{}, emo:{}, rec:{}, i:0, paso:'inicio', modo:'sugerido', edit:null, nombreP:'', siente:'', est:''});
+const nuevo = () => ({id:uid(), creado:new Date().toLocaleString('es-PY'), nom:'', wa:'', perf:['','',''], v:{}, emo:{}, rec:{}, i:0, paso:'inicio', modo:'autor', edit:null, experto:false, nombreP:'', siente:'', est:''});
 let P = Object.assign(nuevo(), LS.get(CONFIG.LS, {}));
 const guardar = () => LS.set(CONFIG.LS, P);
 
@@ -564,65 +814,19 @@ const TOTAL = () => Math.round(CONFIG.ML*CONFIG.DENS*10)/10;
 const tipoDe = id => (MAT.materias[id]||{}).tipo || 'nota';
 const etapaDe = id => { const a = NOTAS.find(x=>x.id===id); return a ? ETK[a.et] : (MAT.materias[id]||{}).etapa || 'f'; };
 const rolDe = id => ({molecula:'fijador', base:'base'})[tipoDe(id)] || 'nota';
-/* con qué notas se lleva mejor cada molécula (para repartir entre las dos) */
-const AFIN = {isoe:['cedro','sandalo','vetiver','oriental','tabaco','cuero','especias','aromatico','tonka','menta'],
-  galaxolide:['peonia','jazmin','nardo','rosas','azahar','higo','musk','bruma','pera','cereza','grosellas','bergamota','vainilla']};
-/* Fórmula prolija en gramos enteros: saca lo que casi no se nota, limita la cantidad de notas
-   y completa los huecos con Iso E Super y Galaxolide. La suma da justo el total. */
-function prolija(items, total0){
-  /* se trabaja en décimas de gramo (enteros) para que la suma dé justo el total */
-  const S = Math.round(1/CONFIG.PASO), total = Math.round(total0*S), MIN = CONFIG.MIN_G*S;
-  const M = {}; for(const k in CONFIG.MOL) M[k] = {min:CONFIG.MOL[k].min*S, max:CONFIG.MOL[k].max*S};
-  const mol = {isoe:0, galaxolide:0}, L = [];
-  items.forEach((n,i)=>{ const g = n.pct*total; if(n.id in mol) mol[n.id] += g; else if(g > 0) L.push({...n, g, i}); });
-  if(!L.length) return [];
-  const orden = [...L].sort((a,b)=>b.g-a.g), top = {};
-  orden.forEach(n=>{ const e = etapaDe(n.id); if(!top[e]) top[e] = n; });   // la más fuerte de cada etapa siempre queda
-  const quedan = Object.values(top);
-  let quitado = 0;
-  orden.forEach(n=>{ if(quedan.includes(n)) return; if(n.g >= MIN && quedan.length < CONFIG.MAX_NOTAS) quedan.push(n); else quitado += n.g; });
-  const cl = (k,x) => Math.min(M[k].max, Math.max(M[k].min, x));
-  const molT = Math.round(Math.min(M.isoe.max + M.galaxolide.max, Math.max(M.isoe.min + M.galaxolide.min, mol.isoe + mol.galaxolide + quitado)));
-  const af = k => mol[k] + 0.3 * quedan.filter(n=>AFIN[k].includes(n.id)).reduce((a,n)=>a+n.g, 0) + S;
-  let gi = cl('isoe', Math.round(molT * af('isoe') / (af('isoe') + af('galaxolide'))));
-  let gg = cl('galaxolide', molT - gi); gi = cl('isoe', molT - gg);
-  const resto = total - gi - gg, tope = n => tipoDe(n.id)==='base' ? total : CONFIG.TOPE_NOTA*total;
-  /* reparto proporcional; una nota suelta no pasa del tope y lo que sobra va a las demás */
-  let libres = [...quedan], fijo = 0;
-  quedan.forEach(n=>n.exacto = null);
-  for(let k = 0; k < 10 && libres.length; k++){
-    const s = libres.reduce((a,n)=>a+n.g, 0), pasan = libres.filter(n=>n.g * (resto - fijo) / s > tope(n));
-    if(!pasan.length){ libres.forEach(n=>n.exacto = n.g * (resto - fijo) / s); break; }
-    pasan.forEach(n=>{ n.exacto = tope(n); fijo += n.exacto; }); libres = libres.filter(n=>!pasan.includes(n));
-  }
-  quedan.forEach(n=>{ if(n.exacto == null) n.exacto = tope(n); });
-  /* si todas las notas llegaron al tope, el hueco lo llenan las moléculas hasta su máximo; si aun así falta, crecen las notas */
-  let hueco = Math.floor(resto - quedan.reduce((a,n)=>a+n.exacto, 0));
-  if(hueco > 0){ const dg = Math.min(hueco, M.galaxolide.max - gg); gg += dg; hueco -= dg; const di = Math.min(hueco, M.isoe.max - gi); gi += di; hueco -= di;
-    if(hueco > 0){ const s = quedan.reduce((a,n)=>a+n.exacto, 0); quedan.forEach(n=>n.exacto += hueco * n.exacto / s); } }
-  const restoN = total - gi - gg;
-  quedan.forEach(n=>n.cantidad = Math.max(MIN, Math.floor(n.exacto)));
-  let dif = Math.round(restoN - quedan.reduce((a,n)=>a+n.cantidad, 0));
-  for(let k = 0; dif !== 0 && k < 5000; k++){
-    if(dif > 0){ quedan.sort((a,b)=>(b.exacto-b.cantidad)-(a.exacto-a.cantidad))[0].cantidad++; dif--; }
-    else { const n = quedan.filter(x=>x.cantidad > MIN).sort((a,b)=>(a.exacto-a.cantidad)-(b.exacto-b.cantidad))[0]; if(!n) break; n.cantidad--; dif++; }
-  }
-  return quedan.sort((a,b)=>a.i-b.i).map(n=>({id:n.id, rol:n.rol, voto:n.voto, cantidad:n.cantidad/S}))
-    .concat([['isoe',gi],['galaxolide',gg]].map(([id,c])=>({id, rol:'fijador', voto:'', cantidad:c/S})));
-}
-/* la fórmula que calcula la app (sin los cambios hechos a mano) */
+/* la fórmula que calcula la app (sin los ajustes del perfumista) */
+function votosAutor(){ const o = {}; NOTAS.forEach(a=>{ if(P.v[a.id]) o[a.id] = {voto:P.v[a.id], recuerdo:P.rec[a.id]||'', emociones:P.emo[a.id]||[]}; }); return o; }
 function recetaApp(){
-  if(P.modo==='perfumista'){ const f = ER.perfumista(votosMotor(), {kit:'paraguay', total:TOTAL(), unidadMedida:'g'});
-    return {notas:prolija(f.notas, TOTAL()), avisos:f.consejos.filter(t=>!/Iso E Super/.test(t)), modo:'perfumista'}; }
-  const f = ER.sugerida(ER.perfil(usados(), 'paraguay'), votosMotor(), {kit:'paraguay'});
-  return {notas:prolija(f.notas, TOTAL()), avisos:f.avisos, modo:'sugerido'};
+  const f = Autor.formular(ER, {kit:'paraguay', votos:votosAutor(), usa:usados(), fuerza:FUERZA, familia:FAMILIA, emociones:EMO,
+    companeros:COMPANEROS, total:TOTAL(), paso:CONFIG.PASO, nombre:NOMBRE});
+  return {notas:f.notas, porque:f.porque, emociones:f.emociones, familias:f.familias};
 }
-/* la fórmula de la persona: la editada si la tocó, si no la de la app */
+/* la fórmula de la persona: la que ajustó el perfumista, si la tocó; si no, la de la app */
 function receta(){
-  if(P.edit && P.edit.notas) return {notas:P.edit.notas.filter(n=>n.cantidad > 0), avisos:[], modo:P.modo, editada:true};
+  if(P.edit && P.edit.notas) return {notas:P.edit.notas.filter(n=>n.cantidad > 0), porque:[], editada:true};
   return recetaApp();
 }
-const MODO_TXT = r => (r.modo==='perfumista' ? 'Ser perfumista' : 'Sugerido') + (r.editada ? ' · editada a mano' : '');
+const MODO_TXT = r => 'Método de autor' + (r.editada ? ' · ajustada por el perfumista' : '');
 const r1 = x => Math.round(x*10)/10;
 const sumaG = l => r1(l.reduce((a,n)=>a+(+n.cantidad||0), 0));
 const gTxt = x => String(r1(x)).replace('.', ',');
@@ -696,12 +900,12 @@ function vCata(){
     ${a.ficha.aporta ? `<details class="mas"><summary>Qué aporta</summary><div class="in"><p style="font-size:14px">${esc(a.ficha.aporta)}</p></div></details>` : ''}
     <h2>¿Qué te pareció?</h2>
     <div class="votos" role="group" aria-label="¿Qué te pareció?">${VOTOS.map(([k,s,t])=>`<button aria-pressed="${v===k}" onclick="votar('${k}')"><b>${s}</b>${t}</button>`).join('')}</div>
-    <h2>¿Qué te hace sentir? ¿Qué te recuerda?</h2>
-    <div class="emos">${EMOCIONES.map(e=>`<button aria-pressed="${emo.includes(e)}" onclick="emocion('${e}')">${e}</button>`).join('')}</div>
-    <div class="fld"><label for="rec">Me recuerda a…</label><textarea id="rec" rows="2" maxlength="160" placeholder="Un lugar, una persona, un momento…" oninput="P.rec['${a.id}']=this.value;guardar()">${esc(P.rec[a.id]||'')}</textarea></div>
+    ${v==='encanta' || v==='gusta' ? `<h2>¿Qué te hace sentir?</h2>
+    <div class="emos">${EMOCIONES_DE(a.id).map(e=>`<button aria-pressed="${emo.includes(e)}" onclick="emocion('${e}')">${e}</button>`).join('')}</div>
+    <div class="fld"><label for="rec">¿Te recuerda a algo?</label><textarea id="rec" rows="2" maxlength="160" placeholder="Un lugar, una persona, un momento…" oninput="P.rec['${a.id}']=this.value;guardar()">${esc(P.rec[a.id]||'')}</textarea></div>` : ''}
     <button class="btn ghost" style="margin-top:16px" onclick="ir('indice')">Ver todas las notas</button>`;
 }
-function votar(k){ P.v[NOTAS[P.i].id] = k; guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
+function votar(k){ const id = NOTAS[P.i].id; P.v[id] = k; if(k!=='encanta' && k!=='gusta'){ delete P.emo[id]; delete P.rec[id]; } guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
 function emocion(e){ const id = NOTAS[P.i].id, l = P.emo[id] || (P.emo[id] = []); const i = l.indexOf(e); if(i<0) l.push(e); else l.splice(i,1); guardar(); const y = window.scrollY; pintar(); window.scrollTo(0,y); }
 function sig(){ if(P.i < NOTAS.length-1){ P.i++; guardar(); pintar(); window.scrollTo(0,0); } else { registrar('Terminó la cata'); ir('receta'); } }
 function vIndice(){
@@ -713,11 +917,11 @@ function vIndice(){
 
 /* ---- editar la fórmula a mano ---- */
 const repintar = () => { const y = window.scrollY; pintar(); window.scrollTo(0, y); };
-function setModo(m){ if(m===P.modo && !P.edit) return;
-  if(P.edit && !confirm('¿Cambiar de fórmula? Se pierden los cambios que hiciste a mano.')) return;
-  P.modo = m; P.edit = null; guardar(); repintar(); }
-function editar(){ P.edit = {notas:recetaApp().notas.map(n=>({id:n.id, rol:n.rol, voto:n.voto||'', cantidad:n.cantidad}))}; guardar(); repintar(); }
-function descartar(){ if(!confirm('¿Volver a la fórmula de la app? Se pierden los cambios que hiciste a mano.')) return; P.edit = null; guardar(); repintar(); }
+/* modo perfumista: el perfumista ajusta los gramos en la mesa (y ve por qué la app armó esa fórmula) */
+function experto(){ if(!P.edit) P.edit = {notas:recetaApp().notas.map(n=>({id:n.id, rol:n.rol, voto:n.voto||'', cantidad:n.cantidad}))};
+  P.experto = true; guardar(); repintar(); }
+function listo(){ P.experto = false; guardar(); repintar(); }
+function descartar(){ if(!confirm('¿Volver a la fórmula de la app? Se pierden los ajustes del perfumista.')) return; P.edit = null; P.experto = false; guardar(); repintar(); }
 const notaEd = id => P.edit.notas.find(x=>x.id===id);
 function masG(id, d){ const n = notaEd(id); if(!n) return; n.cantidad = Math.max(0, r1(n.cantidad + d)); guardar(); repintar(); }
 function ponerG(id, v){ const n = notaEd(id), x = parseFloat(String(v).replace(',', '.'));
@@ -733,7 +937,7 @@ function completar(){
   guardar(); repintar();
 }
 function vReceta(){
-  const r = receta(), hechos = NOTAS.filter(a=>P.v[a.id]).length, ed = !!r.editada;
+  const app = recetaApp(), r = receta(), hechos = NOTAS.filter(a=>P.v[a.id]).length, ed = !!(P.edit && P.experto), aj = !!r.editada;
   const notas = ed ? P.edit.notas : r.notas, tot = sumaG(notas), falta = r1(TOTAL() - tot);
   fijo(`<button class="btn" onclick="registrar('Fórmula');ir('fin')">Ya pesé mi perfume</button>`);
   const sub = n => `${esc(ROL[n.rol]||'Nota')}${n.voto ? ' · ' + esc((VOTOS.find(x=>x[0]===n.voto)||[])[2]||'') : ''}`;
@@ -748,21 +952,22 @@ function vReceta(){
   const faltan = MAT.kits.paraguay.filter(id=>!notas.some(n=>n.id===id));
   const opc = ['s','c','f'].map(e=>{ const l = faltan.filter(id=>etapaDe(id)===e); return l.length ? `<optgroup label="${ETL[e]}">${l.map(id=>`<option value="${id}">${esc(NOMBRE(id))}</option>`).join('')}</optgroup>` : ''; }).join('');
   const estado = !ed ? '' : falta > 0 ? `<span class="falta">Faltan ${gTxt(falta)} g</span>` : falta < 0 ? `<span class="falta">Te pasaste ${gTxt(-falta)} g</span>` : '<span class="ok">Justo</span>';
-  return `<div class="eb">Tu fórmula · ${CONFIG.ML} ml</div><h1>${esc(P.nom.trim().split(' ')[0] || 'Tu')}${P.nom.trim() ? ', este es tu perfume' : ' perfume'}</h1>
-    <div class="tabs2"><button aria-pressed="${P.modo==='sugerido'}" onclick="setModo('sugerido')">Fórmula sugerida<small>La calcula el método</small></button>
-      <button aria-pressed="${P.modo==='perfumista'}" onclick="setModo('perfumista')">Ser perfumista<small>Solo lo que te gustó</small></button></div>
+  return `<div class="eb">Tu fórmula · ${CONFIG.ML} ml${aj ? ' · ajustada por el perfumista' : ''}</div><h1>${esc(P.nom.trim().split(' ')[0] || 'Tu')}${P.nom.trim() ? ', este es tu perfume' : ' perfume'}</h1>
     ${hechos < NOTAS.length ? `<p class="sub" style="font-size:14px">Votaste ${hechos} de ${NOTAS.length} notas. <a href="#" onclick="ir('indice');return false">Ver las que faltan</a></p>` : ''}
     ${!notas.length && !ed ? `<div class="aviso">Votá al menos una nota con "Me encanta" o "Me gusta" para armar la fórmula.</div>` : ''}
-    ${P.modo==='sugerido' || ed ? '' : r.avisos.map(t=>`<div class="aviso" style="margin-top:8px">${esc(t)}</div>`).join('')}
-    ${ed ? `<div class="aviso" style="margin-top:8px">Estás editando la fórmula: − y + cambian de a 0,1 g; para un salto grande tocá el número y escribilo. Podés sacar o sumar notas.</div>` : ''}
+    ${ed ? `<div class="experto"><div class="eb">Modo perfumista</div>
+      <p>− y + cambian de a 0,1 g; para un salto grande tocá el número y escribilo. Podés sacar o sumar notas.</p>
+      <details${app.porque.length ? ' open' : ''}><summary>Por qué la app armó esta fórmula</summary><ul>${app.porque.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      ${aj ? `<p><b>Fórmula de la app:</b> ${esc(textoReceta(app))}</p>` : ''}</details></div>` : ''}
     ${porEt.map(([e,l])=>`<div class="rec-et">${ETL[e]}</div><div class="rec-l">${l.map(ed ? filaEd : fila).join('')}</div>`).join('')}
     ${ed ? `<select class="sumar" onchange="sumarN(this.value)" aria-label="Sumar una nota"><option value="">+ Sumar una nota…</option>${opc}</select>` : ''}
-    ${notas.length ? `<div class="total"><span>Total en la balanza ${estado}</span><b>${gTxt(ed ? tot : TOTAL())} g</b></div>` : ''}
+    ${notas.length ? `<div class="total"><span>Total en la balanza ${estado}</span><b>${gTxt(ed ? tot : sumaG(notas))} g</b></div>` : ''}
     ${ed && falta > 0 ? `<button class="btn ghost" style="margin-top:10px" onclick="completar()">Completar ${gTxt(falta)} g con ${esc(NOMBRE('galaxolide'))} y ${esc(NOMBRE('isoe'))}</button>` : ''}
-    ${notas.length ? (ed ? `<button class="btn ghost" style="margin-top:10px" onclick="descartar()">Volver a la fórmula de la app</button>`
-      : `<button class="btn ghost" style="margin-top:12px" onclick="editar()">✎ Editar la fórmula</button>`) : ''}
-    <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a 0,1 g hasta que sea tuyo. El total tiene que dar ' + gTxt(TOTAL()) + ' g.'}</p>
-    <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
+    ${ed ? `<button class="btn dark" style="margin-top:10px" onclick="listo()">Listo, guardar el ajuste</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="descartar()">Volver a la fórmula de la app</button>`
+      : notas.length || P.edit ? `<button class="btn ghost" style="margin-top:12px" onclick="experto()">✎ Pedir ayuda al perfumista</button>` : ''}
+    <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.'}</p>
+    <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos, tus emociones y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
 }
 function vFin(){
   fijo(`<button class="btn dark" onclick="otra()">Siguiente persona</button>`);

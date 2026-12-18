@@ -20,6 +20,7 @@ for k in ['windsor','edimburgo','cardiff','balmoral']:
 
 # ---- motor de fórmulas y base curada ----
 MOTOR = open(os.path.join(BP, 'match.js')).read().replace('</script', '<\\/script')
+AUTOR = open(os.path.join(BP, 'autor.js')).read().replace('</script', '<\\/script')
 MAT = json.load(open(os.path.join(BP, 'materias.json')))
 BASE = json.load(open(os.path.join(BP, 'perfumes.json')))
 POR = {(p[0], p[1]): p for p in BASE}
@@ -40,7 +41,7 @@ MINI = {'perfumes': mini, 'tapa': tapa}
 
 panel = open(os.path.join(AQUI, 'panel.js')).read().replace('__MAQUINAS__', json.dumps(MQ))
 comun = lambda h: (h.replace('__IMGS__', json.dumps(IM)).replace('__LOGOS__', json.dumps(LG)).replace('__KIT__', json.dumps(kit, ensure_ascii=False))
-  .replace('/*__MOTOR__*/', MOTOR).replace('__MAT__', json.dumps(MAT, ensure_ascii=False)).replace('__MINI__', json.dumps(MINI, ensure_ascii=False))
+  .replace('/*__MOTOR__*/', MOTOR).replace('/*__AUTOR__*/', AUTOR).replace('__MAT__', json.dumps(MAT, ensure_ascii=False)).replace('__MINI__', json.dumps(MINI, ensure_ascii=False))
   .replace('__SCRIPT_URL__', url))
 html = comun(open(os.path.join(AQUI, 'app.html')).read().replace('/*__PANEL__*/', panel)
   .replace('__PERFUMES__', open(os.path.join(AQUI, 'perfumes.json')).read()).replace('__FRA__', open(os.path.join(R, 'caro-cuomo', 'fuente', 'fra_full.json')).read().strip()))

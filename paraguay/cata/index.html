@@ -137,6 +137,15 @@ dl.tec dt{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var
 .tabs2 button small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
 .tabs2 button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tabs2 button[aria-pressed="true"] small{color:#D9C9AE}
+.rec-i.ed{grid-template-columns:44px 1fr auto;padding:6px 8px 6px 10px}
+.rec-i.ed img{width:44px;height:44px}
+.rec-i.cero{opacity:.55}
+.edg{display:flex;align-items:center;gap:4px}
+.edg button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:20px;line-height:1;color:var(--ink)}
+.edg button.x{width:34px;border:0;background:none;color:var(--dim);font-size:16px}
+.edg input{width:58px;height:40px;text-align:center;font-size:18px;border:1.5px solid var(--line);border-radius:10px;padding:0 4px;font-family:inherit}
+.sumar{width:100%;margin-top:12px;height:46px;border:1.5px dashed var(--line);border-radius:14px;background:var(--card);font:inherit;font-size:15px;padding:0 12px;color:var(--ink)}
+.total .falta{color:#A4553A;font-weight:600;font-size:13px;margin-left:6px}.total .ok{color:#2d6a3f;font-weight:600;font-size:13px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -152,7 +161,13 @@ const CONFIG = {
   LS: 'er_py_evento',
   ML: 60,            /* tamaño del perfume */
   DENS: 0.8,         /* las materias primas están al 20 % en alcohol: 60 ml × 0,8 = 48 g */
-  PASO: 0.5          /* gramos: de a medio gramo en la balanza */
+  PASO: 1,           /* gramos enteros en la fórmula de la app */
+  /* fórmula prolija: menos de MIN_G no se nota y sale; como mucho MAX_NOTAS (sin contar las moléculas).
+     Lo que sale lo cubren Iso E Super («Wood») y Galaxolide («Musk»), que siempre entran entre su mínimo y su máximo. */
+  MIN_G: 2,
+  MAX_NOTAS: 8,
+  TOPE_NOTA: 0.25,   /* una nota o un acorde no pasa del 25 % (12 g en 48 g); las bases sí pueden */
+  MOL: {isoe:{min:3, max:7}, galaxolide:{min:3, max:6}}
 };
 const Q = new URLSearchParams(location.search);
 const EVENTO = Q.get('evento') || '';
@@ -538,7 +553,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 function aviso(t){ const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-const nuevo = () => ({id:uid(), creado:new Date().toLocaleString('es-PY'), nom:'', wa:'', perf:['','',''], v:{}, emo:{}, rec:{}, i:0, paso:'inicio', modo:'sugerido', nombreP:'', siente:'', est:''});
+const nuevo = () => ({id:uid(), creado:new Date().toLocaleString('es-PY'), nom:'', wa:'', perf:['','',''], v:{}, emo:{}, rec:{}, i:0, paso:'inicio', modo:'sugerido', edit:null, nombreP:'', siente:'', est:''});
 let P = Object.assign(nuevo(), LS.get(CONFIG.LS, {}));
 const guardar = () => LS.set(CONFIG.LS, P);
 
@@ -546,12 +561,68 @@ const guardar = () => LS.set(CONFIG.LS, P);
 function usados(){ return P.perf.filter(x=>x&&x.trim()).map(t=>ER.buscar(t, 1)[0]).filter(Boolean); }
 function votosMotor(){ const o = {}; NOTAS.forEach(a=>{ if(P.v[a.id]) o[a.id] = {voto:P.v[a.id], recuerdo:P.rec[a.id]||''}; }); return o; }
 const TOTAL = () => Math.round(CONFIG.ML*CONFIG.DENS*10)/10;
-function receta(){
-  if(P.modo==='perfumista'){ const f = ER.perfumista(votosMotor(), {kit:'paraguay', total:TOTAL(), unidadMedida:'g'});
-    const notas = ER.gramos({notas:f.notas}, TOTAL(), CONFIG.PASO); return {notas, avisos:f.consejos, modo:'perfumista'}; }
-  const f = ER.sugerida(ER.perfil(usados(), 'paraguay'), votosMotor(), {kit:'paraguay'});
-  return {notas:ER.gramos(f, TOTAL(), CONFIG.PASO), avisos:f.avisos, modo:'sugerido'};
+const tipoDe = id => (MAT.materias[id]||{}).tipo || 'nota';
+const etapaDe = id => { const a = NOTAS.find(x=>x.id===id); return a ? ETK[a.et] : (MAT.materias[id]||{}).etapa || 'f'; };
+const rolDe = id => ({molecula:'fijador', base:'base'})[tipoDe(id)] || 'nota';
+/* con qué notas se lleva mejor cada molécula (para repartir entre las dos) */
+const AFIN = {isoe:['cedro','sandalo','vetiver','oriental','tabaco','cuero','especias','aromatico','tonka','menta'],
+  galaxolide:['peonia','jazmin','nardo','rosas','azahar','higo','musk','bruma','pera','cereza','grosellas','bergamota','vainilla']};
+/* Fórmula prolija en gramos enteros: saca lo que casi no se nota, limita la cantidad de notas
+   y completa los huecos con Iso E Super y Galaxolide. La suma da justo el total. */
+function prolija(items, total){
+  const C = CONFIG, mol = {isoe:0, galaxolide:0}, L = [];
+  items.forEach((n,i)=>{ const g = n.pct*total; if(n.id in mol) mol[n.id] += g; else if(g > 0) L.push({...n, g, i}); });
+  if(!L.length) return [];
+  const orden = [...L].sort((a,b)=>b.g-a.g), top = {};
+  orden.forEach(n=>{ const e = etapaDe(n.id); if(!top[e]) top[e] = n; });   // la más fuerte de cada etapa siempre queda
+  const quedan = Object.values(top);
+  let quitado = 0;
+  orden.forEach(n=>{ if(quedan.includes(n)) return; if(n.g >= C.MIN_G && quedan.length < C.MAX_NOTAS) quedan.push(n); else quitado += n.g; });
+  const M = C.MOL, cl = (k,x) => Math.min(M[k].max, Math.max(M[k].min, x));
+  const molT = Math.round(Math.min(M.isoe.max + M.galaxolide.max, Math.max(M.isoe.min + M.galaxolide.min, mol.isoe + mol.galaxolide + quitado)));
+  const af = k => mol[k] + 0.3 * quedan.filter(n=>AFIN[k].includes(n.id)).reduce((a,n)=>a+n.g, 0) + 1;
+  let gi = cl('isoe', Math.round(molT * af('isoe') / (af('isoe') + af('galaxolide'))));
+  let gg = cl('galaxolide', molT - gi); gi = cl('isoe', molT - gg);
+  const resto = total - gi - gg, tope = n => tipoDe(n.id)==='base' ? total : C.TOPE_NOTA*total;
+  /* reparto proporcional; una nota suelta no pasa del tope y lo que sobra va a las demás */
+  let libres = [...quedan], fijo = 0;
+  quedan.forEach(n=>n.exacto = null);
+  for(let k = 0; k < 10 && libres.length; k++){
+    const s = libres.reduce((a,n)=>a+n.g, 0), pasan = libres.filter(n=>n.g * (resto - fijo) / s > tope(n));
+    if(!pasan.length){ libres.forEach(n=>n.exacto = n.g * (resto - fijo) / s); break; }
+    pasan.forEach(n=>{ n.exacto = tope(n); fijo += n.exacto; }); libres = libres.filter(n=>!pasan.includes(n));
+  }
+  quedan.forEach(n=>{ if(n.exacto == null) n.exacto = tope(n); });
+  /* si todas las notas llegaron al tope, el hueco lo llenan las moléculas hasta su máximo; si aun así falta, crecen las notas */
+  let hueco = Math.floor(resto - quedan.reduce((a,n)=>a+n.exacto, 0));
+  if(hueco > 0){ const dg = Math.min(hueco, M.galaxolide.max - gg); gg += dg; hueco -= dg; const di = Math.min(hueco, M.isoe.max - gi); gi += di; hueco -= di;
+    if(hueco > 0){ const s = quedan.reduce((a,n)=>a+n.exacto, 0); quedan.forEach(n=>n.exacto += hueco * n.exacto / s); } }
+  const restoN = total - gi - gg;
+  quedan.forEach(n=>n.cantidad = Math.max(C.MIN_G, Math.floor(n.exacto)));
+  let dif = Math.round(restoN - quedan.reduce((a,n)=>a+n.cantidad, 0));
+  for(let k = 0; dif !== 0 && k < 500; k++){
+    if(dif > 0){ quedan.sort((a,b)=>(b.exacto-b.cantidad)-(a.exacto-a.cantidad))[0].cantidad++; dif--; }
+    else { const n = quedan.filter(x=>x.cantidad > C.MIN_G).sort((a,b)=>(a.exacto-a.cantidad)-(b.exacto-b.cantidad))[0]; if(!n) break; n.cantidad--; dif++; }
+  }
+  return quedan.sort((a,b)=>a.i-b.i).map(n=>({id:n.id, rol:n.rol, voto:n.voto, cantidad:n.cantidad}))
+    .concat([['isoe',gi],['galaxolide',gg]].map(([id,c])=>({id, rol:'fijador', voto:'', cantidad:c})));
 }
+/* la fórmula que calcula la app (sin los cambios hechos a mano) */
+function recetaApp(){
+  if(P.modo==='perfumista'){ const f = ER.perfumista(votosMotor(), {kit:'paraguay', total:TOTAL(), unidadMedida:'g'});
+    return {notas:prolija(f.notas, TOTAL()), avisos:f.consejos.filter(t=>!/Iso E Super/.test(t)), modo:'perfumista'}; }
+  const f = ER.sugerida(ER.perfil(usados(), 'paraguay'), votosMotor(), {kit:'paraguay'});
+  return {notas:prolija(f.notas, TOTAL()), avisos:f.avisos, modo:'sugerido'};
+}
+/* la fórmula de la persona: la editada si la tocó, si no la de la app */
+function receta(){
+  if(P.edit && P.edit.notas) return {notas:P.edit.notas.filter(n=>n.cantidad > 0), avisos:[], modo:P.modo, editada:true};
+  return recetaApp();
+}
+const MODO_TXT = r => (r.modo==='perfumista' ? 'Ser perfumista' : 'Sugerido') + (r.editada ? ' · editada a mano' : '');
+const r1 = x => Math.round(x*10)/10;
+const sumaG = l => r1(l.reduce((a,n)=>a+(+n.cantidad||0), 0));
+const gTxt = x => String(r1(x)).replace('.', ',');
 const textoReceta = r => r.notas.map(n=>`${NOMBRE(n.id)} ${n.cantidad} g`).join(' · ');
 const textoRecetaReal = r => r.notas.map(n=>`${REAL(n.id)}${CARTEL[n.id] ? ' («' + CARTEL[n.id] + '»)' : ''} ${n.cantidad} g`).join(' · ');
 
@@ -565,7 +636,8 @@ function fila(estado){
     ['Me encanta',lista('encanta')],['Me gusta',lista('gusta')],['Un poquito',lista('poquito')],['No me gusta',lista('no')],
     ['Emociones principales',Object.entries(emo).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')],
     ['Recuerdos',NOTAS.filter(a=>P.rec[a.id]).map(a=>(a.real||a.n)+': '+P.rec[a.id]).join(' | ')],
-    ['Modo',r.modo==='perfumista'?'Ser perfumista':'Sugerido'],['Fórmula (gramos)',textoRecetaReal(r)],['Total',TOTAL()+' g ('+CONFIG.ML+' ml)'],
+    ['Modo',MODO_TXT(r)],['Fórmula (gramos)',textoRecetaReal(r)],['Total',sumaG(r.notas)+' g ('+CONFIG.ML+' ml)'],
+    ['Fórmula de la app',r.editada ? textoRecetaReal(recetaApp()) : ''],
     ['Nombre del perfume',P.nombreP.trim()],['Qué le hace sentir',P.siente.trim()],['Olió',NOTAS.filter(a=>P.v[a.id]).length+' de '+NOTAS.length+' · ♥ '+cuenta('encanta')]]};
 }
 function registrar(estado){
@@ -636,20 +708,57 @@ function vIndice(){
     <div class="grilla">${NOTAS.map((a,i)=>`<button class="${P.v[a.id]?'hecho':''}" onclick="P.i=${i};ir('cata')"><span class="v">${marca(a)}</span><img src="${IMGS[a.id]||''}" alt=""><span class="n">${esc(a.n)}</span></button>`).join('')}</div>`;
 }
 
+/* ---- editar la fórmula a mano ---- */
+const repintar = () => { const y = window.scrollY; pintar(); window.scrollTo(0, y); };
+function setModo(m){ if(m===P.modo && !P.edit) return;
+  if(P.edit && !confirm('¿Cambiar de fórmula? Se pierden los cambios que hiciste a mano.')) return;
+  P.modo = m; P.edit = null; guardar(); repintar(); }
+function editar(){ P.edit = {notas:recetaApp().notas.map(n=>({id:n.id, rol:n.rol, voto:n.voto||'', cantidad:n.cantidad}))}; guardar(); repintar(); }
+function descartar(){ if(!confirm('¿Volver a la fórmula de la app? Se pierden los cambios que hiciste a mano.')) return; P.edit = null; guardar(); repintar(); }
+const notaEd = id => P.edit.notas.find(x=>x.id===id);
+function masG(id, d){ const n = notaEd(id); if(!n) return; n.cantidad = Math.max(0, r1(n.cantidad + d)); guardar(); repintar(); }
+function ponerG(id, v){ const n = notaEd(id), x = parseFloat(String(v).replace(',', '.'));
+  if(n && !isNaN(x) && x >= 0) n.cantidad = Math.min(TOTAL(), r1(x)); guardar(); repintar(); }
+function sacarN(id){ P.edit.notas = P.edit.notas.filter(x=>x.id!==id); guardar(); repintar(); }
+function sumarN(id){ if(!id || notaEd(id)) return; P.edit.notas.push({id, rol:rolDe(id), voto:P.v[id]||'', cantidad:1}); guardar(); repintar(); }
+/* lo que falta para llegar al total lo completan Iso E Super y Galaxolide, mitad y mitad */
+function completar(){
+  const falta = r1(TOTAL() - sumaG(P.edit.notas)); if(falta <= 0) return;
+  const a = Math.ceil(Math.floor(falta)/2);   // gramos enteros en lo posible: 3 → 2 + 1, 2,5 → 1 + 1,5
+  [['galaxolide', a], ['isoe', r1(falta - a)]].forEach(([id, g])=>{ if(!g) return; let n = notaEd(id);
+    if(!n){ n = {id, rol:'fijador', voto:'', cantidad:0}; P.edit.notas.push(n); } n.cantidad = r1(n.cantidad + g); });
+  guardar(); repintar();
+}
 function vReceta(){
-  const r = receta(), hechos = NOTAS.filter(a=>P.v[a.id]).length;
+  const r = receta(), hechos = NOTAS.filter(a=>P.v[a.id]).length, ed = !!r.editada;
+  const notas = ed ? P.edit.notas : r.notas, tot = sumaG(notas), falta = r1(TOTAL() - tot);
   fijo(`<button class="btn" onclick="registrar('Fórmula');ir('fin')">Ya pesé mi perfume</button>`);
-  const fila = n => { const img = IMGS[n.id] || ''; return `<div class="rec-i">${img ? `<img src="${img}" alt="">` : '<span></span>'}<div><b>${esc(NOMBRE(n.id))}</b><small>${esc(ROL[n.rol]||'Nota')}${n.voto ? ' · ' + esc((VOTOS.find(x=>x[0]===n.voto)||[])[2]||'') : ''}</small></div><div class="g">${String(n.cantidad).replace('.',',')}<span>g</span></div></div>`; };
-  const porEt = ['s','c','f'].map(e=>[e, r.notas.filter(n=>ETK[(NOTAS.find(a=>a.id===n.id)||{}).et]===e || (!NOTAS.find(a=>a.id===n.id) && (MAT.materias[n.id]||{}).etapa===e))]).filter(x=>x[1].length);
+  const sub = n => `${esc(ROL[n.rol]||'Nota')}${n.voto ? ' · ' + esc((VOTOS.find(x=>x[0]===n.voto)||[])[2]||'') : ''}`;
+  const img = n => IMGS[n.id] ? `<img src="${IMGS[n.id]}" alt="">` : '<span></span>';
+  const fila = n => `<div class="rec-i">${img(n)}<div><b>${esc(NOMBRE(n.id))}</b><small>${sub(n)}</small></div><div class="g">${gTxt(n.cantidad)}<span>g</span></div></div>`;
+  const filaEd = n => { const nm = esc(NOMBRE(n.id)), vt = (VOTOS.find(x=>x[0]===n.voto)||[])[2]; return `<div class="rec-i ed${n.cantidad ? '' : ' cero'}">${img(n)}<div><b>${nm}</b>${vt ? `<small>${esc(vt)}</small>` : ''}</div>
+    <div class="edg"><button onclick="masG('${n.id}',-1)" aria-label="Restar un gramo de ${nm}">−</button>
+      <input inputmode="decimal" value="${gTxt(n.cantidad)}" onchange="ponerG('${n.id}',this.value)" onfocus="this.select()" aria-label="Gramos de ${nm}">
+      <button onclick="masG('${n.id}',1)" aria-label="Sumar un gramo de ${nm}">+</button>
+      <button class="x" onclick="sacarN('${n.id}')" aria-label="Sacar ${nm}">✕</button></div></div>`; };
+  const porEt = ['s','c','f'].map(e=>[e, notas.filter(n=>etapaDe(n.id)===e)]).filter(x=>x[1].length);
+  const faltan = MAT.kits.paraguay.filter(id=>!notas.some(n=>n.id===id));
+  const opc = ['s','c','f'].map(e=>{ const l = faltan.filter(id=>etapaDe(id)===e); return l.length ? `<optgroup label="${ETL[e]}">${l.map(id=>`<option value="${id}">${esc(NOMBRE(id))}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const estado = !ed ? '' : falta > 0 ? `<span class="falta">Faltan ${gTxt(falta)} g</span>` : falta < 0 ? `<span class="falta">Te pasaste ${gTxt(-falta)} g</span>` : '<span class="ok">Justo</span>';
   return `<div class="eb">Tu fórmula · ${CONFIG.ML} ml</div><h1>${esc(P.nom.trim().split(' ')[0] || 'Tu')}${P.nom.trim() ? ', este es tu perfume' : ' perfume'}</h1>
-    <div class="tabs2"><button aria-pressed="${P.modo==='sugerido'}" onclick="P.modo='sugerido';guardar();pintar()">Fórmula sugerida<small>La calcula el método</small></button>
-      <button aria-pressed="${P.modo==='perfumista'}" onclick="P.modo='perfumista';guardar();pintar()">Ser perfumista<small>Solo lo que te gustó</small></button></div>
+    <div class="tabs2"><button aria-pressed="${P.modo==='sugerido'}" onclick="setModo('sugerido')">Fórmula sugerida<small>La calcula el método</small></button>
+      <button aria-pressed="${P.modo==='perfumista'}" onclick="setModo('perfumista')">Ser perfumista<small>Solo lo que te gustó</small></button></div>
     ${hechos < NOTAS.length ? `<p class="sub" style="font-size:14px">Votaste ${hechos} de ${NOTAS.length} notas. <a href="#" onclick="ir('indice');return false">Ver las que faltan</a></p>` : ''}
-    ${!r.notas.length ? `<div class="aviso">Votá al menos una nota con "Me encanta" o "Me gusta" para armar la fórmula.</div>` : ''}
-    ${P.modo==='sugerido' ? '' : r.avisos.map(t=>`<div class="aviso" style="margin-top:8px">${esc(t)}</div>`).join('')}
-    ${porEt.map(([e,l])=>`<div class="rec-et">${ETL[e]}</div><div class="rec-l">${l.map(fila).join('')}</div>`).join('')}
-    ${r.notas.length ? `<div class="total"><span>Total en la balanza</span><b>${String(TOTAL()).replace('.',',')} g</b></div>` : ''}
-    <p class="sub" style="font-size:13px;margin-top:8px">${P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a medio gramo hasta que sea tuyo. El total tiene que dar ' + String(TOTAL()).replace('.',',') + ' g.'}</p>
+    ${!notas.length && !ed ? `<div class="aviso">Votá al menos una nota con "Me encanta" o "Me gusta" para armar la fórmula.</div>` : ''}
+    ${P.modo==='sugerido' || ed ? '' : r.avisos.map(t=>`<div class="aviso" style="margin-top:8px">${esc(t)}</div>`).join('')}
+    ${ed ? `<div class="aviso" style="margin-top:8px">Estás editando la fórmula: cambiá los gramos con − y +, o tocá el número y escribilo (acepta decimales). Podés sacar o sumar notas.</div>` : ''}
+    ${porEt.map(([e,l])=>`<div class="rec-et">${ETL[e]}</div><div class="rec-l">${l.map(ed ? filaEd : fila).join('')}</div>`).join('')}
+    ${ed ? `<select class="sumar" onchange="sumarN(this.value)" aria-label="Sumar una nota"><option value="">+ Sumar una nota…</option>${opc}</select>` : ''}
+    ${notas.length ? `<div class="total"><span>Total en la balanza ${estado}</span><b>${gTxt(ed ? tot : TOTAL())} g</b></div>` : ''}
+    ${ed && falta > 0 ? `<button class="btn ghost" style="margin-top:10px" onclick="completar()">Completar ${gTxt(falta)} g con ${esc(NOMBRE('galaxolide'))} y ${esc(NOMBRE('isoe'))}</button>` : ''}
+    ${notas.length ? (ed ? `<button class="btn ghost" style="margin-top:10px" onclick="descartar()">Volver a la fórmula de la app</button>`
+      : `<button class="btn ghost" style="margin-top:12px" onclick="editar()">✎ Editar la fórmula</button>`) : ''}
+    <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a un gramo hasta que sea tuyo. El total tiene que dar ' + gTxt(TOTAL()) + ' g.'}</p>
     <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
 }
 function vFin(){

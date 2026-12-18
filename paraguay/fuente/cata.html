@@ -55,6 +55,8 @@ const CONFIG = {
 };
 const Q = new URLSearchParams(location.search);
 const EVENTO = Q.get('evento') || '';
+/* versión para el cliente (?cliente en el link): cada uno en su celular, sin el modo perfumista ni "Siguiente persona" */
+const CLIENTE = Q.has('cliente');
 /* cartelitos provisorios: cuando un gotero tiene otra etiqueta, la app muestra la etiqueta (la fórmula y la planilla siguen con la materia real).
    Se activa con ?cartel=<nombre> en el link. */
 const CARTELES = {
@@ -274,12 +276,12 @@ function vReceta(){
     ${ed && falta > 0 ? `<button class="btn ghost" style="margin-top:10px" onclick="completar()">Completar ${gTxt(falta)} g con ${esc(NOMBRE('galaxolide'))} y ${esc(NOMBRE('isoe'))}</button>` : ''}
     ${ed ? `<button class="btn dark" style="margin-top:10px" onclick="listo()">Listo, guardar el ajuste</button>
       <button class="btn ghost" style="margin-top:10px" onclick="descartar()">Volver a la fórmula de la app</button>`
-      : notas.length || P.edit ? `<button class="btn ghost" style="margin-top:12px" onclick="experto()">✎ Pedir ayuda al perfumista</button>` : ''}
+      : !CLIENTE && (notas.length || P.edit) ? `<button class="btn ghost" style="margin-top:12px" onclick="experto()">✎ Pedir ayuda al perfumista</button>` : ''}
     <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.'}</p>
     <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos, tus emociones y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
 }
 function vFin(){
-  fijo(`<button class="btn dark" onclick="otra()">Siguiente persona</button>`);
+  fijo(CLIENTE ? '' : `<button class="btn dark" onclick="otra()">Siguiente persona</button>`);
   return `<div class="eb">Tu perfume</div><h1>¿Cómo se llama?</h1>
     <div class="fld"><label for="np">Nombre de tu perfume</label><input id="np" value="${esc(P.nombreP)}" oninput="P.nombreP=this.value;guardar()" placeholder="Como quieras llamarlo"></div>
     <div class="fld"><label for="si">Olelo en tu piel. ¿Qué te hace sentir? ¿Qué te recuerda?</label><textarea id="si" rows="4" oninput="P.siente=this.value;guardar()" placeholder="Contanos con tus palabras…">${esc(P.siente)}</textarea></div>

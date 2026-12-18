@@ -47,7 +47,7 @@ const CONFIG = {
   LS: 'er_py_evento',
   ML: 60,            /* tamaño del perfume */
   DENS: 0.8,         /* las materias primas están al 20 % en alcohol: 60 ml × 0,8 = 48 g */
-  PASO: 1,           /* gramos enteros en la fórmula de la app */
+  PASO: 0.1,         /* de a 0,1 g: así pesa la balanza y así se edita */
   /* fórmula prolija: menos de MIN_G no se nota y sale; como mucho MAX_NOTAS (sin contar las moléculas).
      Lo que sale lo cubren Iso E Super («Wood») y Galaxolide («Musk»), que siempre entran entre su mínimo y su máximo. */
   MIN_G: 2,
@@ -105,21 +105,24 @@ const AFIN = {isoe:['cedro','sandalo','vetiver','oriental','tabaco','cuero','esp
   galaxolide:['peonia','jazmin','nardo','rosas','azahar','higo','musk','bruma','pera','cereza','grosellas','bergamota','vainilla']};
 /* Fórmula prolija en gramos enteros: saca lo que casi no se nota, limita la cantidad de notas
    y completa los huecos con Iso E Super y Galaxolide. La suma da justo el total. */
-function prolija(items, total){
-  const C = CONFIG, mol = {isoe:0, galaxolide:0}, L = [];
+function prolija(items, total0){
+  /* se trabaja en décimas de gramo (enteros) para que la suma dé justo el total */
+  const S = Math.round(1/CONFIG.PASO), total = Math.round(total0*S), MIN = CONFIG.MIN_G*S;
+  const M = {}; for(const k in CONFIG.MOL) M[k] = {min:CONFIG.MOL[k].min*S, max:CONFIG.MOL[k].max*S};
+  const mol = {isoe:0, galaxolide:0}, L = [];
   items.forEach((n,i)=>{ const g = n.pct*total; if(n.id in mol) mol[n.id] += g; else if(g > 0) L.push({...n, g, i}); });
   if(!L.length) return [];
   const orden = [...L].sort((a,b)=>b.g-a.g), top = {};
   orden.forEach(n=>{ const e = etapaDe(n.id); if(!top[e]) top[e] = n; });   // la más fuerte de cada etapa siempre queda
   const quedan = Object.values(top);
   let quitado = 0;
-  orden.forEach(n=>{ if(quedan.includes(n)) return; if(n.g >= C.MIN_G && quedan.length < C.MAX_NOTAS) quedan.push(n); else quitado += n.g; });
-  const M = C.MOL, cl = (k,x) => Math.min(M[k].max, Math.max(M[k].min, x));
+  orden.forEach(n=>{ if(quedan.includes(n)) return; if(n.g >= MIN && quedan.length < CONFIG.MAX_NOTAS) quedan.push(n); else quitado += n.g; });
+  const cl = (k,x) => Math.min(M[k].max, Math.max(M[k].min, x));
   const molT = Math.round(Math.min(M.isoe.max + M.galaxolide.max, Math.max(M.isoe.min + M.galaxolide.min, mol.isoe + mol.galaxolide + quitado)));
-  const af = k => mol[k] + 0.3 * quedan.filter(n=>AFIN[k].includes(n.id)).reduce((a,n)=>a+n.g, 0) + 1;
+  const af = k => mol[k] + 0.3 * quedan.filter(n=>AFIN[k].includes(n.id)).reduce((a,n)=>a+n.g, 0) + S;
   let gi = cl('isoe', Math.round(molT * af('isoe') / (af('isoe') + af('galaxolide'))));
   let gg = cl('galaxolide', molT - gi); gi = cl('isoe', molT - gg);
-  const resto = total - gi - gg, tope = n => tipoDe(n.id)==='base' ? total : C.TOPE_NOTA*total;
+  const resto = total - gi - gg, tope = n => tipoDe(n.id)==='base' ? total : CONFIG.TOPE_NOTA*total;
   /* reparto proporcional; una nota suelta no pasa del tope y lo que sobra va a las demás */
   let libres = [...quedan], fijo = 0;
   quedan.forEach(n=>n.exacto = null);
@@ -134,14 +137,14 @@ function prolija(items, total){
   if(hueco > 0){ const dg = Math.min(hueco, M.galaxolide.max - gg); gg += dg; hueco -= dg; const di = Math.min(hueco, M.isoe.max - gi); gi += di; hueco -= di;
     if(hueco > 0){ const s = quedan.reduce((a,n)=>a+n.exacto, 0); quedan.forEach(n=>n.exacto += hueco * n.exacto / s); } }
   const restoN = total - gi - gg;
-  quedan.forEach(n=>n.cantidad = Math.max(C.MIN_G, Math.floor(n.exacto)));
+  quedan.forEach(n=>n.cantidad = Math.max(MIN, Math.floor(n.exacto)));
   let dif = Math.round(restoN - quedan.reduce((a,n)=>a+n.cantidad, 0));
-  for(let k = 0; dif !== 0 && k < 500; k++){
+  for(let k = 0; dif !== 0 && k < 5000; k++){
     if(dif > 0){ quedan.sort((a,b)=>(b.exacto-b.cantidad)-(a.exacto-a.cantidad))[0].cantidad++; dif--; }
-    else { const n = quedan.filter(x=>x.cantidad > C.MIN_G).sort((a,b)=>(a.exacto-a.cantidad)-(b.exacto-b.cantidad))[0]; if(!n) break; n.cantidad--; dif++; }
+    else { const n = quedan.filter(x=>x.cantidad > MIN).sort((a,b)=>(a.exacto-a.cantidad)-(b.exacto-b.cantidad))[0]; if(!n) break; n.cantidad--; dif++; }
   }
-  return quedan.sort((a,b)=>a.i-b.i).map(n=>({id:n.id, rol:n.rol, voto:n.voto, cantidad:n.cantidad}))
-    .concat([['isoe',gi],['galaxolide',gg]].map(([id,c])=>({id, rol:'fijador', voto:'', cantidad:c})));
+  return quedan.sort((a,b)=>a.i-b.i).map(n=>({id:n.id, rol:n.rol, voto:n.voto, cantidad:n.cantidad/S}))
+    .concat([['isoe',gi],['galaxolide',gg]].map(([id,c])=>({id, rol:'fijador', voto:'', cantidad:c/S})));
 }
 /* la fórmula que calcula la app (sin los cambios hechos a mano) */
 function recetaApp(){
@@ -260,7 +263,7 @@ function sumarN(id){ if(!id || notaEd(id)) return; P.edit.notas.push({id, rol:ro
 /* lo que falta para llegar al total lo completan Iso E Super y Galaxolide, mitad y mitad */
 function completar(){
   const falta = r1(TOTAL() - sumaG(P.edit.notas)); if(falta <= 0) return;
-  const a = Math.ceil(Math.floor(falta)/2);   // gramos enteros en lo posible: 3 → 2 + 1, 2,5 → 1 + 1,5
+  const a = r1(Math.round(falta*5)/10);         // mitad y mitad, de a 0,1 g
   [['galaxolide', a], ['isoe', r1(falta - a)]].forEach(([id, g])=>{ if(!g) return; let n = notaEd(id);
     if(!n){ n = {id, rol:'fijador', voto:'', cantidad:0}; P.edit.notas.push(n); } n.cantidad = r1(n.cantidad + g); });
   guardar(); repintar();
@@ -273,9 +276,9 @@ function vReceta(){
   const img = n => IMGS[n.id] ? `<img src="${IMGS[n.id]}" alt="">` : '<span></span>';
   const fila = n => `<div class="rec-i">${img(n)}<div><b>${esc(NOMBRE(n.id))}</b><small>${sub(n)}</small></div><div class="g">${gTxt(n.cantidad)}<span>g</span></div></div>`;
   const filaEd = n => { const nm = esc(NOMBRE(n.id)), vt = (VOTOS.find(x=>x[0]===n.voto)||[])[2]; return `<div class="rec-i ed${n.cantidad ? '' : ' cero'}">${img(n)}<div><b>${nm}</b>${vt ? `<small>${esc(vt)}</small>` : ''}</div>
-    <div class="edg"><button onclick="masG('${n.id}',-1)" aria-label="Restar un gramo de ${nm}">−</button>
+    <div class="edg"><button onclick="masG('${n.id}',-CONFIG.PASO)" aria-label="Restar 0,1 g de ${nm}">−</button>
       <input inputmode="decimal" value="${gTxt(n.cantidad)}" onchange="ponerG('${n.id}',this.value)" onfocus="this.select()" aria-label="Gramos de ${nm}">
-      <button onclick="masG('${n.id}',1)" aria-label="Sumar un gramo de ${nm}">+</button>
+      <button onclick="masG('${n.id}',CONFIG.PASO)" aria-label="Sumar 0,1 g de ${nm}">+</button>
       <button class="x" onclick="sacarN('${n.id}')" aria-label="Sacar ${nm}">✕</button></div></div>`; };
   const porEt = ['s','c','f'].map(e=>[e, notas.filter(n=>etapaDe(n.id)===e)]).filter(x=>x[1].length);
   const faltan = MAT.kits.paraguay.filter(id=>!notas.some(n=>n.id===id));
@@ -287,14 +290,14 @@ function vReceta(){
     ${hechos < NOTAS.length ? `<p class="sub" style="font-size:14px">Votaste ${hechos} de ${NOTAS.length} notas. <a href="#" onclick="ir('indice');return false">Ver las que faltan</a></p>` : ''}
     ${!notas.length && !ed ? `<div class="aviso">Votá al menos una nota con "Me encanta" o "Me gusta" para armar la fórmula.</div>` : ''}
     ${P.modo==='sugerido' || ed ? '' : r.avisos.map(t=>`<div class="aviso" style="margin-top:8px">${esc(t)}</div>`).join('')}
-    ${ed ? `<div class="aviso" style="margin-top:8px">Estás editando la fórmula: cambiá los gramos con − y +, o tocá el número y escribilo (acepta decimales). Podés sacar o sumar notas.</div>` : ''}
+    ${ed ? `<div class="aviso" style="margin-top:8px">Estás editando la fórmula: − y + cambian de a 0,1 g; para un salto grande tocá el número y escribilo. Podés sacar o sumar notas.</div>` : ''}
     ${porEt.map(([e,l])=>`<div class="rec-et">${ETL[e]}</div><div class="rec-l">${l.map(ed ? filaEd : fila).join('')}</div>`).join('')}
     ${ed ? `<select class="sumar" onchange="sumarN(this.value)" aria-label="Sumar una nota"><option value="">+ Sumar una nota…</option>${opc}</select>` : ''}
     ${notas.length ? `<div class="total"><span>Total en la balanza ${estado}</span><b>${gTxt(ed ? tot : TOTAL())} g</b></div>` : ''}
     ${ed && falta > 0 ? `<button class="btn ghost" style="margin-top:10px" onclick="completar()">Completar ${gTxt(falta)} g con ${esc(NOMBRE('galaxolide'))} y ${esc(NOMBRE('isoe'))}</button>` : ''}
     ${notas.length ? (ed ? `<button class="btn ghost" style="margin-top:10px" onclick="descartar()">Volver a la fórmula de la app</button>`
       : `<button class="btn ghost" style="margin-top:12px" onclick="editar()">✎ Editar la fórmula</button>`) : ''}
-    <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a un gramo hasta que sea tuyo. El total tiene que dar ' + gTxt(TOTAL()) + ' g.'}</p>
+    <p class="sub" style="font-size:13px;margin-top:8px">${ed ? 'El total tiene que dar ' + gTxt(TOTAL()) + ' g.' : P.modo==='sugerido' ? 'Pesá en este orden, de arriba hacia abajo. Tará la balanza con el frasco vacío.' : 'Es un punto de partida: oleá, sumá o sacá de a 0,1 g hasta que sea tuyo. El total tiene que dar ' + gTxt(TOTAL()) + ' g.'}</p>
     <p class="metodo">Tu fórmula sale del método Emotional Reminder: cruza tus votos y tus recuerdos con la estructura de más de 24.000 perfumes analizados, y equilibra salida, corazón y fondo como un perfume de autor.</p>`;
 }
 function vFin(){

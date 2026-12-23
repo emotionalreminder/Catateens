@@ -2,3 +2,5 @@
 etiquetas/formatos/
 # script de Paraguay: lleva la clave de administrador y los costos, no se publica
 paraguay/script-paraguay.gs
+# script del Marketplace de Paraguay: lleva las claves de Achu y del perfumista
+paraguay/marketplace.gs

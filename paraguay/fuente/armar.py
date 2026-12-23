@@ -61,3 +61,11 @@ if os.path.exists(os.path.join(AQUI, 'grupo.html')):
     h3 = comun(open(os.path.join(AQUI, 'grupo.html')).read().replace('/*__CSS__*/', css).replace('__PERFUMES__', open(os.path.join(AQUI, 'perfumes.json')).read()))
     open(os.path.join(AQUI, '..', 'grupo', 'index.html'), 'w').write(h3)
     print('grupo ok', round(len(h3)/1024), 'KB')
+if os.path.exists(os.path.join(AQUI, 'marketplace.html')):
+    import re
+    os.makedirs(os.path.join(AQUI, '..', 'marketplace'), exist_ok=True)
+    css = re.search(r'<style>(.*?)</style>', open(os.path.join(AQUI, 'app.html')).read(), re.S).group(1)
+    f = os.path.join(AQUI, 'marketplace_url.txt'); murl = open(f).read().strip() if os.path.exists(f) else ''
+    h4 = comun(open(os.path.join(AQUI, 'marketplace.html')).read().replace('/*__CSS__*/', css)).replace('__MKT_URL__', murl)
+    open(os.path.join(AQUI, '..', 'marketplace', 'index.html'), 'w').write(h4)
+    print('marketplace ok', round(len(h4)/1024), 'KB', '· planilla:', murl or '(sin configurar)')

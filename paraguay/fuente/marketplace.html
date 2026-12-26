@@ -55,6 +55,7 @@ const CONFIG = {
   LS: 'er_mkt_py',
   TOTAL_G: 40,                          /* lo que entra en el frasco: 40 g */
   PASO: 0.1,
+  VENTA: false,   /* false = oculta precio y reserva; al final muestra 'Chateá con nosotros por WhatsApp'. Poner true para volver a vender. */
   PRECIO_USD: 100, SENA_USD: 50, TC: 6200,   /* guaraníes por dólar */
   ACHU: '595981402978',                 /* WhatsApp de Achu */
   SEDES: [
@@ -282,7 +283,7 @@ function vIndice(){
 }
 function vPerfume(){
   const f = formula(), hay = f.notas.length, nombre = P.nom.trim().split(' ')[0] || 'Tu perfume';
-  fijo(hay ? `<button class="btn" onclick="ir('reserva')">Reservar mi lugar</button>` : `<button class="btn" onclick="ir('indice')">Volver a los aromas</button>`);
+  fijo(hay ? (CONFIG.VENTA ? `<button class="btn" onclick="ir('reserva')">Reservar mi lugar</button>` : `<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25D366;color:#fff" target="_blank" rel="noopener" onclick="registrar()" href="${waLink(CONFIG.ACHU, 'Hola Achu, soy ' + P.nom.trim() + '. Hice la cata de perfumería en la app y quiero saber más sobre mi perfume y la cata en vivo.')}">Chateá con nosotros por WhatsApp</a>`) : `<button class="btn" onclick="ir('indice')">Volver a los aromas</button>`);
   if(hay) setTimeout(()=>{ const cv = $('#lienzo'); if(cv) dibujarPerfume(cv, nombre.charAt(0).toUpperCase()+nombre.slice(1), f.notas); }, 0);
   const s = sedeDe(P.sede);
   return `<div class="eb">Tu perfume</div><h1>${esc(nombre)}, este es tu perfume</h1>
@@ -291,11 +292,12 @@ function vPerfume(){
       <button class="btn ghost" onclick="compartirImagen()">Guardar la imagen</button>
       <div class="card" style="margin-top:16px"><div class="eb">El evento</div>
         <p style="margin:6px 0 0">Cata de perfumería en vivo con el Lic. Agustín Melazo Díaz. Te llevás tu perfume terminado.</p>
-        <p style="margin:8px 0 0"><b>Valor: ${gs(CONFIG.PRECIO_USD)}</b> <span class="sub">(USD ${CONFIG.PRECIO_USD})</span><br>Reservás con el 50 %: <b>${gs(CONFIG.SENA_USD)}</b></p>
+        ${CONFIG.VENTA ? '' : '<!--'}<p style="margin:8px 0 0"><b>Valor: ${gs(CONFIG.PRECIO_USD)}</b> <span class="sub">(USD ${CONFIG.PRECIO_USD})</span><br>Reservás con el 50 %: <b>${gs(CONFIG.SENA_USD)}</b></p>${CONFIG.VENTA ? '' : '-->'}
         <p class="sub" style="margin:8px 0 0">${CONFIG.SEDES.map(x=>esc(x.lugar)+' · '+esc(x.corta)).join(' &nbsp;·&nbsp; ')}</p></div>`
       : `<div class="aviso">Marcá al menos un aroma con "Me encanta" o "Me gusta" para diseñar tu perfume.</div>`}`;
 }
 function vReserva(){
+  if(!CONFIG.VENTA){ P.paso = 'perfume'; return vPerfume(); }
   const ok = P.sede && soloNum(P.wa).length >= 8;
   fijo(`<button class="btn" ${ok?'':'disabled'} id="rv" onclick="reservar()">Reservar con ${gs(CONFIG.SENA_USD)}</button>`);
   return `<div class="eb">Reserva</div><h1>Elegí tu fecha</h1>
